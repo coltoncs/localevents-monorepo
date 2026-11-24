@@ -136,4 +136,7 @@ const META_EVENTS: Partial<Record<EventName, string>> = {
 	[EVENTS.viewEvent]: "ViewContent",
 	[EVENTS.saveEvent]: "Lead",
 	[EVENTS.signUp]: "CompleteRegistration",
+	// Anonymous digest signup submitted (before the confirmation email). Lets
+	// Meta credit digest signups to the ad that brought the visitor.
+	[EVENTS.digestSubscribeSuccess]: "Subscribe",
 };
