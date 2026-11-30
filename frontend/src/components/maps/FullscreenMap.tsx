@@ -7,6 +7,7 @@ import { InertiaPlugin } from "gsap/InertiaPlugin";
 import type { Map as MapboxMap } from "mapbox-gl";
 import { useEffect, useId, useRef, useState } from "react";
 import { createPortal } from "react-dom";
+import { BrandLogo } from "#/components/layout/BrandLogo";
 import { EventMap } from "#/components/maps/EventMap";
 import ThemeToggle from "#/components/ThemeToggle";
 import ClerkHeader from "#/integrations/clerk/header-user";
@@ -918,7 +919,7 @@ export function FullscreenMapSkeleton() {
   return (
     <div className="fixed inset-0 z-[60] flex h-[100dvh] flex-col bg-(--bg-base)">
       <div className="flex h-12 shrink-0 items-center gap-3 border-b border-(--line) bg-(--header-bg) px-4 backdrop-blur-lg">
-        <div className="h-4 w-24 animate-pulse rounded bg-(--line)" />
+        <BrandLogo className="h-5 sm:h-6" />
         <div className="ml-auto h-7 w-16 animate-pulse rounded-md bg-(--line)" />
       </div>
       <div className="flex min-h-0 flex-1">
@@ -1088,12 +1089,10 @@ function MapNavBar({ onShowList }: { onShowList: () => void }) {
       <div className="flex items-center gap-x-3 px-4 py-2">
         <Link
           to="/"
-          className="shrink-0 text-sm font-bold tracking-tight text-(--sea-ink) no-underline"
+          aria-label="919Events home"
+          className="shrink-0 no-underline"
         >
-          <span className="inline-flex items-center gap-1.5">
-            <span className="h-2 w-2 rounded-full bg-[linear-gradient(90deg,var(--lagoon),var(--palm))] shadow-[0_0_10px_var(--lagoon)]" />
-            919Events
-          </span>
+          <BrandLogo className="h-5 sm:h-6" />
         </Link>
 
         <button

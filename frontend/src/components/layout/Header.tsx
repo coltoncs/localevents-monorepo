@@ -5,6 +5,7 @@ import { useState } from "react";
 import { useUserRole } from "#/lib/hooks/useUserRole";
 import ClerkHeader from "../../integrations/clerk/header-user.tsx";
 import ThemeToggle from "../ThemeToggle";
+import { BrandLogo } from "./BrandLogo";
 
 export default function Header() {
   const { isSignedIn } = useAuth();
@@ -98,21 +99,7 @@ export default function Header() {
           aria-label="919Events home"
           className="shrink-0 no-underline"
         >
-          {/* The theme script sets .dark on <html> before paint, so only one shows. */}
-          <img
-            src="/brand/919events-lockup-light.svg"
-            alt=""
-            width={141}
-            height={25}
-            className="block h-6 w-auto sm:h-7 dark:hidden"
-          />
-          <img
-            src="/brand/919events-lockup-dark.svg"
-            alt=""
-            width={141}
-            height={25}
-            className="hidden h-6 w-auto sm:h-7 dark:block"
-          />
+          <BrandLogo className="h-6 sm:h-7" />
         </Link>
 
         {/* Hamburger button — mobile only */}
