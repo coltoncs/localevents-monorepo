@@ -1,11 +1,11 @@
 {
-  "short_name": "919 Events",
-  "name": "919 Events",
+  "short_name": "919Events",
+  "name": "919Events",
   "icons": [
     {
-      "src": "favicon.png",
+      "src": "favicon.svg",
       "sizes": "any",
-      "type": "image/png"
+      "type": "image/svg+xml"
     },
     {
       "src": "logo192.png",
@@ -20,6 +20,6 @@
   ],
   "start_url": ".",
   "display": "standalone",
-  "theme_color": "#000000",
-  "background_color": "#ffffff"
+  "theme_color": "#050508",
+  "background_color": "#050508"
 }

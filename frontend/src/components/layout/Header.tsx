@@ -95,12 +95,24 @@ export default function Header() {
       <nav className="page-wrap flex items-center gap-x-2 py-3 sm:gap-x-3 sm:py-4">
         <Link
           to="/"
-          className="shrink-0 text-base font-bold tracking-tight text-(--sea-ink) no-underline"
+          aria-label="919Events home"
+          className="shrink-0 no-underline"
         >
-          <span className="inline-flex items-center gap-1.5">
-            <span className="h-2 w-2 rounded-full bg-[linear-gradient(90deg,var(--lagoon),var(--palm))] shadow-[0_0_10px_var(--lagoon)]" />
-            919Events
-          </span>
+          {/* The theme script sets .dark on <html> before paint, so only one shows. */}
+          <img
+            src="/brand/919events-lockup-light.svg"
+            alt=""
+            width={141}
+            height={25}
+            className="block h-6 w-auto sm:h-7 dark:hidden"
+          />
+          <img
+            src="/brand/919events-lockup-dark.svg"
+            alt=""
+            width={141}
+            height={25}
+            className="hidden h-6 w-auto sm:h-7 dark:block"
+          />
         </Link>
 
         {/* Hamburger button — mobile only */}
