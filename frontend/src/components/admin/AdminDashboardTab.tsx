@@ -8,9 +8,12 @@ import type { AdminStats } from "#/lib/types";
 function MetricCard({
 	label,
 	value,
+	detail,
 }: {
 	label: string;
 	value: string | number;
+	/** Optional small breakdown line under the number. */
+	detail?: string;
 }) {
 	const numRef = useRef<HTMLParagraphElement>(null);
 	const isNumber = typeof value === "number";
@@ -36,6 +39,9 @@ function MetricCard({
 			<p ref={numRef} className="mt-1 text-2xl font-bold text-(--sea-ink)">
 				{isNumber ? "0" : value}
 			</p>
+			{detail && (
+				<p className="mt-0.5 text-xs text-(--sea-ink-soft)">{detail}</p>
+			)}
 		</div>
 	);
 }
@@ -156,7 +162,11 @@ export function AdminDashboardTab() {
 				<MetricCard label="Total Users" value={stats.total_users} />
 				<MetricCard label="Weekly Active" value={stats.weekly_active_users} />
 				<MetricCard label="New This Week" value={stats.new_users_this_week} />
-				<MetricCard label="Email Subscribers" value={stats.email_subscribers} />
+				<MetricCard
+					label="Email Subscribers"
+					value={stats.email_subscribers}
+					detail={`${stats.account_email_subscribers} accounts · ${stats.anonymous_email_subscribers} anonymous`}
+				/>
 				<MetricCard label="SMS Subscribers" value={stats.sms_subscribers} />
 				<MetricCard
 					label="Upcoming Events"

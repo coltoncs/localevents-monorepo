@@ -16,6 +16,10 @@ SELECT COUNT(*) FROM notification_preferences np
 JOIN users u ON np.user_id = u.id
 WHERE np.email_enabled = TRUE AND u.email IS NOT NULL;
 
+-- Anonymous digest sign-ups (no account). Only confirmed rows get digests.
+-- name: AdminCountAnonymousEmailSubscribers :one
+SELECT COUNT(*) FROM email_digest_subscribers WHERE confirmed = TRUE;
+
 -- name: AdminCountSMSSubscribers :one
 SELECT COUNT(*) FROM notification_preferences np
 JOIN users u ON np.user_id = u.id

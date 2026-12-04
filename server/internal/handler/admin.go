@@ -18,21 +18,25 @@ func NewAdminHandler(q *store.Queries) *AdminHandler {
 }
 
 type adminStatsResponse struct {
-	TotalUsers          int64              `json:"total_users"`
-	NewUsersThisWeek    int64              `json:"new_users_this_week"`
-	WeeklyActiveUsers   int64              `json:"weekly_active_users"`
-	EmailSubscribers    int64              `json:"email_subscribers"`
-	SMSSubscribers      int64              `json:"sms_subscribers"`
-	TotalUpcomingEvents int64              `json:"total_upcoming_events"`
-	TotalVenues         int64              `json:"total_venues"`
-	TotalSavedEvents    int64              `json:"total_saved_events"`
-	PendingSuggestions  int64              `json:"pending_suggestions"`
-	PendingApplications int64              `json:"pending_applications"`
-	EventsBySource      []eventSourceCount `json:"events_by_source"`
-	Authors             []authorWithEvents `json:"authors"`
-	RecentDigests       digestStats        `json:"recent_digests"`
-	LastScrape          *cronLogEntry      `json:"last_scrape"`
-	LastCleanup         *cronLogEntry      `json:"last_cleanup"`
+	TotalUsers        int64 `json:"total_users"`
+	NewUsersThisWeek  int64 `json:"new_users_this_week"`
+	WeeklyActiveUsers int64 `json:"weekly_active_users"`
+	// EmailSubscribers is everyone the weekly digest emails: account holders
+	// plus confirmed anonymous sign-ups. The two parts are also sent separately.
+	EmailSubscribers          int64              `json:"email_subscribers"`
+	AccountEmailSubscribers   int64              `json:"account_email_subscribers"`
+	AnonymousEmailSubscribers int64              `json:"anonymous_email_subscribers"`
+	SMSSubscribers            int64              `json:"sms_subscribers"`
+	TotalUpcomingEvents       int64              `json:"total_upcoming_events"`
+	TotalVenues               int64              `json:"total_venues"`
+	TotalSavedEvents          int64              `json:"total_saved_events"`
+	PendingSuggestions        int64              `json:"pending_suggestions"`
+	PendingApplications       int64              `json:"pending_applications"`
+	EventsBySource            []eventSourceCount `json:"events_by_source"`
+	Authors                   []authorWithEvents `json:"authors"`
+	RecentDigests             digestStats        `json:"recent_digests"`
+	LastScrape                *cronLogEntry      `json:"last_scrape"`
+	LastCleanup               *cronLogEntry      `json:"last_cleanup"`
 }
 
 type eventSourceCount struct {
@@ -81,10 +85,17 @@ func (h *AdminHandler) GetStats(w http.ResponseWriter, r *http.Request) {
 	}
 
 	if v, err := h.queries.AdminCountEmailSubscribers(ctx); err == nil {
-		resp.EmailSubscribers = v
+		resp.AccountEmailSubscribers = v
 	} else {
 		log.Printf("admin stats: AdminCountEmailSubscribers: %v", err)
 	}
+
+	if v, err := h.queries.AdminCountAnonymousEmailSubscribers(ctx); err == nil {
+		resp.AnonymousEmailSubscribers = v
+	} else {
+		log.Printf("admin stats: AdminCountAnonymousEmailSubscribers: %v", err)
+	}
+	resp.EmailSubscribers = resp.AccountEmailSubscribers + resp.AnonymousEmailSubscribers
 
 	if v, err := h.queries.AdminCountSMSSubscribers(ctx); err == nil {
 		resp.SMSSubscribers = v

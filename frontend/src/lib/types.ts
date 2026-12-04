@@ -346,7 +346,10 @@ export interface AdminStats {
 	total_users: number;
 	new_users_this_week: number;
 	weekly_active_users: number;
+	/** Account holders + confirmed anonymous sign-ups. */
 	email_subscribers: number;
+	account_email_subscribers: number;
+	anonymous_email_subscribers: number;
 	sms_subscribers: number;
 	total_upcoming_events: number;
 	total_venues: number;

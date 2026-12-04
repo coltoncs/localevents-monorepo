@@ -9,6 +9,18 @@ import (
 	"context"
 )
 
+const adminCountAnonymousEmailSubscribers = `-- name: AdminCountAnonymousEmailSubscribers :one
+SELECT COUNT(*) FROM email_digest_subscribers WHERE confirmed = TRUE
+`
+
+// Anonymous digest sign-ups (no account). Only confirmed rows get digests.
+func (q *Queries) AdminCountAnonymousEmailSubscribers(ctx context.Context) (int64, error) {
+	row := q.db.QueryRow(ctx, adminCountAnonymousEmailSubscribers)
+	var count int64
+	err := row.Scan(&count)
+	return count, err
+}
+
 const adminCountEmailSubscribers = `-- name: AdminCountEmailSubscribers :one
 SELECT COUNT(*) FROM notification_preferences np
 JOIN users u ON np.user_id = u.id
