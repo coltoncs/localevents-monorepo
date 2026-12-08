@@ -216,6 +216,7 @@ SELECT
   COALESCE(SUM(event_count) FILTER (WHERE status = 'sent'), 0)::bigint AS total_events_included
 FROM notification_log
 WHERE sent_at > NOW() - INTERVAL '7 days'
+  AND channel IN ('email', 'sms')
 `
 
 type AdminRecentDigestStatsRow struct {
@@ -225,6 +226,8 @@ type AdminRecentDigestStatsRow struct {
 	TotalEventsIncluded int64
 }
 
+// Covers account holders and anonymous subscribers. Planner itinerary
+// emails share notification_log but are not digests, so they're excluded.
 func (q *Queries) AdminRecentDigestStats(ctx context.Context) (AdminRecentDigestStatsRow, error) {
 	row := q.db.QueryRow(ctx, adminRecentDigestStats)
 	var i AdminRecentDigestStatsRow

@@ -133,13 +133,14 @@ type Image struct {
 }
 
 type NotificationLog struct {
-	ID           pgtype.UUID
-	UserID       pgtype.UUID
-	Channel      string
-	SentAt       pgtype.Timestamptz
-	EventCount   int32
-	Status       string
-	ErrorMessage pgtype.Text
+	ID                    pgtype.UUID
+	UserID                pgtype.UUID
+	Channel               string
+	SentAt                pgtype.Timestamptz
+	EventCount            int32
+	Status                string
+	ErrorMessage          pgtype.Text
+	AnonymousSubscriberID pgtype.UUID
 }
 
 type NotificationPreference struct {

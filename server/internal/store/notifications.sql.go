@@ -11,6 +11,30 @@ import (
 	"github.com/jackc/pgx/v5/pgtype"
 )
 
+const createAnonymousNotificationLog = `-- name: CreateAnonymousNotificationLog :exec
+INSERT INTO notification_log (anonymous_subscriber_id, channel, event_count, status, error_message)
+VALUES ($1, $2, $3, $4, $5)
+`
+
+type CreateAnonymousNotificationLogParams struct {
+	AnonymousSubscriberID pgtype.UUID
+	Channel               string
+	EventCount            int32
+	Status                string
+	ErrorMessage          pgtype.Text
+}
+
+func (q *Queries) CreateAnonymousNotificationLog(ctx context.Context, arg CreateAnonymousNotificationLogParams) error {
+	_, err := q.db.Exec(ctx, createAnonymousNotificationLog,
+		arg.AnonymousSubscriberID,
+		arg.Channel,
+		arg.EventCount,
+		arg.Status,
+		arg.ErrorMessage,
+	)
+	return err
+}
+
 const createNotificationLog = `-- name: CreateNotificationLog :exec
 INSERT INTO notification_log (user_id, channel, event_count, status, error_message)
 VALUES ($1, $2, $3, $4, $5)
@@ -77,7 +101,7 @@ func (q *Queries) GetEmailSubscriberByID(ctx context.Context, id pgtype.UUID) (G
 }
 
 const getLastNotificationSent = `-- name: GetLastNotificationSent :one
-SELECT id, user_id, channel, sent_at, event_count, status, error_message FROM notification_log
+SELECT id, user_id, channel, sent_at, event_count, status, error_message, anonymous_subscriber_id FROM notification_log
 WHERE user_id = $1 AND channel = $2 AND status = 'sent'
 ORDER BY sent_at DESC
 LIMIT 1
@@ -99,6 +123,7 @@ func (q *Queries) GetLastNotificationSent(ctx context.Context, arg GetLastNotifi
 		&i.EventCount,
 		&i.Status,
 		&i.ErrorMessage,
+		&i.AnonymousSubscriberID,
 	)
 	return i, err
 }

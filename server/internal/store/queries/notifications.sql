@@ -77,6 +77,10 @@ LIMIT @max_events::int;
 INSERT INTO notification_log (user_id, channel, event_count, status, error_message)
 VALUES ($1, $2, $3, $4, $5);
 
+-- name: CreateAnonymousNotificationLog :exec
+INSERT INTO notification_log (anonymous_subscriber_id, channel, event_count, status, error_message)
+VALUES ($1, $2, $3, $4, $5);
+
 -- name: GetLastNotificationSent :one
 SELECT * FROM notification_log
 WHERE user_id = $1 AND channel = $2 AND status = 'sent'

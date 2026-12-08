@@ -50,6 +50,8 @@ LEFT JOIN author_applications aa ON aa.clerk_id = u.clerk_id AND aa.status = 'ap
 GROUP BY u.id, u.username, u.email, u.clerk_id, aa.full_name
 ORDER BY event_count DESC;
 
+-- Covers account holders and anonymous subscribers. Planner itinerary
+-- emails share notification_log but are not digests, so they're excluded.
 -- name: AdminRecentDigestStats :one
 SELECT
   COUNT(*)::bigint AS total,
@@ -57,7 +59,8 @@ SELECT
   COUNT(*) FILTER (WHERE status != 'sent')::bigint AS failed,
   COALESCE(SUM(event_count) FILTER (WHERE status = 'sent'), 0)::bigint AS total_events_included
 FROM notification_log
-WHERE sent_at > NOW() - INTERVAL '7 days';
+WHERE sent_at > NOW() - INTERVAL '7 days'
+  AND channel IN ('email', 'sms');
 
 -- name: AdminCountPendingSuggestions :one
 SELECT COUNT(*) FROM edit_suggestions WHERE status = 'pending';

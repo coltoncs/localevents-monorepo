@@ -226,8 +226,9 @@ func (r *Runner) sendEmailDigests(ctx context.Context, startDate, endDate time.T
 
 // sendAnonymousEmailDigests emails confirmed subscribers from the standalone
 // email_digest_subscribers table (people without a Clerk account). It mirrors
-// sendEmailDigests but has no saved events, no category affinities, and no
-// notification_log — dedupe is tracked via the subscriber's last_sent_at.
+// sendEmailDigests but has no saved events or category affinities. Every
+// attempt is logged to notification_log (keyed by anonymous_subscriber_id) so
+// admin digest stats include these sends; dedupe still uses last_sent_at.
 func (r *Runner) sendAnonymousEmailDigests(ctx context.Context, startDate, endDate time.Time) {
 	subscribers, err := r.Queries.ListConfirmedAnonymousSubscribers(ctx)
 	if err != nil {
@@ -283,11 +284,28 @@ func (r *Runner) sendAnonymousEmailDigests(ctx context.Context, startDate, endDa
 		}
 
 		subject := fmt.Sprintf("%d events near you this week!", len(events))
-		if err := r.Email.Send(sub.Email, subject, html); err != nil {
-			log.Printf("Digest: email send failed for %s: %v", sub.Email, err)
-			continue
+		sendErr := r.Email.Send(sub.Email, subject, html)
+		status := "sent"
+		var errMsg pgtype.Text
+		if sendErr != nil {
+			status = "failed"
+			errMsg = pgtype.Text{String: sendErr.Error(), Valid: true}
+			log.Printf("Digest: email send failed for %s: %v", sub.Email, sendErr)
 		}
 
+		if err := r.Queries.CreateAnonymousNotificationLog(ctx, store.CreateAnonymousNotificationLogParams{
+			AnonymousSubscriberID: sub.ID,
+			Channel:               "email",
+			EventCount:            int32(len(events)),
+			Status:                status,
+			ErrorMessage:          errMsg,
+		}); err != nil {
+			log.Printf("Digest: failed to log send for subscriber %s: %v", sub.Email, err)
+		}
+
+		if sendErr != nil {
+			continue
+		}
 		if err := r.Queries.MarkAnonymousSubscriberSent(ctx, sub.ID); err != nil {
 			log.Printf("Digest: failed to mark subscriber %s sent: %v", sub.Email, err)
 		}
