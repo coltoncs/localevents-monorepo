@@ -111,17 +111,25 @@ body,
   min-height: 100%;
 }
 
+/* A solid themed color on the root: iOS Safari tints the status-bar /
+   Dynamic Island area from page background colors (it ignores gradients),
+   so without this it stays white even in dark mode. */
+html {
+  background-color: var(--foam);
+}
+
 body {
   margin: 0;
   color: var(--sea-ink);
   font-family: var(--font-sans);
   font-feature-settings: "ss01", "ss02", "cv11";
-  background-color: var(--bg-base);
   background:
     radial-gradient(1100px 620px at -8% -10%, var(--hero-a), transparent 58%),
     radial-gradient(1050px 620px at 112% -12%, var(--hero-b), transparent 62%),
     radial-gradient(720px 380px at 50% 115%, rgba(0, 180, 255, 0.12), transparent 68%),
     linear-gradient(180deg, var(--foam) 0%, var(--sand) 60%, var(--bg-base) 100%);
+  /* Must come after the `background` shorthand, which resets it. */
+  background-color: var(--foam);
   overflow-x: hidden;
   -webkit-font-smoothing: antialiased;
   -moz-osx-font-smoothing: grayscale;

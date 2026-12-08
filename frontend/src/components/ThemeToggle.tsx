@@ -30,6 +30,17 @@ function applyThemeMode(mode: ThemeMode) {
   }
 
   document.documentElement.style.colorScheme = resolved
+
+  // Browser chrome (status bar / Dynamic Island area on iOS, address bar on
+  // Android) follows this; keep it in sync with the in-app theme, not the OS.
+  // Colors match --foam in styles.css.
+  let meta = document.querySelector<HTMLMetaElement>('meta[name="theme-color"]')
+  if (!meta) {
+    meta = document.createElement('meta')
+    meta.name = 'theme-color'
+    document.head.appendChild(meta)
+  }
+  meta.content = resolved === 'dark' ? '#050508' : '#ffffff'
 }
 
 export default function ThemeToggle() {
