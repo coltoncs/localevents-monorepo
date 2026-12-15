@@ -1,6 +1,6 @@
 # 919events Mobile App — Plan
 
-Status: **Draft, decisions recorded** · Started 2026-12-15 · Last updated 2026-12-15
+Status: **Phases 1–2 done (shared package, app skeleton)** · Started 2026-12-15 · Last updated 2026-12-15
 
 ## 0. Decisions so far
 
@@ -11,6 +11,7 @@ Status: **Draft, decisions recorded** · Started 2026-12-15 · Last updated 2026
 | D3 | **Push replaces SMS.** Twilio isn't set up. | Push becomes the second digest channel next to email. The unused SMS path is retired in a separate cleanup (§6.1). |
 | D4 | **The app covers the Triangle and is called "919events".** | The app defaults to the Triangle and hides Richmond (§6.8). The App Store name and identifiers are covered in §6.9. |
 | D5 | **Places and Planner are removed from the product** (web and API) before mobile work starts. | The app is events-only: no Places or Planner tabs, no check-ins. |
+| D6 | **No pnpm workspace.** `frontend/` and `mobile/` each keep their own lockfile and depend on `packages/shared` with `link:`. | The Cloudflare Workers build stays a plain `pnpm install` in `frontend/`, and Expo's `node-linker=hoisted` only applies to `mobile/` (§3). |
 
 ## 1. Goal
 
@@ -47,56 +48,57 @@ in parallel is cheap and still worthwhile for users who never install the app.
 
 ## 3. Repository layout
 
-Turn the repo into a pnpm workspace (there is no root `package.json` today):
+Built in Phases 1–2 (D6):
 
 ```
 .
-├── pnpm-workspace.yaml        # frontend, mobile, packages/*
 ├── packages/
-│   └── shared/                # @localevents/shared — platform-agnostic TS
-│       ├── api.ts             # apiClient + setTokenGetter + ApiError (base URL injected)
-│       ├── types.ts           # moved from frontend/src/lib/types.ts
-│       ├── query-keys.ts      # moved from frontend/src/lib/query-keys.ts
-│       ├── queries/           # queryOptions + mutation fns from frontend/src/lib/hooks/*
-│       ├── regions.ts         # Triangle cities + default center/radius (§6.8)
-│       ├── date-utils.ts, price.ts, geo.ts
-│       └── storage.ts         # interface; web = localStorage, mobile = MMKV/SecureStore
-├── frontend/                  # imports @localevents/shared
-├── mobile/                    # NEW: Expo app (expo-router)
+│   └── shared/                # @localevents/shared: platform-agnostic TS, no runtime deps
+│       └── src/
+│           ├── api.ts         # configureApi({ baseUrl, getToken, headers }), apiClient, ApiError
+│           ├── types.ts       # moved from frontend/src/lib/types.ts
+│           ├── query-keys.ts  # moved from frontend/src/lib/query-keys.ts
+│           ├── queries.ts     # { queryKey, queryFn, ... } definitions per endpoint
+│           ├── mutations.ts   # save/unsave, profile, notification prefs, event views
+│           ├── params.ts      # URL params for list/map/featured/recommendations
+│           ├── regions.ts     # Triangle cities, center/radius, location fallback (§6.8)
+│           └── date-utils.ts, price.ts, geo.ts
+├── frontend/                  # "@localevents/shared": "link:../packages/shared"
+├── mobile/                    # Expo app, same link: dependency
 └── server/
 ```
 
-### Extraction notes (from the current code)
+### How the apps consume it
 
-- `src/lib/api.ts` is already almost portable. The only web-specific piece is
-  `resolveUrl()` reading `import.meta.env` / `process.env`. Make the base URL a
-  `configureApi({ baseUrl })` call instead.
-- `src/lib/hooks/*` (about 1,000 lines) are thin `useQuery`/`useMutation`
-  wrappers over `apiClient` + `queryKeys`. Move the `queryOptions` builders and
-  mutation functions into `shared`. Keep the tiny `useX` hooks in each app if
-  they touch platform APIs; otherwise share them too.
-- Files that touch `window`/`document` and stay app-specific: `analytics.ts`
-  (GA4/Meta Pixel), `ics.ts`, `mapUtils.ts`, `horizontal-loop.ts`,
-  `tiptap-utils.ts`, `storage.ts` (keep the interface, give each platform its
-  own implementation).
-- Pin `react` and `@tanstack/react-query` as **peer** deps of `shared`. React
-  Native pins its own React version, so `frontend` and `mobile` must agree on a
-  compatible React 19.x.
-- Expo with pnpm may need `node-linker=hoisted` (or Expo's monorepo
-  configuration) in `.npmrc`. Check this during the spike so Cloudflare
-  `wrangler deploy` from `frontend/` still works.
-
-Do this extraction first, as its own PR, with no behaviour change on web.
+- `shared` has **no runtime dependencies**, not even React or React Query. Its
+  query definitions are plain `{ queryKey, queryFn, enabled?, staleTime? }`
+  objects that each app passes to its own `queryOptions()`/`useQuery`. That
+  sidesteps the React version split (web on React 19.2, Expo SDK 58 pins
+  19.3.0) and avoids a second copy of React Query.
+- Each app configures the client once in its own `lib/api.ts` and re-exports
+  the request functions; import those from `#/lib/api` (web) or `@/lib/api`
+  (mobile), never from the package directly, so configuration always runs
+  first. Types and pure helpers can be imported from `@localevents/shared`.
+- Web: `configureApi({ baseUrl: VITE_API_URL })`, token from `ClerkTokenProvider`.
+- Mobile: `configureApi({ baseUrl: EXPO_PUBLIC_API_URL, headers: { "X-Client": "ios/<version>" } })`, token from Clerk via `ClerkTokenBridge`.
+- `link:` instead of a workspace: neither lockfile mentions the other app,
+  and Metro needs `watchFolders` to include `../packages/shared` (in
+  `mobile/metro.config.js`) because `@expo/metro-config` only auto-detects
+  real workspace packages.
+- Files that touch `window`/`document` stay web-only: `analytics.ts`, `ics.ts`,
+  `mapUtils.ts`, `horizontal-loop.ts`, `tiptap-utils.ts`, `storage.ts`.
+- Tests: `cd packages/shared && pnpm test` (Vitest). CI for the package is
+  still to do.
 
 ## 4. Mobile stack
 
 | Concern | Choice |
 | --- | --- |
-| Framework | Expo SDK (latest), **dev builds** (not Expo Go, because of Mapbox) |
-| Routing | `expo-router` (file-based, similar to TanStack Router; gives deep links for free) |
-| Data | `@tanstack/react-query` + `@localevents/shared`; persist cache with `@tanstack/query-async-storage-persister` (MMKV) for offline saved events |
-| Auth | `@clerk/clerk-expo` + `expo-secure-store` token cache, with Sign in with Apple (plus email, and Google if enabled on web) |
-| Styling | NativeWind (Tailwind classes, so the team's Tailwind vocabulary and theme tokens carry over), light/dark via `useColorScheme` |
+| Framework | Expo SDK 58 (React Native 0.88, React 19.3), **dev builds** (not Expo Go: native modules) |
+| Routing | `expo-router` with native tabs (`expo-router/native-tabs`, SF Symbols icons); file-based, gives deep links for free |
+| Data | `@tanstack/react-query` + `@localevents/shared`; persisted with `@tanstack/query-async-storage-persister` + AsyncStorage (built in Phase 2; MMKV is an option if it gets slow) |
+| Auth | `@clerk/expo` (Core 3; `@clerk/clerk-expo` is deprecated) + `expo-secure-store` token cache. Native Sign in with Apple, and Clerk's hosted pages (`useHostedAuth`) for email and any other enabled method |
+| Styling | `StyleSheet` with theme tokens mirroring the web palette (`src/constants/theme.ts`), light/dark via `useColorScheme`. NativeWind can still be added if the screen count grows |
 | Maps | `@rnmapbox/maps` (same Mapbox account; iOS needs a secret downloads token at build time) |
 | Location | `expo-location` (foreground only in v1) |
 | Push | `expo-notifications` + Expo Push Service (APNs at launch; FCM is added when Android ships) |
@@ -135,7 +137,7 @@ personalised recommendations.
 
 ### 6.1 Push notifications (replaces SMS)
 
-- Migration `038_device_tokens`: `device_tokens(id, user_id FK, expo_push_token UNIQUE, platform, app_version, created_at, last_seen_at, disabled_at)`.
+- Migration `040_device_tokens` (038 and 039 were used by the Places/Planner removal): `device_tokens(id, user_id FK, expo_push_token UNIQUE, platform, app_version, created_at, last_seen_at, disabled_at)`.
 - Endpoints (authenticated): `POST /api/me/devices` (upsert token), `DELETE /api/me/devices/{token}`.
 - `internal/notifier/push.go`: an Expo Push API sender with batches of 100, receipt polling, and token pruning on `DeviceNotRegistered`.
 - Add `push_enabled` to notification preferences, next to `email_enabled`
@@ -161,7 +163,7 @@ config, the SMS toggles and phone input in the web settings
 
 ### 6.3 Auth
 
-- No server changes needed. `middleware/auth.go` already verifies Clerk session JWTs from `Authorization: Bearer`, which is what `clerk-expo` sends.
+- No server changes needed. `middleware/auth.go` already verifies Clerk session JWTs from `Authorization: Bearer`, which is what the app sends (via the shared client's token getter).
 - In the Clerk dashboard, add the iOS bundle ID and redirect URLs, and enable Sign in with Apple (required by App Store guideline 4.8 when any third-party sign-in is offered).
 - Account deletion in the app (guideline 5.1.1): either add `DELETE /api/me` (deletes the Clerk user and local rows) or use Clerk's delete-user flow from the client.
 
@@ -170,7 +172,7 @@ config, the SMS toggles and phone input in the web settings
 Mobile clients lag behind web deploys, so the API needs to be treated as versioned:
 
 - Changes must be additive only: no removing or renaming JSON fields that the app reads.
-- The app sends `X-Client: ios/1.2.0` (add it to the CORS `AllowedHeaders` too, for Expo web dev).
+- The app sends `X-Client: ios/1.2.0` (done in `mobile/src/lib/api.ts`). Native requests aren't subject to CORS; add it to the CORS `AllowedHeaders` only if Expo web is ever used.
 - `GET /api/app-config` returns `{ minSupportedVersion, latestVersion, featureFlags }` so the server can force an upgrade.
 - Add Go handler tests that pin response shapes for the endpoints the app uses.
 
@@ -253,8 +255,8 @@ changes:
 | Phase | Scope | Rough size |
 | --- | --- | --- |
 | **0. Decisions and accounts** | Apple Developer Program ($99/yr); reserve the "919events" name and bundle ID in App Store Connect; Expo/EAS org; APNs key; Mapbox mobile tokens; Clerk native config with Sign in with Apple; pick analytics | days |
-| **1. Shared package** | pnpm workspace; extract `packages/shared` (including `regions.ts`); web consumes it; CI runs `biome check` + `vitest` for all packages. No web behaviour change | ~1 week |
-| **2. App skeleton** | Expo app with expo-router tabs, theming (light/dark), Clerk sign-in, API config, React Query + persistence, Sentry, EAS dev and preview builds, internal TestFlight | ~1 week |
+| **1. Shared package** ✅ | Extract `packages/shared` (including `regions.ts`); web consumes it via `link:` (D6). No web behaviour change. Still to do: CI running `biome check` + `vitest` for the package | ~1 week |
+| **2. App skeleton** ✅ (code) | Done: Expo app with native tabs, theming (light/dark), Clerk sign-in, API config, React Query + persistence, EAS profiles, Discover list with city chips, event detail with save/tickets/share. Still to do (needs accounts from Phase 0): Clerk native app config, Sentry DSN, first EAS dev build on a simulator, internal TestFlight | ~1 week |
 | **3. Core browse** | Discover list + filters + Triangle city chips, event detail, Map tab with `@rnmapbox/maps`, location permission with Triangle fallback, save/unsave, share, add to calendar | 2–3 weeks |
 | **4. Saved + Profile** | Saved tab with offline cache, Profile (notification settings, account deletion), onboarding | ~1 week |
 | **5. Push + universal links** | Server: device tokens, push sender, `push_enabled` preference, reminder cron. Client: permission flow, token registration, notification → screen routing. AASA on the Worker | 1–2 weeks |
@@ -274,7 +276,7 @@ Planner, is what brings it down from the earlier 8–11 week estimate.
 - **Name availability**: "919events" may already be taken on the App Store. Check in Phase 0.
 - **API drift** breaking older installed versions (mitigated by §6.4).
 - **Mapbox costs**: native SDK pricing is per monthly active user, unlike GL JS map loads. Check the Mapbox mobile pricing tier.
-- **Monorepo tooling**: Expo + pnpm + Cloudflare Vite plugin in one workspace. Spike this in Phase 1.
+- **Monorepo tooling**: resolved by D6. The apps install independently and share code through `link:`, so Expo's hoisted layout and the Cloudflare build don't interact.
 - **Building iOS without a Mac**: EAS Build compiles in the cloud, but simulator testing and Maestro runs need macOS (a local Mac, a macOS CI runner, or EAS's hosted options).
 - **Scraped content images**: some third-party hosts are slow or block hotlinking. Prefer the R2 mirrors that `internal/storage` already creates.
 

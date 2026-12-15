@@ -7,9 +7,25 @@ Full-stack application for discovering and managing local events. Monorepo with 
 ```
 .
 ├── frontend/          # React 19 + TanStack Start (SSR) — deployed to Cloudflare Workers
+├── mobile/            # 919events iOS app — Expo SDK 58 + Expo Router (see mobile/README.md)
+├── packages/shared/   # @localevents/shared — API client, types, query keys/definitions shared by frontend and mobile
 ├── server/            # Go HTTP server (Chi router) — deployed to Railway
+├── docs/              # Plans (mobile-app-plan.md)
 └── docker-compose.yml # Local PostgreSQL 16 + PostGIS
 ```
+
+There is no pnpm workspace: `frontend/` and `mobile/` each have their own lockfile and depend on `packages/shared` via `link:../packages/shared`.
+
+## Shared package (`./packages/shared`)
+
+Platform-agnostic TypeScript with no runtime dependencies (no React, no React Query). Tests: `pnpm test` (Vitest); also `pnpm typecheck`, `pnpm check`.
+
+- `api.ts` — `configureApi({ baseUrl, getToken, headers })`, `apiClient`, `ApiError`, `setTokenGetter`.
+- `types.ts`, `query-keys.ts`, `date-utils.ts`, `price.ts`, `geo.ts` — moved here from `frontend/src/lib`.
+- `queries.ts` / `mutations.ts` — plain `{ queryKey, queryFn }` definitions and request functions; each app wraps them with its own `queryOptions`/`useQuery`.
+- `regions.ts` — Triangle cities, center/radius and the location fallback used by the app.
+
+Import request functions from the app's own `lib/api` (`#/lib/api` on web, `@/lib/api` on mobile), which configures the base URL first. Types and pure helpers can be imported from `@localevents/shared` directly.
 
 ## Frontend (`./frontend`)
 
@@ -28,9 +44,8 @@ Full-stack application for discovering and managing local events. Monorepo with 
 
 - `src/routes/` — File-based routing (TanStack Router). `__root.tsx` is the root layout.
 - `src/components/` — Shared UI components (EventCard, Header, Footer, EventMap, etc.)
-- `src/lib/api.ts` — Centralized fetch wrapper; adds Bearer token, handles errors.
+- `src/lib/api.ts` — Configures the shared API client's base URL and re-exports its request functions and query definitions.
 - `src/lib/hooks/` — Data hooks (useEvents, useVenues, useSavedEvents, etc.)
-- `src/lib/query-keys.ts` — TanStack Query key factory for cache management.
 - `src/hooks/` — UI hooks (window size, breakpoints, cursor, throttle).
 - `src/integrations/` — Clerk and TanStack Query providers.
 - `src/styles/` — SCSS variables, animations, theming (light/dark via CSS custom properties).
