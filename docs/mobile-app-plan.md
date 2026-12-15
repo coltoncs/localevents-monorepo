@@ -7,13 +7,14 @@ Status: **Draft, decisions recorded** · Started 2026-12-15 · Last updated 2026
 | # | Decision | Effect on the plan |
 | --- | --- | --- |
 | D1 | **iOS ships first.** Android comes later. | Only an Apple Developer account and APNs are needed at launch. Android becomes its own phase (§8). The code stays cross-platform, so Android is a port rather than a rewrite. |
-| D2 | **v1 is read-only.** The app does not create or edit content. | No event, venue or place authoring, no edit suggestions and no image uploads. Signed-in users can still do personal actions on their own account (see §5). |
+| D2 | **v1 is read-only.** The app does not create or edit content. | No event or venue authoring, no edit suggestions and no image uploads. Signed-in users can still do personal actions on their own account (see §5). |
 | D3 | **Push replaces SMS.** Twilio isn't set up. | Push becomes the second digest channel next to email. The unused SMS path is retired in a separate cleanup (§6.1). |
 | D4 | **The app covers the Triangle and is called "919events".** | The app defaults to the Triangle and hides Richmond (§6.8). The App Store name and identifiers are covered in §6.9. |
+| D5 | **Places and Planner are removed from the product** (web and API) before mobile work starts. | The app is events-only: no Places or Planner tabs, no check-ins. |
 
 ## 1. Goal
 
-Ship a native iOS app, 919events, for discovering events and places in the
+Ship a native iOS app, 919events, for discovering events in the
 Triangle (Raleigh, Durham, Cary, Chapel Hill). It should cover the core
 "discover → save → go" loop better than the mobile web site does, mainly
 through push notifications, native maps, location, calendar and share. The Go
@@ -23,7 +24,7 @@ with the web frontend.
 ### Non-goals for v1
 
 - Android (it gets its own phase after the iOS launch).
-- Creating or editing any shared content: event, venue or place authoring, edit suggestions, image uploads.
+- Creating or editing any shared content: event or venue authoring, edit suggestions, image uploads.
 - Admin tools (`/admin/*`): stay web-only.
 - Paid features and donations (Clerk `PricingTable`, `feature_events`): no purchase or donate UI in the app (see §6.6).
 - The AI event chat (Cloudflare Agents): planned for a later phase.
@@ -114,22 +115,20 @@ Do this extraction first, as its own PR, with no behaviour change on web.
 "Read-only" means the app never creates or edits content that other users see.
 Signed-in users can still change their own account:
 
-- **In:** save and unsave events, notification preferences (email digest + push), category and location preferences, creating a planner share link (a read-only snapshot), recording event views for recommendations, and account deletion (required by App Review).
-- **Out:** event, venue and place create/edit, edit suggestions, author applications, image uploads, admin actions.
-- **To confirm:** place check-ins. They are a personal log, but they feed public check-in counts. The plan includes them because the change is small. Dropping them is a one-line scope cut.
+- **In:** save and unsave events, notification preferences (email digest + push), category and location preferences, recording event views for recommendations, and account deletion (required by App Review).
+- **Out:** event and venue create/edit, edit suggestions, author applications, image uploads, admin actions.
 
 | Screen (tab) | Web equivalent | API |
 | --- | --- | --- |
 | **Discover** (tab): list + filters, Triangle city chips, featured carousel, recommendations | `routes/index.tsx`, `events/index.tsx`, `events/in/$city` | `GET /events`, `/events/featured`, `/me/recommendations` |
 | **Map** (tab) | `FullscreenMap`, `EventMap` | `GET /events/map` |
-| Event detail: save, share, add to calendar, ticket link, series, nearby places | `events/$eventId/index.tsx` | `GET /events/{id}`, `/save-count`, `/series/{id}`, `POST/DELETE /me/saved/{id}`, `POST /me/event-views/{id}` |
-| **Places** (tab): food and drinks list, detail, check-in (to confirm) | `places/`, `place/$placeId`, `food/`, `drinks/` | `GET /places`, `/places/{id}`, `/places/{id}/checkin-counts`, `POST /places/{id}/checkins` |
-| **Planner** (tab): build a day itinerary, share | `planner.tsx`, `plan.$token.tsx` | `GET /planner/compute`, `POST /planner/share`, `GET /planner/shared/{token}`, `GET /me/planner` |
-| **Profile** (tab): saved, check-ins, notification settings, sign out, delete account | `profile.tsx`, `saved.tsx`, `settings.tsx` | `/me`, `/me/saved`, `/me/place-checkins`, `/me/notifications`, `/me/devices` (new) |
+| Event detail: save, share, add to calendar, ticket link, series | `events/$eventId/index.tsx` | `GET /events/{id}`, `/save-count`, `/series/{id}`, `POST/DELETE /me/saved/{id}`, `POST /me/event-views/{id}` |
+| **Saved** (tab): saved events, usable offline | `saved.tsx` | `GET /me/saved` |
+| **Profile** (tab): notification settings, sign out, delete account | `profile.tsx`, `settings.tsx` | `/me`, `/me/notifications`, `/me/devices` (new) |
 | Onboarding: location permission, categories, push opt-in | `welcome.tsx` | `PUT /me`, `PUT /me/notifications` |
 
 Browsing works signed out, the same as on web (the endpoints use optional
-auth). Signing in is only needed for save, planner history, notifications and
+auth). Signing in is only needed for save, notifications and
 personalised recommendations.
 
 ## 6. Backend and infrastructure changes
@@ -143,7 +142,7 @@ personalised recommendations.
   (migration plus `/me/notifications` handler and the shared types). The digest
   runner sends email and push in place of email and SMS.
 - First uses: the weekly digest as a push summary that deep-links into the app,
-  "a saved event is tomorrow" reminders (new cron), and planner-ready alerts.
+  and "a saved event is tomorrow" reminders (new cron).
 - Record sends in the notification log the same way email is recorded today.
 
 **SMS retirement (separate cleanup PR, not blocking the app):** Twilio is not
@@ -157,7 +156,7 @@ config, the SMS toggles and phone input in the web settings
 ### 6.2 Universal links
 
 - Serve `/.well-known/apple-app-site-association` from the Worker (`frontend/public/.well-known/`, with `Content-Type: application/json`). Android's `assetlinks.json` is added in the Android phase.
-- Link paths: `/events/*`, `/place/*`, `/plan/*`, `/places*`, `/planner`.
+- Link paths: `/events*` (list, city pages and event detail).
 - Digest emails and share links keep pointing at web URLs. They open the app when it is installed and the website otherwise.
 
 ### 6.3 Auth
@@ -178,7 +177,7 @@ Mobile clients lag behind web deploys, so the API needs to be treated as version
 ### 6.5 Rate limiting
 
 `middleware.RateLimit` is per IP. Mobile carriers use CGNAT, so many users can
-share one IP and hit `/planner/compute` and `/planner/share` limits together.
+share one IP and hit the anonymous `/suggestions` limit together.
 For authenticated requests, key the limit by Clerk user ID instead of IP.
 
 ### 6.6 Payments and donations
@@ -246,8 +245,8 @@ changes:
    in RN; otherwise write a thin WebSocket client. Same backend, no changes.
 4. **Paid featuring and donations** (§6.6).
 5. **Widgets and Live Activities**: "this weekend in the Triangle", a countdown for a saved event.
-6. **Background location**: "you're near a place you saved". This brings a
-   heavy privacy and review burden, so only do it if there is demand.
+6. **Background location**: "a saved event is starting near you". This brings
+   a heavy privacy and review burden, so only do it if there is demand.
 
 ## 8. Phased roadmap
 
@@ -257,17 +256,17 @@ changes:
 | **1. Shared package** | pnpm workspace; extract `packages/shared` (including `regions.ts`); web consumes it; CI runs `biome check` + `vitest` for all packages. No web behaviour change | ~1 week |
 | **2. App skeleton** | Expo app with expo-router tabs, theming (light/dark), Clerk sign-in, API config, React Query + persistence, Sentry, EAS dev and preview builds, internal TestFlight | ~1 week |
 | **3. Core browse** | Discover list + filters + Triangle city chips, event detail, Map tab with `@rnmapbox/maps`, location permission with Triangle fallback, save/unsave, share, add to calendar | 2–3 weeks |
-| **4. Places + Planner + Profile** | Places list/detail (+ check-in if kept), Planner compute/share/view, Profile (saved, settings, account deletion) | ~2 weeks |
+| **4. Saved + Profile** | Saved tab with offline cache, Profile (notification settings, account deletion), onboarding | ~1 week |
 | **5. Push + universal links** | Server: device tokens, push sender, `push_enabled` preference, reminder cron. Client: permission flow, token registration, notification → screen routing. AASA on the Worker | 1–2 weeks |
 | **6. Polish and launch** | Accessibility (VoiceOver, Dynamic Type), offline/empty/error states, App Store listing (screenshots, privacy nutrition label), privacy policy update, external TestFlight beta, App Review | 1–2 weeks |
 | Side track | SMS retirement cleanup (§6.1). Independent; can land any time | 1–2 days |
 | **7. Android** | §7 item 1 | 1–2 weeks |
 | 8+ | Remaining deferred items (§7) | — |
 
-That is roughly **7–10 weeks** to the iOS App Store launch for one developer,
+That is roughly **6–9 weeks** to the iOS App Store launch for one developer,
 assuming Claude-assisted implementation and no major App Review surprises.
-Dropping Android and all content creation from v1 is what brings it down from
-the earlier 8–11 week estimate.
+Dropping Android and all content creation from v1, then removing Places and
+Planner, is what brings it down from the earlier 8–11 week estimate.
 
 ## 9. Risks
 
@@ -281,14 +280,13 @@ the earlier 8–11 week estimate.
 
 ## 10. Open questions
 
-Resolved: platforms (D1), authoring (D2), SMS (D3), region and name (D4).
+Resolved: platforms (D1), authoring (D2), SMS (D3), region and name (D4), scope trim (D5).
 
 Still open:
 
-1. **Place check-ins in v1?** They are personal, but they affect public counts (§5).
-2. **Analytics:** Firebase/GA4 for continuity with the web dashboards, or something else?
-3. **Domain and bundle ID:** which production domain should universal links
+1. **Analytics:** Firebase/GA4 for continuity with the web dashboards, or something else?
+2. **Domain and bundle ID:** which production domain should universal links
    use, and is `com.events919.app` acceptable as the permanent bundle ID?
-4. **Apple Developer enrolment:** as an individual or as an organisation? An
+3. **Apple Developer enrolment:** as an individual or as an organisation? An
    organisation needs a D-U-N-S number, which can take a week or more. It also
    decides whether the store shows a personal name or a company name as the seller.
