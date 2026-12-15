@@ -1,4 +1,4 @@
-import { useAuth } from "@clerk/expo";
+import { useAuth, useClerk } from "@clerk/expo";
 import { queryKeys } from "@localevents/shared";
 import { useQueryClient } from "@tanstack/react-query";
 import { useEffect, useRef } from "react";
@@ -11,13 +11,19 @@ import { setTokenGetter } from "@/lib/api";
  */
 export function ClerkTokenBridge() {
 	const { getToken, isLoaded, userId } = useAuth();
+	const clerk = useClerk();
 	const queryClient = useQueryClient();
 	const previousUserId = useRef<string | null | undefined>(undefined);
 
 	useEffect(() => {
-		setTokenGetter(() => getToken());
+		// getToken waits for Clerk to load and never settles once loading has
+		// failed (e.g. the Keychain is unavailable), so skip it then. The shared
+		// API client also caps how long it waits for a token.
+		setTokenGetter(() =>
+			clerk.status === "error" ? Promise.resolve(null) : getToken(),
+		);
 		return () => setTokenGetter(null);
-	}, [getToken]);
+	}, [clerk, getToken]);
 
 	useEffect(() => {
 		if (!isLoaded) return;
