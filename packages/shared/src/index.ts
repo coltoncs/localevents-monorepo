@@ -6,4 +6,5 @@ export * from "./params";
 export * from "./price";
 export * from "./queries";
 export * from "./query-keys";
+export * from "./regions";
 export type * from "./types";
