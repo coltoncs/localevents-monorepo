@@ -1030,16 +1030,6 @@ function MapNavBar({ onShowList }: { onShowList: () => void }) {
       >
         Events
       </Link>
-      {isSignedIn && (
-        <Link
-          to="/planner"
-          className="nav-link"
-          activeProps={{ className: "nav-link is-active" }}
-          onClick={() => setMenuOpen(false)}
-        >
-          Planner
-        </Link>
-      )}
       <Link
         to="/submit"
         className="nav-link"

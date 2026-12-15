@@ -1,9 +1,9 @@
 // Lightweight wrapper over the Google Analytics 4 gtag that is loaded in
 // __root.tsx. GA4 already auto-tracks pageviews; this adds custom feature-usage
-// events on top so we can build funnels for things like the planner, featuring,
-// saving, and search.
+// events on top so we can build funnels for things like featuring, saving, and
+// search.
 //
-// Usage: track("planner_build", { authed: true, radius: 25 })
+// Usage: track("save_event", { authed: true })
 //
 // Event names should be snake_case and stable — renaming one starts a fresh
 // series in GA4. Keep the catalog of names below as the single source of truth.
@@ -64,13 +64,6 @@ export const EVENTS = {
 	saveEvent: "save_event",
 	unsaveEvent: "unsave_event",
 	saveSigninPrompt: "save_signin_prompt",
-	// planner
-	plannerBuild: "planner_build",
-	plannerSaveDay: "planner_save_day",
-	plannerAddToCalendar: "planner_add_to_calendar",
-	plannerShareDay: "planner_share_day",
-	plannerSignupCta: "planner_signup_cta",
-	plannerEnableDigestCta: "planner_enable_digest_cta",
 	// browse / discovery
 	filterEvents: "filter_events",
 	sortEvents: "sort_events",

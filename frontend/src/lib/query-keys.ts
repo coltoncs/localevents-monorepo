@@ -2,7 +2,6 @@ import type {
 	EventFilters,
 	FeaturedEventsFilters,
 	MapEventFilters,
-	PlaceFilters,
 } from "./types";
 
 interface VenueFilters {
@@ -12,11 +11,6 @@ interface VenueFilters {
 }
 
 export const queryKeys = {
-	places: {
-		all: ["places"] as const,
-		list: (filters: PlaceFilters) => ["places", "list", filters] as const,
-		detail: (id: string) => ["places", "detail", id] as const,
-	},
 	events: {
 		all: ["events"] as const,
 		list: (filters: EventFilters) => ["events", "list", filters] as const,
@@ -45,13 +39,6 @@ export const queryKeys = {
 	saveCounts: {
 		all: ["saveCounts"] as const,
 		detail: (eventId: string) => ["saveCounts", eventId] as const,
-	},
-	placeCheckIns: {
-		all: ["placeCheckIns"] as const,
-		counts: (placeId: string) => ["placeCheckIns", "counts", placeId] as const,
-		myStatus: (placeId: string) =>
-			["placeCheckIns", "myStatus", placeId] as const,
-		mine: ["placeCheckIns", "mine"] as const,
 	},
 	applications: {
 		all: ["applications"] as const,
@@ -82,10 +69,5 @@ export const queryKeys = {
 		all: ["recommendations"] as const,
 		list: (lat: number, lng: number, radius?: number) =>
 			["recommendations", "list", lat, lng, radius] as const,
-	},
-	planner: {
-		all: ["planner"] as const,
-		latest: ["planner", "latest"] as const,
-		shared: (token: string) => ["planner", "shared", token] as const,
 	},
 };

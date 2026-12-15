@@ -2,7 +2,6 @@ import { createFileRoute } from "@tanstack/react-router";
 import { AdminApplicationsTab } from "#/components/admin/AdminApplicationsTab";
 import { AdminDashboardTab } from "#/components/admin/AdminDashboardTab";
 import { AdminOpsTab } from "#/components/admin/AdminOpsTab";
-import { AdminPlacesTab } from "#/components/admin/AdminPlacesTab";
 import { AdminSuggestionsTab } from "#/components/admin/AdminSuggestionsTab";
 import { type AdminTab, AdminTabNav } from "#/components/admin/AdminTabNav";
 import { RoleProtectedRoute } from "#/components/auth/RoleProtectedRoute";
@@ -12,7 +11,6 @@ const VALID_TABS: AdminTab[] = [
 	"dashboard",
 	"applications",
 	"suggestions",
-	"places",
 	"ops",
 ];
 
@@ -63,7 +61,6 @@ function AdminContent() {
 			{active === "dashboard" && <AdminDashboardTab />}
 			{active === "applications" && <AdminApplicationsTab />}
 			{active === "suggestions" && <AdminSuggestionsTab />}
-			{active === "places" && <AdminPlacesTab />}
 			{active === "ops" && <AdminOpsTab />}
 		</div>
 	);

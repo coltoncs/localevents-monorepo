@@ -30,26 +30,6 @@ export default function Header() {
       >
         Events
       </Link>
-      {isSignedIn && (
-        <Link
-          to="/planner"
-          className="nav-link"
-          activeProps={{ className: "nav-link is-active" }}
-          onClick={() => setMenuOpen(false)}
-        >
-          Planner
-        </Link>
-      )}
-      {/* <Link
-				to="/places"
-				search={{ tab: "food" }}
-				activeOptions={{ includeSearch: false }}
-				className="nav-link"
-				activeProps={{ className: "nav-link is-active" }}
-				onClick={() => setMenuOpen(false)}
-			>
-				Places
-			</Link> */}
       <Link
         to="/submit"
         className="nav-link"

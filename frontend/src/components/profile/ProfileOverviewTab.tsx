@@ -1,17 +1,9 @@
 import { UserProfile, useUser as useClerkUser } from "@clerk/clerk-react";
 import { useQueryClient } from "@tanstack/react-query";
-import { Link, useNavigate } from "@tanstack/react-router";
-import {
-	Beer,
-	Bookmark,
-	MapPin,
-	Pencil,
-	UtensilsCrossed,
-	X,
-} from "lucide-react";
+import { Link } from "@tanstack/react-router";
+import { Pencil, X } from "lucide-react";
 import { useState } from "react";
 import { Spinner } from "#/components/Spinner";
-import { useMyPlaceCheckIns } from "#/lib/hooks/usePlaceCheckIns";
 import { useSavedEvents } from "#/lib/hooks/useSavedEvents";
 import { useUser } from "#/lib/hooks/useUser";
 import { useUserRole } from "#/lib/hooks/useUserRole";
@@ -28,10 +20,7 @@ export function ProfileOverviewTab() {
 	const { data: user, isLoading: userLoading } = useUser();
 	const { user: clerkUser } = useClerkUser();
 	const { data: saved, isLoading: savedLoading } = useSavedEvents();
-	const { data: checkInsData, isLoading: checkInsLoading } =
-		useMyPlaceCheckIns();
 	const { isUser } = useUserRole();
-	const navigate = useNavigate();
 	const queryClient = useQueryClient();
 	const [editing, setEditing] = useState(false);
 
@@ -46,12 +35,10 @@ export function ProfileOverviewTab() {
 		});
 	}
 
-	if (userLoading || savedLoading || checkInsLoading) {
+	if (userLoading || savedLoading) {
 		return <Spinner className="py-12" />;
 	}
 
-	const stats = checkInsData?.stats;
-	const recentCheckIns = checkInsData?.checkins.slice(0, 3) ?? [];
 	const recentSaved = saved?.slice(0, 3) ?? [];
 	const displayName =
 		clerkUser?.fullName || user?.Username || user?.Email || "Welcome";
@@ -115,177 +102,62 @@ export function ProfileOverviewTab() {
 				</div>
 			)}
 
-			<div className="grid grid-cols-2 gap-3 sm:grid-cols-4">
-				<StatTile
-					icon={<Bookmark size={18} />}
-					label="Saved events"
-					value={saved?.length ?? 0}
-					onClick={() => navigate({ to: "/profile", search: { tab: "saved" } })}
-				/>
-				<StatTile
-					icon={<MapPin size={18} />}
-					label="Check-ins"
-					value={stats?.total_checkins ?? 0}
-					onClick={() =>
-						navigate({ to: "/profile", search: { tab: "checkins" } })
-					}
-				/>
-				<StatTile
-					icon={<UtensilsCrossed size={18} />}
-					label="Restaurants"
-					value={stats?.unique_foods ?? 0}
-					onClick={() =>
-						navigate({ to: "/profile", search: { tab: "checkins" } })
-					}
-				/>
-				<StatTile
-					icon={<Beer size={18} />}
-					label="Drink spots"
-					value={(stats?.unique_breweries ?? 0) + (stats?.unique_bars ?? 0)}
-					onClick={() =>
-						navigate({ to: "/profile", search: { tab: "checkins" } })
-					}
-				/>
-			</div>
-
-			<div className="grid gap-6 md:grid-cols-2">
-				<section>
-					<div className="mb-3 flex items-center justify-between">
-						<h3 className="text-sm font-semibold text-(--sea-ink)">
-							Recent check-ins
-						</h3>
-						{recentCheckIns.length > 0 && (
-							<Link
-								to="/profile"
-								search={{ tab: "checkins" }}
-								className="text-xs font-medium text-(--lagoon-deep) no-underline hover:text-(--lagoon)"
-							>
-								View all
-							</Link>
+			<section>
+				<div className="mb-3 flex items-center justify-between">
+					<h3 className="text-sm font-semibold text-(--sea-ink)">
+						Recent saves
+						{saved && saved.length > 0 && (
+							<span className="ml-2 font-normal text-(--sea-ink-soft)">
+								{saved.length.toLocaleString()} saved
+							</span>
 						)}
-					</div>
-					{recentCheckIns.length === 0 ? (
-						<EmptyPanel>
-							No check-ins yet.{" "}
-							<Link
-								to="/places"
-								search={{ tab: "food" }}
-								className="font-medium text-(--lagoon-deep) no-underline"
-							>
-								Find a spot
-							</Link>
-							.
-						</EmptyPanel>
-					) : (
-						<ul className="space-y-2">
-							{recentCheckIns.map((c) => (
-								<li key={c.id}>
-									<Link
-										to="/place/$placeId"
-										params={{ placeId: c.place_id }}
-										className="flex items-center justify-between rounded-lg border border-(--line) bg-(--surface-strong) px-3 py-2 no-underline hover:bg-(--surface)"
-									>
-										<span className="truncate text-sm text-(--sea-ink)">
-											{c.place_name}
-										</span>
-										<span className="shrink-0 pl-3 text-xs text-(--sea-ink-soft)">
-											{new Date(
-												`${c.checkin_date}T00:00:00`,
-											).toLocaleDateString(undefined, {
-												month: "short",
-												day: "numeric",
-											})}
-										</span>
-									</Link>
-								</li>
-							))}
-						</ul>
+					</h3>
+					{recentSaved.length > 0 && (
+						<Link
+							to="/profile"
+							search={{ tab: "saved" }}
+							className="text-xs font-medium text-(--lagoon-deep) no-underline hover:text-(--lagoon)"
+						>
+							View all
+						</Link>
 					)}
-				</section>
-
-				<section>
-					<div className="mb-3 flex items-center justify-between">
-						<h3 className="text-sm font-semibold text-(--sea-ink)">
-							Recent saves
-						</h3>
-						{recentSaved.length > 0 && (
-							<Link
-								to="/profile"
-								search={{ tab: "saved" }}
-								className="text-xs font-medium text-(--lagoon-deep) no-underline hover:text-(--lagoon)"
-							>
-								View all
-							</Link>
-						)}
-					</div>
-					{recentSaved.length === 0 ? (
-						<EmptyPanel>
-							Nothing saved yet.{" "}
-							<Link
-								to="/events"
-								className="font-medium text-(--lagoon-deep) no-underline"
-							>
-								Browse events
-							</Link>
-							.
-						</EmptyPanel>
-					) : (
-						<ul className="space-y-2">
-							{recentSaved.map((event) => (
-								<li key={event.ID}>
-									<Link
-										to="/events/$eventId"
-										params={{ eventId: event.ID }}
-										className="flex items-center justify-between rounded-lg border border-(--line) bg-(--surface-strong) px-3 py-2 no-underline hover:bg-(--surface)"
-									>
-										<span className="truncate text-sm text-(--sea-ink)">
-											{event.Title}
-										</span>
-										<span className="shrink-0 pl-3 text-xs text-(--sea-ink-soft)">
-											{new Date(event.StartTime).toLocaleDateString(undefined, {
-												month: "short",
-												day: "numeric",
-											})}
-										</span>
-									</Link>
-								</li>
-							))}
-						</ul>
-					)}
-				</section>
-			</div>
+				</div>
+				{recentSaved.length === 0 ? (
+					<EmptyPanel>
+						Nothing saved yet.{" "}
+						<Link
+							to="/events"
+							className="font-medium text-(--lagoon-deep) no-underline"
+						>
+							Browse events
+						</Link>
+						.
+					</EmptyPanel>
+				) : (
+					<ul className="space-y-2">
+						{recentSaved.map((event) => (
+							<li key={event.ID}>
+								<Link
+									to="/events/$eventId"
+									params={{ eventId: event.ID }}
+									className="flex items-center justify-between rounded-lg border border-(--line) bg-(--surface-strong) px-3 py-2 no-underline hover:bg-(--surface)"
+								>
+									<span className="truncate text-sm text-(--sea-ink)">
+										{event.Title}
+									</span>
+									<span className="shrink-0 pl-3 text-xs text-(--sea-ink-soft)">
+										{new Date(event.StartTime).toLocaleDateString(undefined, {
+											month: "short",
+											day: "numeric",
+										})}
+									</span>
+								</Link>
+							</li>
+						))}
+					</ul>
+				)}
+			</section>
 		</div>
-	);
-}
-
-function StatTile({
-	icon,
-	label,
-	value,
-	onClick,
-}: {
-	icon: React.ReactNode;
-	label: string;
-	value: number;
-	onClick?: () => void;
-}) {
-	const Comp = onClick ? "button" : "div";
-	return (
-		<Comp
-			type={onClick ? "button" : undefined}
-			onClick={onClick}
-			className={`rounded-lg border border-(--line) bg-(--surface-strong) p-4 text-left ${
-				onClick ? "cursor-pointer hover:bg-(--surface)" : ""
-			}`}
-		>
-			<div className="flex items-center gap-2 text-(--sea-ink-soft)">
-				{icon}
-				<span className="text-xs">{label}</span>
-			</div>
-			<p className="mt-1 text-2xl font-bold text-(--sea-ink)">
-				{value.toLocaleString()}
-			</p>
-		</Comp>
 	);
 }
 

@@ -157,71 +157,6 @@ export interface UpdateVenueInput {
 	description?: string;
 }
 
-export type Cuisine = string;
-export type BarType = "brewery" | "bar";
-
-export interface Place {
-	ID: string;
-	Name: string;
-	IsFood: boolean;
-	IsDrink: boolean;
-	Cuisine?: Cuisine;
-	BarType?: BarType;
-	Address: string;
-	City: string;
-	State: string;
-	Zip: string;
-	Latitude: number;
-	Longitude: number;
-	Phone?: string;
-	Website?: string;
-	Hours?: string;
-	Description?: string;
-	Review?: string;
-	ImageUrl?: string;
-	Tags?: string[];
-	PriceLevel?: number;
-}
-
-export interface PlaceListResponse {
-	places: Place[];
-}
-
-export interface PlaceFilters {
-	lat: number;
-	lng: number;
-	radius?: number;
-	isFood?: boolean;
-	isDrink?: boolean;
-	cuisine?: Cuisine[];
-	barType?: BarType[];
-	minPrice?: number;
-	maxPrice?: number;
-	search?: string;
-}
-
-export interface CreatePlaceInput {
-	name: string;
-	is_food: boolean;
-	is_drink: boolean;
-	cuisine?: Cuisine;
-	bar_type?: BarType;
-	address?: string;
-	city?: string;
-	state?: string;
-	zip?: string;
-	latitude: number;
-	longitude: number;
-	phone?: string;
-	website?: string;
-	hours?: string;
-	description?: string;
-	review?: string;
-	image_url?: string;
-	tags?: string[];
-	price_level?: number;
-}
-
 export interface UpdateUserInput {
 	default_latitude?: number;
 	default_longitude?: number;
@@ -285,35 +220,8 @@ export interface UpdateNotificationInput {
 	email_style: "detailed" | "compact";
 }
 
-export interface MyPlaceCheckIn {
-	id: string;
-	place_id: string;
-	place_name: string;
-	is_food: boolean;
-	is_drink: boolean;
-	cuisine?: Cuisine;
-	bar_type?: BarType;
-	place_city?: string;
-	place_image_url?: string;
-	checkin_date: string;
-	created_at: string;
-}
-
-export interface MyPlaceCheckInStats {
-	total_checkins: number;
-	unique_places: number;
-	unique_foods: number;
-	unique_breweries: number;
-	unique_bars: number;
-	first_checkin_date?: string;
-	last_checkin_date?: string;
-}
-
-export interface MyPlaceCheckInsResponse {
-	stats: MyPlaceCheckInStats;
-	checkins: MyPlaceCheckIn[];
-}
-
+// "place" targets and "delete" actions only appear on historical suggestions
+// from the removed Places feature; new suggestions can't use them.
 export type SuggestionAction = "edit" | "create" | "delete";
 
 export interface EditSuggestion {
@@ -333,9 +241,9 @@ export interface EditSuggestion {
 }
 
 export interface CreateEditSuggestionInput {
-	target_type: "event" | "venue" | "place";
+	target_type: "event" | "venue";
 	target_id?: string;
-	action?: SuggestionAction;
+	action?: "edit" | "create";
 	reason?: string;
 	proposed_changes: Record<string, unknown>;
 	/** Hidden anti-spam field; real users leave it blank. */
@@ -373,40 +281,4 @@ export interface AdminStats {
 		items_affected: number;
 		details?: Record<string, number>;
 	} | null;
-}
-
-// Weekly daily-planner itinerary (GET /api/me/planner).
-export interface PlanItem {
-	event_id: string;
-	title: string;
-	start_time: string; // RFC3339 (ET)
-	time_label: string; // e.g. "7:30 PM"
-	venue_name?: string;
-	category?: string;
-	image_url?: string;
-	event_url: string;
-	distance_miles: number;
-}
-
-export interface PlanDay {
-	date: string; // YYYY-MM-DD
-	weekday: string; // e.g. "Monday, January 2"
-	items: PlanItem[];
-}
-
-export interface WeeklyPlan {
-	week_of: string;
-	days: PlanDay[];
-}
-
-export interface PlannerResponse {
-	status: "ready" | "none";
-	week_of?: string;
-	generated_at?: string;
-	created_at?: string;
-	plan?: WeeklyPlan;
-}
-
-export interface CreateSharedPlanResponse {
-	token: string;
 }

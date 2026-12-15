@@ -1,8 +1,6 @@
 package router
 
 import (
-	"net/http"
-	"strings"
 	"time"
 
 	"github.com/go-chi/chi/v5"
@@ -15,23 +13,12 @@ import (
 	"github.com/coltonsweeney/localevents/server/internal/metrics"
 	"github.com/coltonsweeney/localevents/server/internal/middleware"
 	"github.com/coltonsweeney/localevents/server/internal/notifier"
-	"github.com/coltonsweeney/localevents/server/internal/planner"
 	"github.com/coltonsweeney/localevents/server/internal/recommend"
 	"github.com/coltonsweeney/localevents/server/internal/search"
 	"github.com/coltonsweeney/localevents/server/internal/social"
 	"github.com/coltonsweeney/localevents/server/internal/storage"
 	"github.com/coltonsweeney/localevents/server/internal/store"
 )
-
-// redirectLegacyPath rewrites the URL prefix and replies with a 301.
-// Used to forward old /foods and /beverages paths to the unified /places routes.
-func redirectLegacyPath(w http.ResponseWriter, r *http.Request, oldPrefix, newPrefix string) {
-	target := newPrefix + strings.TrimPrefix(r.URL.Path, oldPrefix)
-	if r.URL.RawQuery != "" {
-		target += "?" + r.URL.RawQuery
-	}
-	http.Redirect(w, r, target, http.StatusMovedPermanently)
-}
 
 func New(queries *store.Queries, pool *pgxpool.Pool, cfg *config.Config, digestRunner *notifier.Runner, r2 *storage.R2Client, recs *recommend.Service, alerter *notifier.AdminAlerter, socialGen *social.Generator, searchSvc *search.Service) *chi.Mux {
 	r := chi.NewRouter()
@@ -57,20 +44,8 @@ func New(queries *store.Queries, pool *pgxpool.Pool, cfg *config.Config, digestR
 	socialHandler := handler.NewSocialHandler(socialGen)
 	suggestionHandler := handler.NewSuggestionHandler(queries, alerter)
 	smsWebhookHandler := handler.NewSMSWebhookHandler(queries)
-	placeHandler := handler.NewPlaceHandler(queries)
 	adminHandler := handler.NewAdminHandler(queries)
 	recsHandler := handler.NewRecommendationHandler(queries, recs)
-	// Compute-only planner generator for the on-demand endpoint (no Email needed;
-	// the cron in main.go owns the email-sending generator).
-	plannerGen := &planner.Generator{Queries: queries, Recs: recs, FrontendURL: cfg.FrontendURL}
-	plannerHandler := handler.NewPlannerHandler(queries, plannerGen)
-
-	redirectFoods := func(w http.ResponseWriter, r *http.Request) {
-		redirectLegacyPath(w, r, "/api/foods", "/api/places")
-	}
-	redirectBeverages := func(w http.ResponseWriter, r *http.Request) {
-		redirectLegacyPath(w, r, "/api/beverages", "/api/places")
-	}
 
 	r.Route("/api", func(r chi.Router) {
 		r.Get("/health", handler.NewHealthHandler(cfg.TurnstileSecretKey).Check)
@@ -83,8 +58,6 @@ func New(queries *store.Queries, pool *pgxpool.Pool, cfg *config.Config, digestR
 		r.Get("/subscribe/confirm/{token}", subscribeHandler.Confirm)
 		// Cities we currently have events in — steers digest signup to useful areas.
 		r.Get("/coverage/cities", coverageHandler.Cities)
-		// Public read of a shared itinerary snapshot.
-		r.Get("/planner/shared/{token}", plannerHandler.GetShared)
 
 		// Public routes with optional auth
 		r.Group(func(r chi.Router) {
@@ -97,27 +70,10 @@ func New(queries *store.Queries, pool *pgxpool.Pool, cfg *config.Config, digestR
 			r.Get("/events/{id}/save-count", eventHandler.SaveCount)
 			r.Get("/venues", venueHandler.List)
 			r.Get("/venues/{id}", venueHandler.Get)
-			r.Get("/places", placeHandler.List)
-			r.Get("/places/{id}", placeHandler.Get)
-			r.Get("/places/{id}/checkin-counts", placeHandler.CheckInCounts)
 			// Anyone may submit a suggestion; unauthenticated submissions are
 			// rate-limited per IP to blunt spam and still land in the review queue.
 			r.With(middleware.RateLimit(10, time.Hour)).Post("/suggestions", suggestionHandler.Create)
-			// On-demand itinerary builder. Open to all (personalized when signed
-			// in); rate-limited since each call runs a geo + vector query.
-			r.With(middleware.RateLimit(30, time.Hour)).Get("/planner/compute", plannerHandler.Compute)
-			// Create a shareable snapshot of an itinerary. Open to all; rate-limited
-			// since it writes a row per call.
-			r.With(middleware.RateLimit(20, time.Hour)).Post("/planner/share", plannerHandler.Share)
 		})
-
-		// Legacy /foods and /beverages paths -> 301 redirects to /places
-		r.Get("/foods", redirectFoods)
-		r.Get("/foods/{id}", redirectFoods)
-		r.Get("/foods/{id}/checkin-counts", redirectFoods)
-		r.Get("/beverages", redirectBeverages)
-		r.Get("/beverages/{id}", redirectBeverages)
-		r.Get("/beverages/{id}/checkin-counts", redirectBeverages)
 
 		// Authenticated routes (any signed-in user)
 		r.Group(func(r chi.Router) {
@@ -132,7 +88,6 @@ func New(queries *store.Queries, pool *pgxpool.Pool, cfg *config.Config, digestR
 			r.Post("/events/{id}/feature", eventHandler.Feature)
 			r.Delete("/events/{id}/feature", eventHandler.Unfeature)
 			r.Get("/me/saved", userHandler.ListSaved)
-			r.Get("/me/place-checkins", userHandler.ListMyPlaceCheckIns)
 			r.Post("/me/saved/{eventId}", userHandler.SaveEvent)
 			r.Delete("/me/saved/{eventId}", userHandler.UnsaveEvent)
 			r.Post("/author-applications", appHandler.Submit)
@@ -142,13 +97,10 @@ func New(queries *store.Queries, pool *pgxpool.Pool, cfg *config.Config, digestR
 			r.Post("/me/notifications/trigger-digest", notificationHandler.TriggerDigest)
 			r.Get("/me/recommendations", recsHandler.List)
 			r.Post("/me/event-views/{eventId}", recsHandler.RecordView)
-			r.Get("/me/planner", plannerHandler.GetMyPlan)
 			r.Post("/images/presign", imageHandler.Presign)
 			r.Post("/images/confirm", imageHandler.Confirm)
 			r.Get("/images", imageHandler.List)
 			r.Delete("/images/{id}", imageHandler.Delete)
-			r.Post("/places/{id}/checkins", placeHandler.CheckIn)
-			r.Get("/places/{id}/my-checkin-status", placeHandler.MyCheckInStatus)
 		})
 
 		// Author/Admin routes
@@ -171,9 +123,6 @@ func New(queries *store.Queries, pool *pgxpool.Pool, cfg *config.Config, digestR
 		r.Group(func(r chi.Router) {
 			r.Use(middleware.RequireAuth())
 			r.Use(middleware.RequireRole(middleware.RoleAdmin))
-			r.Post("/places", placeHandler.Create)
-			r.Put("/places/{id}", placeHandler.Update)
-			r.Delete("/places/{id}", placeHandler.Delete)
 			r.Get("/admin/applications", appHandler.ListPending)
 			r.Get("/admin/applications/past", appHandler.ListPast)
 			r.Post("/admin/applications/{id}/approve", appHandler.Approve)

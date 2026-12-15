@@ -1,17 +1,11 @@
 import { useNavigate } from "@tanstack/react-router";
 
-export type AdminTab =
-	| "dashboard"
-	| "applications"
-	| "suggestions"
-	| "places"
-	| "ops";
+export type AdminTab = "dashboard" | "applications" | "suggestions" | "ops";
 
 const TABS: { id: AdminTab; label: string }[] = [
 	{ id: "dashboard", label: "Dashboard" },
 	{ id: "applications", label: "Applications" },
 	{ id: "suggestions", label: "Suggestions" },
-	{ id: "places", label: "Places" },
 	{ id: "ops", label: "Ops" },
 ];
 

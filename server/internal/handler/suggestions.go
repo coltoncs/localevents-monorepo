@@ -41,15 +41,6 @@ var allowedVenueFields = map[string]bool{
 	"hours": true, "description": true,
 }
 
-var allowedPlaceFields = map[string]bool{
-	"name": true, "is_food": true, "is_drink": true,
-	"cuisine": true, "bar_type": true,
-	"address": true, "city": true, "state": true, "zip": true,
-	"latitude": true, "longitude": true,
-	"phone": true, "website": true, "hours": true, "description": true,
-	"review": true, "image_url": true, "tags": true, "price_level": true,
-}
-
 type createSuggestionRequest struct {
 	TargetType      string                 `json:"target_type"`
 	TargetID        string                 `json:"target_id,omitempty"`
@@ -136,8 +127,8 @@ func (h *SuggestionHandler) Create(w http.ResponseWriter, r *http.Request) {
 		}
 	}
 
-	if req.TargetType != "event" && req.TargetType != "venue" && req.TargetType != "place" {
-		http.Error(w, `{"error":"target_type must be event, venue, or place"}`, http.StatusBadRequest)
+	if req.TargetType != "event" && req.TargetType != "venue" {
+		http.Error(w, `{"error":"target_type must be event or venue"}`, http.StatusBadRequest)
 		return
 	}
 
@@ -145,21 +136,17 @@ func (h *SuggestionHandler) Create(w http.ResponseWriter, r *http.Request) {
 	if action == "" {
 		action = "edit"
 	}
-	if action != "edit" && action != "create" && action != "delete" {
-		http.Error(w, `{"error":"action must be edit, create, or delete"}`, http.StatusBadRequest)
+	if action != "edit" && action != "create" {
+		http.Error(w, `{"error":"action must be edit or create"}`, http.StatusBadRequest)
 		return
 	}
-	if action == "delete" && req.TargetType != "place" {
-		http.Error(w, `{"error":"delete actions are only supported for places"}`, http.StatusBadRequest)
-		return
-	}
-	if action == "create" && req.TargetType != "place" && req.TargetType != "event" {
-		http.Error(w, `{"error":"create actions are only supported for events and places"}`, http.StatusBadRequest)
+	if action == "create" && req.TargetType != "event" {
+		http.Error(w, `{"error":"create actions are only supported for events"}`, http.StatusBadRequest)
 		return
 	}
 
 	var pgTargetID pgtype.UUID
-	if action == "edit" || action == "delete" {
+	if action == "edit" {
 		targetID, err := uuid.Parse(req.TargetID)
 		if err != nil {
 			http.Error(w, `{"error":"invalid target_id"}`, http.StatusBadRequest)
@@ -177,8 +164,6 @@ func (h *SuggestionHandler) Create(w http.ResponseWriter, r *http.Request) {
 		allowed := allowedEventFields
 		if req.TargetType == "venue" {
 			allowed = allowedVenueFields
-		} else if req.TargetType == "place" {
-			allowed = allowedPlaceFields
 		}
 		for key := range req.ProposedChanges {
 			if !allowed[key] {
@@ -197,11 +182,6 @@ func (h *SuggestionHandler) Create(w http.ResponseWriter, r *http.Request) {
 				http.Error(w, `{"error":"venue not found"}`, http.StatusNotFound)
 				return
 			}
-		case "place":
-			if _, err := h.queries.GetPlace(r.Context(), pgTargetID); err != nil {
-				http.Error(w, `{"error":"place not found"}`, http.StatusNotFound)
-				return
-			}
 		}
 
 	case "create":
@@ -209,64 +189,20 @@ func (h *SuggestionHandler) Create(w http.ResponseWriter, r *http.Request) {
 			http.Error(w, `{"error":"proposed_changes must not be empty"}`, http.StatusBadRequest)
 			return
 		}
-		if req.TargetType == "event" {
-			for key := range req.ProposedChanges {
-				if !allowedEventFields[key] {
-					http.Error(w, `{"error":"unrecognized field: `+key+`"}`, http.StatusBadRequest)
-					return
-				}
-			}
-			if title, _ := req.ProposedChanges["title"].(string); title == "" {
-				http.Error(w, `{"error":"title is required"}`, http.StatusBadRequest)
-				return
-			}
-			startStr, _ := req.ProposedChanges["start_time"].(string)
-			if _, err := time.Parse(time.RFC3339, startStr); err != nil {
-				http.Error(w, `{"error":"start_time is required (RFC3339)"}`, http.StatusBadRequest)
-				return
-			}
-			if _, ok := req.ProposedChanges["latitude"].(float64); !ok {
-				http.Error(w, `{"error":"latitude is required"}`, http.StatusBadRequest)
-				return
-			}
-			if _, ok := req.ProposedChanges["longitude"].(float64); !ok {
-				http.Error(w, `{"error":"longitude is required"}`, http.StatusBadRequest)
-				return
-			}
-			break
-		}
-
-		// Place create
 		for key := range req.ProposedChanges {
-			if !allowedPlaceFields[key] {
+			if !allowedEventFields[key] {
 				http.Error(w, `{"error":"unrecognized field: `+key+`"}`, http.StatusBadRequest)
 				return
 			}
 		}
-		name, _ := req.ProposedChanges["name"].(string)
-		if name == "" {
-			http.Error(w, `{"error":"name is required"}`, http.StatusBadRequest)
+		if title, _ := req.ProposedChanges["title"].(string); title == "" {
+			http.Error(w, `{"error":"title is required"}`, http.StatusBadRequest)
 			return
 		}
-		isFood, _ := req.ProposedChanges["is_food"].(bool)
-		isDrink, _ := req.ProposedChanges["is_drink"].(bool)
-		if !isFood && !isDrink {
-			http.Error(w, `{"error":"place must be tagged as food, drink, or both"}`, http.StatusBadRequest)
+		startStr, _ := req.ProposedChanges["start_time"].(string)
+		if _, err := time.Parse(time.RFC3339, startStr); err != nil {
+			http.Error(w, `{"error":"start_time is required (RFC3339)"}`, http.StatusBadRequest)
 			return
-		}
-		if isFood {
-			cuisine, _ := req.ProposedChanges["cuisine"].(string)
-			if !validateCuisine(cuisine) {
-				http.Error(w, `{"error":"cuisine is required for food places"}`, http.StatusBadRequest)
-				return
-			}
-		}
-		if isDrink {
-			barType, _ := req.ProposedChanges["bar_type"].(string)
-			if !validateBarType(barType) {
-				http.Error(w, `{"error":"bar_type must be brewery or bar for drink places"}`, http.StatusBadRequest)
-				return
-			}
 		}
 		if _, ok := req.ProposedChanges["latitude"].(float64); !ok {
 			http.Error(w, `{"error":"latitude is required"}`, http.StatusBadRequest)
@@ -275,18 +211,6 @@ func (h *SuggestionHandler) Create(w http.ResponseWriter, r *http.Request) {
 		if _, ok := req.ProposedChanges["longitude"].(float64); !ok {
 			http.Error(w, `{"error":"longitude is required"}`, http.StatusBadRequest)
 			return
-		}
-
-	case "delete":
-		if req.Reason == "" {
-			http.Error(w, `{"error":"reason is required for delete suggestions"}`, http.StatusBadRequest)
-			return
-		}
-		if req.TargetType == "place" {
-			if _, err := h.queries.GetPlace(r.Context(), pgTargetID); err != nil {
-				http.Error(w, `{"error":"place not found"}`, http.StatusNotFound)
-				return
-			}
 		}
 	}
 
@@ -458,19 +382,13 @@ func (h *SuggestionHandler) Approve(w http.ResponseWriter, r *http.Request) {
 				http.Error(w, `{"error":"failed to apply changes: `+err.Error()+`"}`, http.StatusInternalServerError)
 				return
 			}
-		case "place":
-			if err := h.applyPlaceChanges(r, suggestion.TargetID, changes); err != nil {
-				http.Error(w, `{"error":"failed to apply changes: `+err.Error()+`"}`, http.StatusInternalServerError)
-				return
-			}
+		default:
+			// Includes legacy "place" suggestions from the removed Places feature.
+			http.Error(w, `{"error":"unsupported edit target"}`, http.StatusBadRequest)
+			return
 		}
 	case "create":
 		switch suggestion.TargetType {
-		case "place":
-			if err := h.applyPlaceCreate(r, changes); err != nil {
-				http.Error(w, `{"error":"failed to create place: `+err.Error()+`"}`, http.StatusInternalServerError)
-				return
-			}
 		case "event":
 			if err := h.applyEventCreate(r, clerkID, changes); err != nil {
 				http.Error(w, `{"error":"failed to create event: `+err.Error()+`"}`, http.StatusInternalServerError)
@@ -480,15 +398,9 @@ func (h *SuggestionHandler) Approve(w http.ResponseWriter, r *http.Request) {
 			http.Error(w, `{"error":"unsupported create target"}`, http.StatusBadRequest)
 			return
 		}
-	case "delete":
-		if suggestion.TargetType != "place" {
-			http.Error(w, `{"error":"only place deletes are supported"}`, http.StatusBadRequest)
-			return
-		}
-		if err := h.queries.DeletePlace(r.Context(), suggestion.TargetID); err != nil {
-			http.Error(w, `{"error":"failed to delete place: `+err.Error()+`"}`, http.StatusInternalServerError)
-			return
-		}
+	default:
+		http.Error(w, `{"error":"unsupported suggestion action"}`, http.StatusBadRequest)
+		return
 	}
 
 	var req reviewRequest
@@ -590,11 +502,6 @@ func (h *SuggestionHandler) resolveTargetName(r *http.Request, targetType string
 		venue, err := h.queries.GetVenue(r.Context(), targetID)
 		if err == nil {
 			return venue.Name
-		}
-	case "place":
-		place, err := h.queries.GetPlace(r.Context(), targetID)
-		if err == nil {
-			return place.Name
 		}
 	}
 	return ""
@@ -754,173 +661,6 @@ func (h *SuggestionHandler) applyVenueChanges(r *http.Request, targetID pgtype.U
 	}
 
 	_, err = h.queries.UpdateVenue(r.Context(), params)
-	return err
-}
-
-func (h *SuggestionHandler) applyPlaceChanges(r *http.Request, targetID pgtype.UUID, changes map[string]interface{}) error {
-	place, err := h.queries.GetPlace(r.Context(), targetID)
-	if err != nil {
-		return err
-	}
-
-	params := store.UpdatePlaceParams{
-		ID:          targetID,
-		Name:        place.Name,
-		IsFood:      place.IsFood,
-		IsDrink:     place.IsDrink,
-		Cuisine:     place.Cuisine,
-		BarType:     place.BarType,
-		Address:     place.Address,
-		City:        place.City,
-		State:       place.State,
-		Zip:         place.Zip,
-		Latitude:    place.Latitude,
-		Longitude:   place.Longitude,
-		Phone:       place.Phone,
-		Website:     place.Website,
-		Hours:       place.Hours,
-		Description: place.Description,
-		Review:      place.Review,
-		ImageUrl:    place.ImageUrl,
-		Tags:        place.Tags,
-		PriceLevel:  place.PriceLevel,
-	}
-
-	for key, val := range changes {
-		str, _ := val.(string)
-		switch key {
-		case "name":
-			params.Name = str
-		case "is_food":
-			if b, ok := val.(bool); ok {
-				params.IsFood = b
-			}
-		case "is_drink":
-			if b, ok := val.(bool); ok {
-				params.IsDrink = b
-			}
-		case "cuisine":
-			if validateCuisine(str) {
-				params.Cuisine = pgtype.Text{String: str, Valid: true}
-			}
-		case "bar_type":
-			if validateBarType(str) {
-				params.BarType = pgtype.Text{String: str, Valid: true}
-			}
-		case "address":
-			params.Address = pgtype.Text{String: str, Valid: str != ""}
-		case "city":
-			params.City = pgtype.Text{String: str, Valid: str != ""}
-		case "state":
-			params.State = pgtype.Text{String: str, Valid: str != ""}
-		case "zip":
-			params.Zip = pgtype.Text{String: str, Valid: str != ""}
-		case "latitude":
-			if f, ok := val.(float64); ok {
-				params.Latitude = f
-			}
-		case "longitude":
-			if f, ok := val.(float64); ok {
-				params.Longitude = f
-			}
-		case "phone":
-			params.Phone = pgtype.Text{String: str, Valid: str != ""}
-		case "website":
-			params.Website = pgtype.Text{String: str, Valid: str != ""}
-		case "hours":
-			params.Hours = pgtype.Text{String: str, Valid: str != ""}
-		case "description":
-			params.Description = pgtype.Text{String: str, Valid: str != ""}
-		case "review":
-			params.Review = pgtype.Text{String: str, Valid: str != ""}
-		case "image_url":
-			params.ImageUrl = pgtype.Text{String: str, Valid: str != ""}
-		case "tags":
-			if arr, ok := val.([]interface{}); ok {
-				tags := make([]string, 0, len(arr))
-				for _, v := range arr {
-					if s, ok := v.(string); ok {
-						tags = append(tags, s)
-					}
-				}
-				params.Tags = tags
-			}
-		case "price_level":
-			if f, ok := val.(float64); ok {
-				params.PriceLevel = pgtype.Int4{Int32: int32(f), Valid: true}
-			} else if val == nil {
-				params.PriceLevel = pgtype.Int4{}
-			}
-		}
-	}
-
-	if !params.IsFood {
-		params.Cuisine = pgtype.Text{}
-	}
-	if !params.IsDrink {
-		params.BarType = pgtype.Text{}
-	}
-
-	_, err = h.queries.UpdatePlace(r.Context(), params)
-	return err
-}
-
-func (h *SuggestionHandler) applyPlaceCreate(r *http.Request, changes map[string]interface{}) error {
-	getStr := func(k string) pgtype.Text {
-		s, _ := changes[k].(string)
-		return pgtype.Text{String: s, Valid: s != ""}
-	}
-
-	name, _ := changes["name"].(string)
-	isFood, _ := changes["is_food"].(bool)
-	isDrink, _ := changes["is_drink"].(bool)
-	lat, _ := changes["latitude"].(float64)
-	lng, _ := changes["longitude"].(float64)
-
-	var cuisine, barType pgtype.Text
-	if isFood {
-		c, _ := changes["cuisine"].(string)
-		cuisine = pgtype.Text{String: c, Valid: c != ""}
-	}
-	if isDrink {
-		t, _ := changes["bar_type"].(string)
-		barType = pgtype.Text{String: t, Valid: t != ""}
-	}
-
-	params := store.CreatePlaceParams{
-		Name:        name,
-		IsFood:      isFood,
-		IsDrink:     isDrink,
-		Cuisine:     cuisine,
-		BarType:     barType,
-		Address:     getStr("address"),
-		City:        getStr("city"),
-		State:       getStr("state"),
-		Zip:         getStr("zip"),
-		Latitude:    lat,
-		Longitude:   lng,
-		Phone:       getStr("phone"),
-		Website:     getStr("website"),
-		Hours:       getStr("hours"),
-		Description: getStr("description"),
-		Review:      getStr("review"),
-		ImageUrl:    getStr("image_url"),
-	}
-
-	if arr, ok := changes["tags"].([]interface{}); ok {
-		tags := make([]string, 0, len(arr))
-		for _, v := range arr {
-			if s, ok := v.(string); ok {
-				tags = append(tags, s)
-			}
-		}
-		params.Tags = tags
-	}
-	if f, ok := changes["price_level"].(float64); ok {
-		params.PriceLevel = pgtype.Int4{Int32: int32(f), Valid: true}
-	}
-
-	_, err := h.queries.CreatePlace(r.Context(), params)
 	return err
 }
 

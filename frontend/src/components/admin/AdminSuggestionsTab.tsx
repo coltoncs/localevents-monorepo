@@ -14,14 +14,12 @@ const TARGET_OPTIONS: { id: TargetFilter; label: string }[] = [
 	{ id: "all", label: "All" },
 	{ id: "event", label: "Events" },
 	{ id: "venue", label: "Venues" },
-	{ id: "place", label: "Places" },
 ];
 
 const ACTION_OPTIONS: { id: ActionFilter; label: string }[] = [
 	{ id: "all", label: "All" },
 	{ id: "edit", label: "Edits" },
 	{ id: "create", label: "Creates" },
-	{ id: "delete", label: "Deletes" },
 ];
 
 export function AdminSuggestionsTab({

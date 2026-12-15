@@ -17,22 +17,15 @@ import { Route as SettingsRouteImport } from './routes/settings'
 import { Route as SavedRouteImport } from './routes/saved'
 import { Route as ProfileRouteImport } from './routes/profile'
 import { Route as PrivacyRouteImport } from './routes/privacy'
-import { Route as PlannerRouteImport } from './routes/planner'
 import { Route as MyEventsRouteImport } from './routes/my-events'
 import { Route as DonateRouteImport } from './routes/donate'
 import { Route as ApplyAuthorRouteImport } from './routes/apply-author'
 import { Route as AdminRouteImport } from './routes/admin'
 import { Route as AboutRouteImport } from './routes/about'
 import { Route as IndexRouteImport } from './routes/index'
-import { Route as PlacesIndexRouteImport } from './routes/places/index'
 import { Route as EventsIndexRouteImport } from './routes/events/index'
-import { Route as DrinksIndexRouteImport } from './routes/drinks/index'
 import { Route as VenuesVenueIdRouteImport } from './routes/venues/$venueId'
 import { Route as RenderSocialCardRouteImport } from './routes/render/social-card'
-import { Route as PlanTokenRouteImport } from './routes/plan.$token'
-import { Route as PlacePlaceIdRouteImport } from './routes/place/$placeId'
-import { Route as FoodFoodIdRouteImport } from './routes/food/$foodId'
-import { Route as DrinksBeverageIdRouteImport } from './routes/drinks/$beverageId'
 import { Route as EventsEventIdIndexRouteImport } from './routes/events/$eventId/index'
 import { Route as EventsInCityRouteImport } from './routes/events/in/$city'
 import { Route as EventsEventIdEditRouteImport } from './routes/events/$eventId/edit'
@@ -77,11 +70,6 @@ const PrivacyRoute = PrivacyRouteImport.update({
   path: '/privacy',
   getParentRoute: () => rootRouteImport,
 } as any)
-const PlannerRoute = PlannerRouteImport.update({
-  id: '/planner',
-  path: '/planner',
-  getParentRoute: () => rootRouteImport,
-} as any)
 const MyEventsRoute = MyEventsRouteImport.update({
   id: '/my-events',
   path: '/my-events',
@@ -112,19 +100,9 @@ const IndexRoute = IndexRouteImport.update({
   path: '/',
   getParentRoute: () => rootRouteImport,
 } as any)
-const PlacesIndexRoute = PlacesIndexRouteImport.update({
-  id: '/places/',
-  path: '/places/',
-  getParentRoute: () => rootRouteImport,
-} as any)
 const EventsIndexRoute = EventsIndexRouteImport.update({
   id: '/events/',
   path: '/events/',
-  getParentRoute: () => rootRouteImport,
-} as any)
-const DrinksIndexRoute = DrinksIndexRouteImport.update({
-  id: '/drinks/',
-  path: '/drinks/',
   getParentRoute: () => rootRouteImport,
 } as any)
 const VenuesVenueIdRoute = VenuesVenueIdRouteImport.update({
@@ -135,26 +113,6 @@ const VenuesVenueIdRoute = VenuesVenueIdRouteImport.update({
 const RenderSocialCardRoute = RenderSocialCardRouteImport.update({
   id: '/render/social-card',
   path: '/render/social-card',
-  getParentRoute: () => rootRouteImport,
-} as any)
-const PlanTokenRoute = PlanTokenRouteImport.update({
-  id: '/plan/$token',
-  path: '/plan/$token',
-  getParentRoute: () => rootRouteImport,
-} as any)
-const PlacePlaceIdRoute = PlacePlaceIdRouteImport.update({
-  id: '/place/$placeId',
-  path: '/place/$placeId',
-  getParentRoute: () => rootRouteImport,
-} as any)
-const FoodFoodIdRoute = FoodFoodIdRouteImport.update({
-  id: '/food/$foodId',
-  path: '/food/$foodId',
-  getParentRoute: () => rootRouteImport,
-} as any)
-const DrinksBeverageIdRoute = DrinksBeverageIdRouteImport.update({
-  id: '/drinks/$beverageId',
-  path: '/drinks/$beverageId',
   getParentRoute: () => rootRouteImport,
 } as any)
 const EventsEventIdIndexRoute = EventsEventIdIndexRouteImport.update({
@@ -180,7 +138,6 @@ export interface FileRoutesByFullPath {
   '/apply-author': typeof ApplyAuthorRoute
   '/donate': typeof DonateRoute
   '/my-events': typeof MyEventsRoute
-  '/planner': typeof PlannerRoute
   '/privacy': typeof PrivacyRoute
   '/profile': typeof ProfileRoute
   '/saved': typeof SavedRoute
@@ -189,15 +146,9 @@ export interface FileRoutesByFullPath {
   '/submit': typeof SubmitRoute
   '/terms': typeof TermsRoute
   '/welcome': typeof WelcomeRoute
-  '/drinks/$beverageId': typeof DrinksBeverageIdRoute
-  '/food/$foodId': typeof FoodFoodIdRoute
-  '/place/$placeId': typeof PlacePlaceIdRoute
-  '/plan/$token': typeof PlanTokenRoute
   '/render/social-card': typeof RenderSocialCardRoute
   '/venues/$venueId': typeof VenuesVenueIdRoute
-  '/drinks/': typeof DrinksIndexRoute
   '/events/': typeof EventsIndexRoute
-  '/places/': typeof PlacesIndexRoute
   '/events/$eventId/edit': typeof EventsEventIdEditRoute
   '/events/in/$city': typeof EventsInCityRoute
   '/events/$eventId/': typeof EventsEventIdIndexRoute
@@ -209,7 +160,6 @@ export interface FileRoutesByTo {
   '/apply-author': typeof ApplyAuthorRoute
   '/donate': typeof DonateRoute
   '/my-events': typeof MyEventsRoute
-  '/planner': typeof PlannerRoute
   '/privacy': typeof PrivacyRoute
   '/profile': typeof ProfileRoute
   '/saved': typeof SavedRoute
@@ -218,15 +168,9 @@ export interface FileRoutesByTo {
   '/submit': typeof SubmitRoute
   '/terms': typeof TermsRoute
   '/welcome': typeof WelcomeRoute
-  '/drinks/$beverageId': typeof DrinksBeverageIdRoute
-  '/food/$foodId': typeof FoodFoodIdRoute
-  '/place/$placeId': typeof PlacePlaceIdRoute
-  '/plan/$token': typeof PlanTokenRoute
   '/render/social-card': typeof RenderSocialCardRoute
   '/venues/$venueId': typeof VenuesVenueIdRoute
-  '/drinks': typeof DrinksIndexRoute
   '/events': typeof EventsIndexRoute
-  '/places': typeof PlacesIndexRoute
   '/events/$eventId/edit': typeof EventsEventIdEditRoute
   '/events/in/$city': typeof EventsInCityRoute
   '/events/$eventId': typeof EventsEventIdIndexRoute
@@ -239,7 +183,6 @@ export interface FileRoutesById {
   '/apply-author': typeof ApplyAuthorRoute
   '/donate': typeof DonateRoute
   '/my-events': typeof MyEventsRoute
-  '/planner': typeof PlannerRoute
   '/privacy': typeof PrivacyRoute
   '/profile': typeof ProfileRoute
   '/saved': typeof SavedRoute
@@ -248,15 +191,9 @@ export interface FileRoutesById {
   '/submit': typeof SubmitRoute
   '/terms': typeof TermsRoute
   '/welcome': typeof WelcomeRoute
-  '/drinks/$beverageId': typeof DrinksBeverageIdRoute
-  '/food/$foodId': typeof FoodFoodIdRoute
-  '/place/$placeId': typeof PlacePlaceIdRoute
-  '/plan/$token': typeof PlanTokenRoute
   '/render/social-card': typeof RenderSocialCardRoute
   '/venues/$venueId': typeof VenuesVenueIdRoute
-  '/drinks/': typeof DrinksIndexRoute
   '/events/': typeof EventsIndexRoute
-  '/places/': typeof PlacesIndexRoute
   '/events/$eventId/edit': typeof EventsEventIdEditRoute
   '/events/in/$city': typeof EventsInCityRoute
   '/events/$eventId/': typeof EventsEventIdIndexRoute
@@ -270,7 +207,6 @@ export interface FileRouteTypes {
     | '/apply-author'
     | '/donate'
     | '/my-events'
-    | '/planner'
     | '/privacy'
     | '/profile'
     | '/saved'
@@ -279,15 +215,9 @@ export interface FileRouteTypes {
     | '/submit'
     | '/terms'
     | '/welcome'
-    | '/drinks/$beverageId'
-    | '/food/$foodId'
-    | '/place/$placeId'
-    | '/plan/$token'
     | '/render/social-card'
     | '/venues/$venueId'
-    | '/drinks/'
     | '/events/'
-    | '/places/'
     | '/events/$eventId/edit'
     | '/events/in/$city'
     | '/events/$eventId/'
@@ -299,7 +229,6 @@ export interface FileRouteTypes {
     | '/apply-author'
     | '/donate'
     | '/my-events'
-    | '/planner'
     | '/privacy'
     | '/profile'
     | '/saved'
@@ -308,15 +237,9 @@ export interface FileRouteTypes {
     | '/submit'
     | '/terms'
     | '/welcome'
-    | '/drinks/$beverageId'
-    | '/food/$foodId'
-    | '/place/$placeId'
-    | '/plan/$token'
     | '/render/social-card'
     | '/venues/$venueId'
-    | '/drinks'
     | '/events'
-    | '/places'
     | '/events/$eventId/edit'
     | '/events/in/$city'
     | '/events/$eventId'
@@ -328,7 +251,6 @@ export interface FileRouteTypes {
     | '/apply-author'
     | '/donate'
     | '/my-events'
-    | '/planner'
     | '/privacy'
     | '/profile'
     | '/saved'
@@ -337,15 +259,9 @@ export interface FileRouteTypes {
     | '/submit'
     | '/terms'
     | '/welcome'
-    | '/drinks/$beverageId'
-    | '/food/$foodId'
-    | '/place/$placeId'
-    | '/plan/$token'
     | '/render/social-card'
     | '/venues/$venueId'
-    | '/drinks/'
     | '/events/'
-    | '/places/'
     | '/events/$eventId/edit'
     | '/events/in/$city'
     | '/events/$eventId/'
@@ -358,7 +274,6 @@ export interface RootRouteChildren {
   ApplyAuthorRoute: typeof ApplyAuthorRoute
   DonateRoute: typeof DonateRoute
   MyEventsRoute: typeof MyEventsRoute
-  PlannerRoute: typeof PlannerRoute
   PrivacyRoute: typeof PrivacyRoute
   ProfileRoute: typeof ProfileRoute
   SavedRoute: typeof SavedRoute
@@ -367,15 +282,9 @@ export interface RootRouteChildren {
   SubmitRoute: typeof SubmitRoute
   TermsRoute: typeof TermsRoute
   WelcomeRoute: typeof WelcomeRoute
-  DrinksBeverageIdRoute: typeof DrinksBeverageIdRoute
-  FoodFoodIdRoute: typeof FoodFoodIdRoute
-  PlacePlaceIdRoute: typeof PlacePlaceIdRoute
-  PlanTokenRoute: typeof PlanTokenRoute
   RenderSocialCardRoute: typeof RenderSocialCardRoute
   VenuesVenueIdRoute: typeof VenuesVenueIdRoute
-  DrinksIndexRoute: typeof DrinksIndexRoute
   EventsIndexRoute: typeof EventsIndexRoute
-  PlacesIndexRoute: typeof PlacesIndexRoute
   EventsEventIdEditRoute: typeof EventsEventIdEditRoute
   EventsInCityRoute: typeof EventsInCityRoute
   EventsEventIdIndexRoute: typeof EventsEventIdIndexRoute
@@ -439,13 +348,6 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof PrivacyRouteImport
       parentRoute: typeof rootRouteImport
     }
-    '/planner': {
-      id: '/planner'
-      path: '/planner'
-      fullPath: '/planner'
-      preLoaderRoute: typeof PlannerRouteImport
-      parentRoute: typeof rootRouteImport
-    }
     '/my-events': {
       id: '/my-events'
       path: '/my-events'
@@ -488,25 +390,11 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof IndexRouteImport
       parentRoute: typeof rootRouteImport
     }
-    '/places/': {
-      id: '/places/'
-      path: '/places'
-      fullPath: '/places/'
-      preLoaderRoute: typeof PlacesIndexRouteImport
-      parentRoute: typeof rootRouteImport
-    }
     '/events/': {
       id: '/events/'
       path: '/events'
       fullPath: '/events/'
       preLoaderRoute: typeof EventsIndexRouteImport
-      parentRoute: typeof rootRouteImport
-    }
-    '/drinks/': {
-      id: '/drinks/'
-      path: '/drinks'
-      fullPath: '/drinks/'
-      preLoaderRoute: typeof DrinksIndexRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/venues/$venueId': {
@@ -521,34 +409,6 @@ declare module '@tanstack/react-router' {
       path: '/render/social-card'
       fullPath: '/render/social-card'
       preLoaderRoute: typeof RenderSocialCardRouteImport
-      parentRoute: typeof rootRouteImport
-    }
-    '/plan/$token': {
-      id: '/plan/$token'
-      path: '/plan/$token'
-      fullPath: '/plan/$token'
-      preLoaderRoute: typeof PlanTokenRouteImport
-      parentRoute: typeof rootRouteImport
-    }
-    '/place/$placeId': {
-      id: '/place/$placeId'
-      path: '/place/$placeId'
-      fullPath: '/place/$placeId'
-      preLoaderRoute: typeof PlacePlaceIdRouteImport
-      parentRoute: typeof rootRouteImport
-    }
-    '/food/$foodId': {
-      id: '/food/$foodId'
-      path: '/food/$foodId'
-      fullPath: '/food/$foodId'
-      preLoaderRoute: typeof FoodFoodIdRouteImport
-      parentRoute: typeof rootRouteImport
-    }
-    '/drinks/$beverageId': {
-      id: '/drinks/$beverageId'
-      path: '/drinks/$beverageId'
-      fullPath: '/drinks/$beverageId'
-      preLoaderRoute: typeof DrinksBeverageIdRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/events/$eventId/': {
@@ -582,7 +442,6 @@ const rootRouteChildren: RootRouteChildren = {
   ApplyAuthorRoute: ApplyAuthorRoute,
   DonateRoute: DonateRoute,
   MyEventsRoute: MyEventsRoute,
-  PlannerRoute: PlannerRoute,
   PrivacyRoute: PrivacyRoute,
   ProfileRoute: ProfileRoute,
   SavedRoute: SavedRoute,
@@ -591,15 +450,9 @@ const rootRouteChildren: RootRouteChildren = {
   SubmitRoute: SubmitRoute,
   TermsRoute: TermsRoute,
   WelcomeRoute: WelcomeRoute,
-  DrinksBeverageIdRoute: DrinksBeverageIdRoute,
-  FoodFoodIdRoute: FoodFoodIdRoute,
-  PlacePlaceIdRoute: PlacePlaceIdRoute,
-  PlanTokenRoute: PlanTokenRoute,
   RenderSocialCardRoute: RenderSocialCardRoute,
   VenuesVenueIdRoute: VenuesVenueIdRoute,
-  DrinksIndexRoute: DrinksIndexRoute,
   EventsIndexRoute: EventsIndexRoute,
-  PlacesIndexRoute: PlacesIndexRoute,
   EventsEventIdEditRoute: EventsEventIdEditRoute,
   EventsInCityRoute: EventsInCityRoute,
   EventsEventIdIndexRoute: EventsEventIdIndexRoute,

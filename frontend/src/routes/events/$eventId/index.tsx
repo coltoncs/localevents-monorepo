@@ -8,7 +8,6 @@ import { FeaturedBadge } from "#/components/events/FeaturedBadge";
 import { pillBadge } from "#/components/events/pill-styles";
 import { SuggestEventEditModal } from "#/components/events/SuggestEventEditModal";
 import { EventMap } from "#/components/maps/EventMap";
-import { NearbyPlaces } from "#/components/places/NearbyPlaces";
 import { SaveButton } from "#/components/SaveButton";
 import { ShareButton } from "#/components/ShareButton";
 import { Spinner } from "#/components/Spinner";
@@ -516,8 +515,6 @@ function EventDetailPage() {
             zoom={14}
             className="h-64 w-full rounded-lg"
           />
-
-          {/* <NearbyPlaces lat={event.Latitude} lng={event.Longitude} /> */}
         </div>
       </div>
 

@@ -6,14 +6,12 @@ export type ProfileTab =
 	| "overview"
 	| "saved"
 	| "featured"
-	| "checkins"
 	| "settings";
 
 const TABS: { id: ProfileTab; label: string; featureGated?: boolean }[] = [
 	{ id: "overview", label: "Overview" },
 	{ id: "saved", label: "Saved" },
 	{ id: "featured", label: "Featured", featureGated: true },
-	{ id: "checkins", label: "Check-ins" },
 	{ id: "settings", label: "Settings" },
 ];
 
