@@ -31,13 +31,6 @@ type CronLog struct {
 	Details       []byte
 }
 
-type DailyPlan struct {
-	UserID      pgtype.UUID
-	WeekOf      pgtype.Date
-	Plan        []byte
-	GeneratedAt pgtype.Timestamptz
-}
-
 type DeletedExternalEvent struct {
 	Source     string
 	ExternalID string
@@ -157,52 +150,10 @@ type NotificationPreference struct {
 	EmailStyle            string
 }
 
-type Place struct {
-	ID          pgtype.UUID
-	Name        string
-	IsFood      bool
-	IsDrink     bool
-	Cuisine     pgtype.Text
-	BarType     pgtype.Text
-	Address     pgtype.Text
-	City        pgtype.Text
-	State       pgtype.Text
-	Zip         pgtype.Text
-	Latitude    float64
-	Longitude   float64
-	Phone       pgtype.Text
-	Website     pgtype.Text
-	Hours       pgtype.Text
-	Description pgtype.Text
-	Review      pgtype.Text
-	ImageUrl    pgtype.Text
-	Tags        []string
-	PriceLevel  pgtype.Int4
-	CreatedAt   pgtype.Timestamptz
-	UpdatedAt   pgtype.Timestamptz
-}
-
-type PlaceCheckin struct {
-	ID            pgtype.UUID
-	UserID        pgtype.UUID
-	PlaceID       pgtype.UUID
-	CheckinDate   pgtype.Date
-	UserLatitude  float64
-	UserLongitude float64
-	CreatedAt     pgtype.Timestamptz
-}
-
 type SavedEvent struct {
 	ID        pgtype.UUID
 	UserID    pgtype.UUID
 	EventID   pgtype.UUID
-	CreatedAt pgtype.Timestamptz
-}
-
-type SharedPlan struct {
-	Token     pgtype.UUID
-	Plan      []byte
-	CreatedBy pgtype.UUID
 	CreatedAt pgtype.Timestamptz
 }
 
