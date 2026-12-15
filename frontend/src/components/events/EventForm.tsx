@@ -3,6 +3,7 @@ import { useNavigate, useRouter } from "@tanstack/react-router";
 import { useEffect, useRef, useState } from "react";
 import DatePicker from "react-datepicker";
 import "react-datepicker/dist/react-datepicker.css";
+import type { CreateEventInput, Venue } from "@localevents/shared";
 import { ImageUpload } from "#/components/ImageUpload";
 import {
 	LocationPickerMap,
@@ -18,7 +19,6 @@ import {
 	useCreateEventSeries,
 } from "#/lib/hooks/useEvents";
 import { useCreateSuggestion } from "#/lib/hooks/useSuggestions";
-import type { CreateEventInput, Venue } from "#/lib/types";
 import { CATEGORIES, GENRES } from "./EventFilters";
 import { pillBase, pillSelected, pillUnselected } from "./pill-styles";
 

@@ -1,7 +1,10 @@
-import { useQuery, useMutation, useQueryClient } from '@tanstack/react-query'
+import {
+	type PresignResponse,
+	queryKeys,
+	type UserImage,
+} from '@localevents/shared';
+import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
 import { apiClient } from '#/lib/api'
-import { queryKeys } from '#/lib/query-keys'
-import type { UserImage, PresignResponse } from '#/lib/types'
 
 export function useImages() {
   return useQuery({

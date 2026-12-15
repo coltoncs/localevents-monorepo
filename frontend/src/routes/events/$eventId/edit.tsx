@@ -3,13 +3,14 @@ import { createFileRoute, useRouter } from "@tanstack/react-router";
 import { useState } from "react";
 import DatePicker from "react-datepicker";
 import "react-datepicker/dist/react-datepicker.css";
+import type { CreateEventInput, Venue } from "@localevents/shared";
+import { RoleProtectedRoute } from "#/components/auth/RoleProtectedRoute";
 import { CategoryPicker, GenrePicker } from "#/components/events/EventForm";
 import { ImageUpload } from "#/components/ImageUpload";
 import {
 	LocationPickerMap,
 	type PoiSelection,
 } from "#/components/maps/LocationPickerMap";
-import { RoleProtectedRoute } from "#/components/auth/RoleProtectedRoute";
 import { Spinner } from "#/components/Spinner";
 import { SimpleEditor } from "#/components/tiptap/templates/simple/simple-editor";
 import { VenueCombobox } from "#/components/venues/VenueCombobox";
@@ -19,7 +20,6 @@ import {
 	useUpdateEvent,
 	useUpdateSeries,
 } from "#/lib/hooks/useEvents";
-import type { CreateEventInput, Venue } from "#/lib/types";
 
 export const Route = createFileRoute("/events/$eventId/edit")({
 	loader: async ({ context, params }) => {

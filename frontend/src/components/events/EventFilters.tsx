@@ -1,14 +1,14 @@
-import { useState } from 'react'
 import { useNavigate } from '@tanstack/react-router'
+import { useState } from 'react'
 import DatePicker from 'react-datepicker'
 import 'react-datepicker/dist/react-datepicker.css'
-import { track } from '#/lib/analytics'
-import type { EventSort } from '#/lib/types'
+import type { EventSort } from '@localevents/shared'
 import {
   CategoryMultiSelect,
   parseCategoryParam,
   serializeCategories,
 } from '#/components/events/CategoryMultiSelect'
+import { track } from '#/lib/analytics'
 
 export const CATEGORIES = [
   'Music',

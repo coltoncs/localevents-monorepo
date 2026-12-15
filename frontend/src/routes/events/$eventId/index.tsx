@@ -1,8 +1,14 @@
 import { SignUpButton, useAuth } from "@clerk/clerk-react";
+import {
+	type Event,
+	formatDateLong,
+	formatTimeOnly,
+	isAllDay,
+	isPastEvent,
+	isSameDay,
+} from "@localevents/shared";
 import { createFileRoute, Link, useRouter } from "@tanstack/react-router";
 import { useState } from "react";
-import { track } from "#/lib/analytics";
-import { ApiError } from "#/lib/api";
 import { AddToCalendarButton } from "#/components/AddToCalendarButton";
 import { FeaturedBadge } from "#/components/events/FeaturedBadge";
 import { pillBadge } from "#/components/events/pill-styles";
@@ -11,13 +17,8 @@ import { EventMap } from "#/components/maps/EventMap";
 import { SaveButton } from "#/components/SaveButton";
 import { ShareButton } from "#/components/ShareButton";
 import { Spinner } from "#/components/Spinner";
-import {
-  formatDateLong,
-  formatTimeOnly,
-  isAllDay,
-  isPastEvent,
-  isSameDay,
-} from "#/lib/date-utils";
+import { track } from "#/lib/analytics";
+import { ApiError } from "#/lib/api";
 import {
   eventDetailOptions,
   useDeleteEvent,
@@ -28,7 +29,6 @@ import { useFeatureQuota, useSetFeatured } from "#/lib/hooks/useFeaturedEvents";
 import { useUser } from "#/lib/hooks/useUser";
 import { useUserRole } from "#/lib/hooks/useUserRole";
 import { eventJsonLd, stripHtml, truncate } from "#/lib/seo";
-import type { Event } from "#/lib/types";
 
 export const Route = createFileRoute("/events/$eventId/")({
   ssr: false,

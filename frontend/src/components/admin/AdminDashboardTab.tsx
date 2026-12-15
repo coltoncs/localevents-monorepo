@@ -1,9 +1,9 @@
 import { useGSAP } from "@gsap/react";
+import type { AdminStats } from "@localevents/shared";
 import gsap from "gsap";
 import { useRef } from "react";
 import { Spinner } from "#/components/Spinner";
 import { useAdminStats } from "#/lib/hooks/useAdminStats";
-import type { AdminStats } from "#/lib/types";
 
 function MetricCard({
 	label,

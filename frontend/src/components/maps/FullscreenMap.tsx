@@ -1,5 +1,6 @@
 import { useAuth } from "@clerk/clerk-react";
 import { useGSAP } from "@gsap/react";
+import { type Event, isAllDay } from "@localevents/shared";
 import { Link, useNavigate } from "@tanstack/react-router";
 import gsap from "gsap";
 import { Draggable } from "gsap/Draggable";
@@ -11,10 +12,8 @@ import { BrandLogo } from "#/components/layout/BrandLogo";
 import { EventMap } from "#/components/maps/EventMap";
 import ThemeToggle from "#/components/ThemeToggle";
 import ClerkHeader from "#/integrations/clerk/header-user";
-import { isAllDay } from "#/lib/date-utils";
 import { useMapEvents } from "#/lib/hooks/useEvents";
 import { useUserRole } from "#/lib/hooks/useUserRole";
-import type { Event } from "#/lib/types";
 import {
 	CategoryMultiSelect,
 	formatCategoryLabel,

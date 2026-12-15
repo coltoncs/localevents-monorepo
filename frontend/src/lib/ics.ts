@@ -1,5 +1,4 @@
-import { isAllDay } from "./date-utils";
-import type { Event } from "./types";
+import { type Event, isAllDay } from "@localevents/shared";
 
 function pad(n: number): string {
 	return n.toString().padStart(2, "0");

@@ -1,12 +1,10 @@
-import { MapPin } from "lucide-react";
-import { useRef } from "react";
+import { useGSAP } from "@gsap/react";
+import { type Event, formatEventTime, formatPrice } from "@localevents/shared";
 import { Link } from "@tanstack/react-router";
 import gsap from "gsap";
 import { ScrollTrigger } from "gsap/ScrollTrigger";
-import { useGSAP } from "@gsap/react";
-import type { Event } from "#/lib/types";
-import { formatEventTime } from "#/lib/date-utils";
-import { formatPrice } from "#/lib/price";
+import { MapPin } from "lucide-react";
+import { useRef } from "react";
 import { FeaturedBadge } from "#/components/events/FeaturedBadge";
 
 const MAPBOX_TOKEN = import.meta.env.VITE_MAPBOX_TOKEN as string | undefined;

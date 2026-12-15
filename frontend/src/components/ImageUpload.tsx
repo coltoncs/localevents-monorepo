@@ -1,6 +1,6 @@
+import type { UserImage } from '@localevents/shared'
 import { useState } from 'react'
-import { useImages, useUploadImage, useDeleteImage } from '#/lib/hooks/useImages'
-import type { UserImage } from '#/lib/types'
+import { useDeleteImage, useImages, useUploadImage } from '#/lib/hooks/useImages'
 
 const ACCEPTED_TYPES = ['image/jpeg', 'image/png', 'image/webp', 'image/gif']
 const MAX_SIZE_MB = 10

@@ -1,7 +1,6 @@
+import { type Event, isPastEvent } from "@localevents/shared";
 import { CalendarPlus } from "lucide-react";
 import { downloadEventIcs } from "#/lib/ics";
-import type { Event } from "#/lib/types";
-import { isPastEvent } from "#/lib/date-utils";
 
 export function AddToCalendarButton({ event }: { event: Event }) {
   return (

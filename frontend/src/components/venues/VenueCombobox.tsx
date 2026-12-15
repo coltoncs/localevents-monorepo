@@ -1,6 +1,6 @@
-import { useState, useRef, useEffect } from 'react'
+import type { Venue } from '@localevents/shared'
+import { useEffect, useRef, useState } from 'react'
 import { useVenues } from '#/lib/hooks/useVenues'
-import type { Venue } from '#/lib/types'
 
 interface VenueComboboxProps {
   lat: number

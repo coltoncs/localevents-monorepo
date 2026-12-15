@@ -1,3 +1,4 @@
+import type { EventSort } from "@localevents/shared";
 import { useQueryClient } from "@tanstack/react-query";
 import { useLocation, useNavigate } from "@tanstack/react-router";
 import { LocateFixed } from "lucide-react";
@@ -6,7 +7,6 @@ import { getCurrentPosition } from "#/lib/geolocation";
 import { eventListOptions } from "#/lib/hooks/useEvents";
 import { storageGet, storageSet } from "#/lib/storage";
 import { toast } from "#/lib/toast";
-import type { EventSort } from "#/lib/types";
 
 export const NC_CITIES: Record<string, { lat: number; lng: number }> = {
 	Raleigh: { lat: 35.7796, lng: -78.6382 },

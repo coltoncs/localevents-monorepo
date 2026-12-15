@@ -1,4 +1,4 @@
-import type { Event, Venue } from './types'
+import type { Event, Venue } from '@localevents/shared'
 
 const SITE_URL = 'https://919events.com'
 

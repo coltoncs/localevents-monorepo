@@ -1,7 +1,6 @@
+import { type AdminStats, queryKeys } from "@localevents/shared";
 import { useQuery } from "@tanstack/react-query";
 import { apiClient } from "#/lib/api";
-import { queryKeys } from "#/lib/query-keys";
-import type { AdminStats } from "#/lib/types";
 
 export function useAdminStats() {
 	return useQuery({

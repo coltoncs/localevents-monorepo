@@ -1,16 +1,15 @@
+import { type Event, isAllDay } from '@localevents/shared';
 import { Link } from '@tanstack/react-router'
 import {
-  useReactTable,
+  createColumnHelper,
+  type FilterFn,
+  flexRender,
   getCoreRowModel,
   getSortedRowModel,
-  flexRender,
-  createColumnHelper,
   type SortingState,
-  type FilterFn,
+  useReactTable,
 } from '@tanstack/react-table'
 import { useMemo, useState } from 'react'
-import type { Event } from '#/lib/types'
-import { isAllDay } from '#/lib/date-utils'
 
 const col = createColumnHelper<Event>()
 

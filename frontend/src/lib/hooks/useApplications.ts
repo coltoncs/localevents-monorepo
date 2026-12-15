@@ -1,7 +1,10 @@
-import { useQuery, useMutation, useQueryClient } from '@tanstack/react-query'
+import {
+	type AuthorApplication,
+	queryKeys,
+	type SubmitApplicationInput,
+} from '@localevents/shared';
+import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
 import { apiClient } from '#/lib/api'
-import { queryKeys } from '#/lib/query-keys'
-import type { AuthorApplication, SubmitApplicationInput } from '#/lib/types'
 
 export function useMyApplication() {
   return useQuery({

@@ -1,56 +1,33 @@
-type TokenGetter = () => Promise<string | null>
+// The fetch client and endpoint definitions live in @localevents/shared so the
+// mobile app uses the same ones. This module wires in the web app's base URL
+// and re-exports everything that makes a request, so import those from
+// "#/lib/api" (never straight from the package): that guarantees the base URL
+// is configured first. Types and pure helpers can come from the package
+// directly. The Clerk token getter is set by ClerkTokenProvider.
+import { configureApi } from "@localevents/shared";
 
-let tokenGetter: TokenGetter | null = null
+configureApi({
+	// Resolved per request: the browser reads the Vite-inlined value, SSR in
+	// the Worker reads it from the environment.
+	baseUrl: () =>
+		(typeof window !== "undefined"
+			? (import.meta as Record<string, any>).env?.VITE_API_URL
+			: process.env.VITE_API_URL) || "",
+});
 
-export function setTokenGetter(getter: TokenGetter) {
-  tokenGetter = getter
-}
-
-async function getAuthHeaders(): Promise<Record<string, string>> {
-  if (!tokenGetter) return {}
-  const token = await tokenGetter()
-  if (!token) return {}
-  return { Authorization: `Bearer ${token}` }
-}
-
-export class ApiError extends Error {
-  constructor(
-    public status: number,
-    message: string,
-  ) {
-    super(message)
-    this.name = 'ApiError'
-  }
-}
-
-function resolveUrl(path: string): string {
-  if (path.startsWith('http')) return path
-  const base =
-    (typeof window !== 'undefined'
-      ? (import.meta as Record<string, any>).env?.VITE_API_URL
-      : process.env.VITE_API_URL) || ''
-  return `${base}${path}`
-}
-
-export async function apiClient<T>(
-  path: string,
-  options: RequestInit = {},
-): Promise<T> {
-  const authHeaders = await getAuthHeaders()
-  const res = await fetch(resolveUrl(path), {
-    ...options,
-    headers: {
-      'Content-Type': 'application/json',
-      ...authHeaders,
-      ...options.headers,
-    },
-  })
-
-  if (!res.ok) {
-    const text = await res.text().catch(() => res.statusText)
-    throw new ApiError(res.status, text)
-  }
-
-  if (res.status === 204) return undefined as T
-  return res.json()
-}
+export {
+	ApiError,
+	apiClient,
+	coverageQueries,
+	eventQueries,
+	notificationQueries,
+	recommendationQueries,
+	recordEventView,
+	savedEventQueries,
+	saveEvent,
+	setTokenGetter,
+	unsaveEvent,
+	updateMe,
+	updateNotificationPreferences,
+	userQueries,
+} from "@localevents/shared";

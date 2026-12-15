@@ -1,17 +1,18 @@
+import { queryKeys } from '@localevents/shared'
 import {
   queryOptions,
-  useQuery,
   useMutation,
+  useQuery,
   useQueryClient,
 } from '@tanstack/react-query'
-import { apiClient } from '#/lib/api'
-import { queryKeys } from '#/lib/query-keys'
-import type { Event, SavedEvent } from '#/lib/types'
+import {
+  eventQueries,
+  savedEventQueries,
+  saveEvent,
+  unsaveEvent,
+} from '#/lib/api'
 
-export const savedEventsOptions = queryOptions({
-  queryKey: queryKeys.savedEvents.list,
-  queryFn: () => apiClient<Event[]>('/api/me/saved'),
-})
+export const savedEventsOptions = queryOptions(savedEventQueries.list())
 
 export function useSavedEvents() {
   return useQuery(savedEventsOptions)
@@ -19,8 +20,7 @@ export function useSavedEvents() {
 
 export function useEventSaveCount(eventId: string) {
   return useQuery({
-    queryKey: queryKeys.saveCounts.detail(eventId),
-    queryFn: () => apiClient<{ count: number }>(`/api/events/${eventId}/save-count`),
+    ...eventQueries.saveCount(eventId),
     select: (data) => data.count,
   })
 }
@@ -28,8 +28,7 @@ export function useEventSaveCount(eventId: string) {
 export function useSaveEvent() {
   const queryClient = useQueryClient()
   return useMutation({
-    mutationFn: (eventId: string) =>
-      apiClient<SavedEvent>(`/api/me/saved/${eventId}`, { method: 'POST' }),
+    mutationFn: saveEvent,
     onSuccess: (_data, eventId) => {
       queryClient.invalidateQueries({ queryKey: queryKeys.savedEvents.all })
       queryClient.invalidateQueries({ queryKey: queryKeys.saveCounts.detail(eventId) })
@@ -40,8 +39,7 @@ export function useSaveEvent() {
 export function useUnsaveEvent() {
   const queryClient = useQueryClient()
   return useMutation({
-    mutationFn: (eventId: string) =>
-      apiClient<void>(`/api/me/saved/${eventId}`, { method: 'DELETE' }),
+    mutationFn: unsaveEvent,
     onSuccess: (_data, eventId) => {
       queryClient.invalidateQueries({ queryKey: queryKeys.savedEvents.all })
       queryClient.invalidateQueries({ queryKey: queryKeys.saveCounts.detail(eventId) })

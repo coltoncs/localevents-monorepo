@@ -1,32 +1,17 @@
+import {
+	type Event,
+	type FeaturedEventsFilters,
+	type FeatureQuota,
+	queryKeys,
+} from "@localevents/shared";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
-import { apiClient } from "#/lib/api";
-import { queryKeys } from "#/lib/query-keys";
-import type {
-	Event,
-	FeatureQuota,
-	FeaturedEventsFilters,
-	FeaturedEventsResponse,
-} from "#/lib/types";
+import { apiClient, eventQueries } from "#/lib/api";
 
 export function useFeaturedEvents(
 	filters: FeaturedEventsFilters,
 	enabled = true,
 ) {
-	const params = new URLSearchParams({
-		lat: String(filters.lat),
-		lng: String(filters.lng),
-	});
-	if (filters.radius) params.set("radius", String(filters.radius));
-	if (filters.limit) params.set("limit", String(filters.limit));
-
-	return useQuery({
-		queryKey: queryKeys.events.featured(filters),
-		queryFn: () =>
-			apiClient<FeaturedEventsResponse>(
-				`/api/events/featured?${params.toString()}`,
-			),
-		enabled,
-	});
+	return useQuery({ ...eventQueries.featured(filters), enabled });
 }
 
 // How many events the current user has featured this month, and how many

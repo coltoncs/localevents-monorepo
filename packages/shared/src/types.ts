@@ -282,3 +282,30 @@ export interface AdminStats {
 		details?: Record<string, number>;
 	} | null;
 }
+
+export interface RecommendationsResponse {
+	status: "ready" | "learning";
+	signal_count: number;
+	saves_remaining: number;
+	events: Event[];
+}
+
+export interface RecommendationsArgs {
+	lat?: number;
+	lng?: number;
+	radius?: number;
+	limit?: number;
+}
+
+export interface CoverageCity {
+	city: string;
+	state: string;
+	latitude: number;
+	longitude: number;
+	event_count: number;
+}
+
+export interface Coverage {
+	cities: CoverageCity[];
+	radius_miles: number;
+}

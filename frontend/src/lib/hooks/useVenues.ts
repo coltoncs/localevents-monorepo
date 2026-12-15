@@ -1,7 +1,11 @@
-import { queryOptions, useQuery, useMutation, useQueryClient } from '@tanstack/react-query'
+import {
+	queryKeys,
+	type UpdateVenueInput,
+	type Venue,
+	type VenueListResponse,
+} from '@localevents/shared';
+import { queryOptions, useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
 import { apiClient } from '#/lib/api'
-import { queryKeys } from '#/lib/query-keys'
-import type { Venue, VenueListResponse, UpdateVenueInput } from '#/lib/types'
 
 interface VenueFilters {
   lat: number

@@ -1,3 +1,4 @@
+import type { AdminStats, AuthorApplication } from "@localevents/shared";
 import { useState } from "react";
 import { Spinner } from "#/components/Spinner";
 import { useAdminStats } from "#/lib/hooks/useAdminStats";
@@ -7,7 +8,6 @@ import {
 	usePendingApplications,
 	useRejectApplication,
 } from "#/lib/hooks/useApplications";
-import type { AdminStats, AuthorApplication } from "#/lib/types";
 
 function StatusBadge({ status }: { status: AuthorApplication["Status"] }) {
 	const cls =

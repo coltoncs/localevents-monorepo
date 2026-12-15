@@ -1,9 +1,9 @@
 import { useGSAP } from "@gsap/react";
+import type { Event } from "@localevents/shared";
 import gsap from "gsap";
 import { type ReactNode, useRef } from "react";
 import { EventCard } from "#/components/events/EventCard";
 import { horizontalLoop, type LoopTimeline } from "#/lib/horizontal-loop";
-import type { Event } from "#/lib/types";
 
 gsap.registerPlugin(useGSAP);
 

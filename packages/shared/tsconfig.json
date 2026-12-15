@@ -1,0 +1,20 @@
+{
+	"include": ["src/**/*.ts"],
+	"compilerOptions": {
+		"target": "ES2022",
+		"module": "ESNext",
+		"moduleResolution": "bundler",
+		// DOM supplies the fetch / URLSearchParams / Response types, which the
+		// browser, Cloudflare Workers and React Native all provide at runtime.
+		"lib": ["ES2022", "DOM", "DOM.Iterable"],
+		"types": [],
+		"verbatimModuleSyntax": true,
+		"noEmit": true,
+		"skipLibCheck": true,
+		"strict": true,
+		"noUnusedLocals": true,
+		"noUnusedParameters": true,
+		"noFallthroughCasesInSwitch": true,
+		"noUncheckedSideEffectImports": true
+	}
+}

@@ -1,13 +1,13 @@
+import type { SubmitApplicationInput } from '@localevents/shared'
+import { useForm } from '@tanstack/react-form'
 import { createFileRoute, useNavigate } from '@tanstack/react-router'
 import { useEffect } from 'react'
-import { useForm } from '@tanstack/react-form'
 import { ProtectedRoute } from '#/components/auth/ProtectedRoute'
-import { useUserRole } from '#/lib/hooks/useUserRole'
 import {
   useMyApplication,
   useSubmitApplication,
 } from '#/lib/hooks/useApplications'
-import type { SubmitApplicationInput } from '#/lib/types'
+import { useUserRole } from '#/lib/hooks/useUserRole'
 
 export const Route = createFileRoute('/apply-author')({
   component: ApplyAuthorPage,

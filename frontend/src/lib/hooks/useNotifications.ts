@@ -1,17 +1,19 @@
+import { queryKeys } from '@localevents/shared'
 import {
   queryOptions,
-  useQuery,
   useMutation,
+  useQuery,
   useQueryClient,
 } from '@tanstack/react-query'
-import { apiClient } from '#/lib/api'
-import { queryKeys } from '#/lib/query-keys'
-import type { NotificationPreferences, UpdateNotificationInput } from '#/lib/types'
+import {
+  apiClient,
+  notificationQueries,
+  updateNotificationPreferences,
+} from '#/lib/api'
 
-export const notificationPreferencesOptions = queryOptions({
-  queryKey: queryKeys.notifications.preferences,
-  queryFn: () => apiClient<NotificationPreferences>('/api/me/notifications'),
-})
+export const notificationPreferencesOptions = queryOptions(
+  notificationQueries.preferences(),
+)
 
 export function useNotificationPreferences() {
   return useQuery(notificationPreferencesOptions)
@@ -20,11 +22,7 @@ export function useNotificationPreferences() {
 export function useUpdateNotificationPreferences() {
   const queryClient = useQueryClient()
   return useMutation({
-    mutationFn: (data: UpdateNotificationInput) =>
-      apiClient<NotificationPreferences>('/api/me/notifications', {
-        method: 'PUT',
-        body: JSON.stringify(data),
-      }),
+    mutationFn: updateNotificationPreferences,
     onSuccess: (data) => {
       queryClient.setQueryData(queryKeys.notifications.preferences, data)
     },

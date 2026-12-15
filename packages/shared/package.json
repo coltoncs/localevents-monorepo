@@ -1,0 +1,20 @@
+{
+	"name": "@localevents/shared",
+	"version": "0.0.0",
+	"private": true,
+	"description": "Platform-neutral data layer shared by the web frontend and the mobile app: API types, query keys, the fetch client, and endpoint/query definitions. No runtime dependencies.",
+	"type": "module",
+	"exports": {
+		".": "./src/index.ts"
+	},
+	"scripts": {
+		"test": "vitest run",
+		"typecheck": "tsc --noEmit",
+		"check": "biome check"
+	},
+	"devDependencies": {
+		"@biomejs/biome": "2.2.4",
+		"typescript": "^5.7.2",
+		"vitest": "^3.0.5"
+	}
+}

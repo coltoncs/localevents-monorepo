@@ -1,4 +1,5 @@
 import { UserProfile, useUser as useClerkUser } from "@clerk/clerk-react";
+import { queryKeys } from "@localevents/shared";
 import { useQueryClient } from "@tanstack/react-query";
 import { Link } from "@tanstack/react-router";
 import { Pencil, X } from "lucide-react";
@@ -7,7 +8,6 @@ import { Spinner } from "#/components/Spinner";
 import { useSavedEvents } from "#/lib/hooks/useSavedEvents";
 import { useUser } from "#/lib/hooks/useUser";
 import { useUserRole } from "#/lib/hooks/useUserRole";
-import { queryKeys } from "#/lib/query-keys";
 
 function formatMonthYear(iso: string) {
 	return new Date(iso).toLocaleDateString(undefined, {

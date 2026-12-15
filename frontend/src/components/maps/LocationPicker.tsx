@@ -1,5 +1,5 @@
+import { distanceMiles } from "@localevents/shared";
 import { useEffect, useRef, useState } from "react";
-import { distanceMiles } from "#/lib/geo";
 
 const MAPBOX_TOKEN = import.meta.env.VITE_MAPBOX_TOKEN as string;
 

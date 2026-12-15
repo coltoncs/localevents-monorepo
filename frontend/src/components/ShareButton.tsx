@@ -1,7 +1,6 @@
+import { type Event, formatDateOnly } from "@localevents/shared";
 import { Check, Share2 } from "lucide-react";
 import { useState } from "react";
-import { formatDateOnly } from "#/lib/date-utils";
-import type { Event } from "#/lib/types";
 
 export function ShareButton({ event }: { event: Event }) {
 	const [copied, setCopied] = useState(false);

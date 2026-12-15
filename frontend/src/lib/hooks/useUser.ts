@@ -1,17 +1,13 @@
+import { queryKeys } from '@localevents/shared'
 import {
   queryOptions,
-  useQuery,
   useMutation,
+  useQuery,
   useQueryClient,
 } from '@tanstack/react-query'
-import { apiClient } from '#/lib/api'
-import { queryKeys } from '#/lib/query-keys'
-import type { User, UpdateUserInput } from '#/lib/types'
+import { updateMe, userQueries } from '#/lib/api'
 
-export const userOptions = queryOptions({
-  queryKey: queryKeys.user.me,
-  queryFn: () => apiClient<User>('/api/me'),
-})
+export const userOptions = queryOptions(userQueries.me())
 
 export function useUser() {
   return useQuery(userOptions)
@@ -20,11 +16,7 @@ export function useUser() {
 export function useUpdateSettings() {
   const queryClient = useQueryClient()
   return useMutation({
-    mutationFn: (data: UpdateUserInput) =>
-      apiClient<User>('/api/me', {
-        method: 'PUT',
-        body: JSON.stringify(data),
-      }),
+    mutationFn: updateMe,
     onSuccess: (data) => {
       queryClient.setQueryData(queryKeys.user.me, data)
     },

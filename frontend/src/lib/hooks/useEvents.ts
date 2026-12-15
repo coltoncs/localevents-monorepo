@@ -1,61 +1,24 @@
 import {
+	type CreateEventInput,
+	type Event,
+	type EventFilters,
+	type MapEventFilters,
+	queryKeys,
+} from "@localevents/shared";
+import {
 	queryOptions,
 	useMutation,
 	useQuery,
 	useQueryClient,
 } from "@tanstack/react-query";
-import { apiClient } from "#/lib/api";
-import { queryKeys } from "#/lib/query-keys";
-import type {
-	CreateEventInput,
-	Event,
-	EventFilters,
-	EventListResponse,
-	MapEventFilters,
-	MapEventListResponse,
-} from "#/lib/types";
+import { apiClient, eventQueries } from "#/lib/api";
 
 export function eventListOptions(filters: EventFilters) {
-	const params = new URLSearchParams({
-		lat: String(filters.lat),
-		lng: String(filters.lng),
-	});
-	if (filters.radius) params.set("radius", String(filters.radius));
-	if (filters.date) params.set("date", filters.date);
-	if (filters.endDate) params.set("end_date", filters.endDate);
-	if (filters.category) params.set("category", filters.category);
-	if (filters.venueName) params.set("venue", filters.venueName);
-	if (filters.venueId) params.set("venue_id", filters.venueId);
-	if (filters.search) params.set("search", filters.search);
-	if (filters.sort) params.set("sort", filters.sort);
-	if (filters.limit) params.set("limit", String(filters.limit));
-	if (filters.page) params.set("page", String(filters.page));
-
-	return queryOptions({
-		queryKey: queryKeys.events.list(filters),
-		queryFn: () =>
-			apiClient<EventListResponse>(`/api/events?${params.toString()}`),
-	});
+	return queryOptions(eventQueries.list(filters));
 }
 
 export function mapEventListOptions(filters: MapEventFilters) {
-	const params = new URLSearchParams({
-		lat: String(filters.lat),
-		lng: String(filters.lng),
-	});
-	if (filters.radius) params.set("radius", String(filters.radius));
-	if (filters.date) params.set("date", filters.date);
-	if (filters.endDate) params.set("end_date", filters.endDate);
-	if (filters.category) params.set("category", filters.category);
-	if (filters.venueName) params.set("venue", filters.venueName);
-	if (filters.venueId) params.set("venue_id", filters.venueId);
-	if (filters.search) params.set("search", filters.search);
-
-	return queryOptions({
-		queryKey: queryKeys.events.map(filters),
-		queryFn: () =>
-			apiClient<MapEventListResponse>(`/api/events/map?${params.toString()}`),
-	});
+	return queryOptions(eventQueries.map(filters));
 }
 
 export function useMapEvents(filters: MapEventFilters, enabled = true) {
@@ -63,11 +26,7 @@ export function useMapEvents(filters: MapEventFilters, enabled = true) {
 }
 
 export function eventDetailOptions(id: string) {
-	return queryOptions({
-		queryKey: queryKeys.events.detail(id),
-		queryFn: () => apiClient<Event>(`/api/events/${id}`),
-		enabled: !!id,
-	});
+	return queryOptions(eventQueries.detail(id));
 }
 
 export function useEvents(filters: EventFilters, enabled = true) {
@@ -152,11 +111,7 @@ export function useDeleteEvent() {
 }
 
 export function useSeriesEvents(seriesId: string | undefined) {
-	return useQuery({
-		queryKey: queryKeys.events.series(seriesId ?? ""),
-		queryFn: () => apiClient<Event[]>(`/api/events/series/${seriesId}`),
-		enabled: !!seriesId,
-	});
+	return useQuery(eventQueries.series(seriesId));
 }
 
 export function useUpdateSeries() {

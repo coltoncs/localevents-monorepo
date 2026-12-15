@@ -1,3 +1,4 @@
+import type { Event } from "@localevents/shared";
 import { Link } from "@tanstack/react-router";
 import { type MutableRefObject, useEffect, useRef } from "react";
 import { EventCard } from "#/components/events/EventCard";
@@ -6,7 +7,6 @@ import {
 	useRecommendations,
 	useRecordEventView,
 } from "#/lib/hooks/useRecommendations";
-import type { Event } from "#/lib/types";
 
 interface Props {
 	lat: number;

@@ -1,6 +1,6 @@
+import type { Venue } from '@localevents/shared'
 import { useState } from 'react'
 import { useCreateSuggestion } from '#/lib/hooks/useSuggestions'
-import type { Venue } from '#/lib/types'
 
 const inputClass =
   'mt-1 block w-full rounded-md border border-(--line) px-3 py-2 text-sm shadow-sm focus:border-(--lagoon) focus:ring-(--lagoon) bg-(--bg-base) text-(--sea-ink)'

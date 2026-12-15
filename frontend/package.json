@@ -26,6 +26,7 @@
     "@faker-js/faker": "^10.0.0",
     "@floating-ui/react": "^0.27.19",
     "@gsap/react": "^2.1.2",
+    "@localevents/shared": "link:../packages/shared",
     "@mapbox/search-js-core": "^1.5.1",
     "@mapbox/search-js-react": "^1.5.1",
     "@modelcontextprotocol/sdk": "^1.17.0",

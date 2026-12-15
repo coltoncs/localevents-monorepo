@@ -1,9 +1,9 @@
+import type { EditSuggestion } from "@localevents/shared";
 import { useState } from "react";
 import {
 	useApproveSuggestion,
 	useRejectSuggestion,
 } from "#/lib/hooks/useSuggestions";
-import type { EditSuggestion } from "#/lib/types";
 
 const fieldLabels: Record<string, string> = {
 	title: "Title",

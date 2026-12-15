@@ -1,6 +1,7 @@
 import mapboxgl from "mapbox-gl";
 import { useCallback, useEffect, useRef } from "react";
 import "mapbox-gl/dist/mapbox-gl.css";
+import type { Event } from "@localevents/shared";
 import { useNavigate } from "@tanstack/react-router";
 import {
 	createGeoJSONCircle,
@@ -14,7 +15,6 @@ import {
 	STANDARD_STYLE,
 } from "#/lib/mapUtils";
 import { storageSet } from "#/lib/storage";
-import type { Event } from "#/lib/types";
 import { type SavedLocation, STORAGE_KEY } from "./LocationSearch";
 
 mapboxgl.accessToken = import.meta.env.VITE_MAPBOX_TOKEN as string;

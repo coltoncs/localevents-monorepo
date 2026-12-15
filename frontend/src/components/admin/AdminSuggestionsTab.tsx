@@ -1,3 +1,4 @@
+import type { EditSuggestion, SuggestionAction } from "@localevents/shared";
 import { useCallback, useMemo, useState } from "react";
 import { Spinner } from "#/components/Spinner";
 import { SuggestionCard } from "#/components/suggestions/SuggestionCard";
@@ -5,7 +6,6 @@ import {
 	usePastSuggestions,
 	usePendingSuggestions,
 } from "#/lib/hooks/useSuggestions";
-import type { EditSuggestion, SuggestionAction } from "#/lib/types";
 
 type TargetFilter = EditSuggestion["TargetType"] | "all";
 type ActionFilter = SuggestionAction | "all";

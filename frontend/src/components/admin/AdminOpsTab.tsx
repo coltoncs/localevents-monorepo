@@ -1,8 +1,8 @@
+import type { AdminStats } from "@localevents/shared";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { useRef, useState } from "react";
 import { apiClient } from "#/lib/api";
 import { useAdminStats } from "#/lib/hooks/useAdminStats";
-import type { AdminStats } from "#/lib/types";
 
 interface SocialCard {
 	city: string;

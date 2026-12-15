@@ -32,6 +32,9 @@ importers:
       '@gsap/react':
         specifier: ^2.1.2
         version: 2.1.2(gsap@3.14.2)(react@19.2.4)
+      '@localevents/shared':
+        specifier: link:../packages/shared
+        version: link:../packages/shared
       '@mapbox/search-js-core':
         specifier: ^1.5.1
         version: 1.5.1
