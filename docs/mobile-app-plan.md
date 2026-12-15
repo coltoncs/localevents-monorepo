@@ -11,7 +11,7 @@ Status: **Phases 1–2 done (shared package, app skeleton)** · Started 2026-12-
 | D3 | **Push replaces SMS.** Twilio isn't set up. | Push becomes the second digest channel next to email. The unused SMS path is retired in a separate cleanup (§6.1). |
 | D4 | **The app covers the Triangle and is called "919events".** | The app defaults to the Triangle and hides Richmond (§6.8). The App Store name and identifiers are covered in §6.9. |
 | D5 | **Places and Planner are removed from the product** (web and API) before mobile work starts. | The app is events-only: no Places or Planner tabs, no check-ins. |
-| D6 | **No pnpm workspace.** `frontend/` and `mobile/` each keep their own lockfile and depend on `packages/shared` with `link:`. | The Cloudflare Workers build stays a plain `pnpm install` in `frontend/`, and Expo's `node-linker=hoisted` only applies to `mobile/` (§3). |
+| D6 | **No pnpm workspace.** `frontend/` and `mobile/` each keep their own lockfile and depend on `packages/shared` with `link:`. | The Cloudflare Workers build stays a plain `pnpm install` in `frontend/`, and Expo's `nodeLinker: hoisted` (in `mobile/pnpm-workspace.yaml`) only applies to `mobile/` (§3). |
 
 ## 1. Goal
 

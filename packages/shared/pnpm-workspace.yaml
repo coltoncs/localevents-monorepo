@@ -1,0 +1,5 @@
+# pnpm settings for this package (not a multi-package workspace).
+
+# Dependency build scripts. esbuild (used by Vitest) checks its native binary.
+allowBuilds:
+  esbuild: true

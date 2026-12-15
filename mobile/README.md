@@ -16,8 +16,14 @@ pnpm install
 cp .env.example .env.local   # then fill in the Clerk publishable key
 ```
 
-`.npmrc` sets `node-linker=hoisted`: React Native tooling expects a flat
-`node_modules`.
+`pnpm-workspace.yaml` holds the pnpm settings: `nodeLinker: hoisted` (React
+Native tooling expects a flat `node_modules`) and which dependency build
+scripts may run. pnpm 11+ ignores these if they're put in `.npmrc`.
+
+pnpm 11+ also refuses packages published less than a day ago
+(`minimumReleaseAge`). When the lockfile has just been updated to brand-new
+releases, install once with `pnpm install --minimum-release-age=0`, or wait a
+day.
 
 ## Run
 

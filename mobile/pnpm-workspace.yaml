@@ -1,0 +1,10 @@
+# pnpm settings for the app (this is not a multi-package workspace; mobile/ is
+# its only project). pnpm 11+ reads settings here rather than from .npmrc.
+
+# React Native tooling expects a flat node_modules.
+nodeLinker: hoisted
+
+# Dependency build scripts. Both only print a banner, so they stay off.
+allowBuilds:
+  browser-tabs-lock: false
+  core-js: false
