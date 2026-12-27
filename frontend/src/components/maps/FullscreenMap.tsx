@@ -1076,7 +1076,7 @@ function MapNavBar({ onShowList }: { onShowList: () => void }) {
       ref={navRef}
       className="relative z-30 shrink-0 border-b border-(--line) bg-(--header-bg) backdrop-blur-lg"
     >
-      <div className="flex items-center gap-x-3 px-4 py-2">
+      <div className="flex items-center gap-x-2 px-4 py-2 sm:gap-x-3">
         <Link
           to="/"
           aria-label="919Events home"
@@ -1118,28 +1118,30 @@ function MapNavBar({ onShowList }: { onShowList: () => void }) {
           {navLinks}
         </div>
 
-        <button
-          type="button"
-          onClick={onShowList}
-          className="ml-auto flex cursor-pointer items-center gap-1.5 rounded-md border border-(--line) bg-(--surface-strong) px-3 py-1.5 text-sm font-semibold text-(--sea-ink) hover:bg-(--link-bg-hover)"
-          aria-label="Switch to list view"
-        >
-          <svg
-            width="14"
-            height="14"
-            viewBox="0 0 14 14"
-            fill="none"
-            stroke="currentColor"
-            strokeWidth="1.5"
-            strokeLinecap="round"
+        <div className="ml-auto flex shrink-0 items-center gap-2 whitespace-nowrap sm:gap-3">
+          <button
+            type="button"
+            onClick={onShowList}
+            className="flex cursor-pointer items-center gap-1.5 rounded-md border border-(--line) bg-(--surface-strong) px-2.5 py-1.5 text-sm font-semibold text-(--sea-ink) hover:bg-(--link-bg-hover) sm:px-3"
+            aria-label="Switch to list view"
           >
-            <path d="M2 3.5h10M2 7h10M2 10.5h10" />
-          </svg>
-          List
-        </button>
+            <svg
+              width="14"
+              height="14"
+              viewBox="0 0 14 14"
+              fill="none"
+              stroke="currentColor"
+              strokeWidth="1.5"
+              strokeLinecap="round"
+            >
+              <path d="M2 3.5h10M2 7h10M2 10.5h10" />
+            </svg>
+            <span className="hidden sm:inline">List</span>
+          </button>
 
-        <ThemeToggle />
-        <ClerkHeader />
+          <ThemeToggle />
+          <ClerkHeader />
+        </div>
       </div>
 
       {menuOpen &&
