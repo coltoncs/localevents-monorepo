@@ -86,7 +86,6 @@ Found by reading the server code. Not yet checked against live responses.
 
 | Finding | Consequence |
 | --- | --- |
-| Saving an already-saved event returns **500** (`ON CONFLICT DO NOTHING` returns no row) | Fix on the server, or retries and two-device use will show errors |
 | `/me/*` returns 404 until `GET /me` has created the user row | Call `GET /me` straight after sign-in, before anything else |
 | `PUT /me` nulls any field that is left out | Always send latitude, longitude and radius together |
 | `PUT /me/notifications` also replaces everything | A missing `push_enabled` must mean "unchanged", or saving on web turns push off |
@@ -100,12 +99,12 @@ Found by reading the server code. Not yet checked against live responses.
 
 ## 5. Server and web work
 
-1. **Idempotent save:** return success when the event is already saved.
-2. **`DELETE /api/me`:** Apple requires in-app account deletion. It must delete
-   the Clerk user, uploaded R2 images and author applications, and clear
-   `events.submitted_by`, `events.featured_by` and
-   `edit_suggestions.submitted_by`, which would otherwise block the delete.
-3. **Push:** migration `040` (038 and 039 are taken) adds `device_tokens` and
+1. **Idempotent save:** done. Repeat saves return the existing one, and saving
+   an event that no longer exists returns 404.
+2. **`DELETE /api/me`:** done, with a Clerk `user.deleted` webhook so web
+   deletions are covered too. Posted events stay up without the person's name
+   or uploaded images.
+3. **Push:** migration `041` adds `device_tokens` and
    `push_enabled`. Add `POST /api/me/devices` and
    `DELETE /api/me/devices/{token}`, an APNs sender using a `.p8` key, and a
    push step in the digest runner. Store sandbox or production per token,
@@ -119,11 +118,6 @@ Found by reading the server code. Not yet checked against live responses.
    for `/events/*` and `/venues/*`, excluding the edit pages.
 7. **Privacy policy:** add push tokens, device location and crash reports.
 
-**Existing gap:** the privacy policy says deleting an account through Clerk
-removes all associated data, but the server has no Clerk webhook, so the
-database rows stay. Item 2 covers deletion in the app. A `user.deleted` webhook
-would cover web too, and I recommend doing both together.
-
 **Reminder limits:** iOS keeps 64 pending notifications per app, so only the
 soonest are scheduled. An event saved on web, or one whose time changes, is
 picked up the next time the app refreshes.
@@ -134,7 +128,7 @@ Each step is its own PR.
 
 | # | Step | Done when |
 | --- | --- | --- |
-| 1 | **Server prep:** items 1, 2, 4 and 5 above | Go tests pass and web behaves as before |
+| 1 | **Server prep:** items 4 and 5 above (1 and 2 are done) | Go tests pass and web behaves as before |
 | 2 | **Foundation:** project, `EventsCore`, design system, tabs, macOS CI | CI builds the app, and Core tests pass on the shared fixtures |
 | 3 | **Browse:** Discover, filters, event detail, venue, share, calendar | A signed-out user can find an event and open its tickets |
 | 4 | **Map:** clustering, filters, location with Triangle fallback | Pins match the list for the same filters |
@@ -155,6 +149,8 @@ unverified.
   "919events" name. Enrolling as an organisation needs a D-U-N-S number, so
   start early.
 - **Clerk dashboard:** enable native apps and Sign in with Apple.
+- **Clerk webhook:** point one at `/api/webhooks/clerk` for `user.deleted`, and
+  set `CLERK_WEBHOOK_SECRET` in Railway.
 - **APNs key:** create it and add it to Railway's variables, not the repo.
 - **A Mac with Xcode, or macOS CI:** this cloud session runs Linux and can't
   build or run an iOS app. CI can compile and run simulator tests, but push and

@@ -24,3 +24,6 @@ RETURNING *;
 
 -- name: UpdateUserPhoneNumber :exec
 UPDATE users SET phone_number = $2, updated_at = NOW() WHERE id = $1;
+
+-- name: DeleteUserByClerkID :exec
+DELETE FROM users WHERE clerk_id = $1;

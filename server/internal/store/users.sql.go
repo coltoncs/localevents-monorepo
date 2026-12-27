@@ -11,6 +11,15 @@ import (
 	"github.com/jackc/pgx/v5/pgtype"
 )
 
+const deleteUserByClerkID = `-- name: DeleteUserByClerkID :exec
+DELETE FROM users WHERE clerk_id = $1
+`
+
+func (q *Queries) DeleteUserByClerkID(ctx context.Context, clerkID string) error {
+	_, err := q.db.Exec(ctx, deleteUserByClerkID, clerkID)
+	return err
+}
+
 const getUserByClerkID = `-- name: GetUserByClerkID :one
 SELECT id, clerk_id, username, email, default_latitude, default_longitude, default_radius_miles, created_at, updated_at, phone_number FROM users WHERE clerk_id = $1
 `

@@ -188,6 +188,30 @@ func (r *R2Client) PruneOlderThan(ctx context.Context, prefix string, olderThan 
 	return deleted, nil
 }
 
+// DeletePrefix deletes every object under prefix. Unlike PruneOlderThan it
+// returns an error if anything is left behind, so callers can retry.
+func (r *R2Client) DeletePrefix(ctx context.Context, prefix string) error {
+	pages := s3.NewListObjectsV2Paginator(r.client, &s3.ListObjectsV2Input{
+		Bucket: &r.bucket,
+		Prefix: &prefix,
+	})
+	for pages.HasMorePages() {
+		page, err := pages.NextPage(ctx)
+		if err != nil {
+			return fmt.Errorf("list %q: %w", prefix, err)
+		}
+		for _, obj := range page.Contents {
+			if _, err := r.client.DeleteObject(ctx, &s3.DeleteObjectInput{
+				Bucket: &r.bucket,
+				Key:    obj.Key,
+			}); err != nil {
+				return fmt.Errorf("delete %q: %w", *obj.Key, err)
+			}
+		}
+	}
+	return nil
+}
+
 // DeleteByPublicURL deletes an object from R2 given its full public URL.
 func (r *R2Client) DeleteByPublicURL(ctx context.Context, publicURL string) error {
 	key := strings.TrimPrefix(publicURL, r.publicURL+"/")

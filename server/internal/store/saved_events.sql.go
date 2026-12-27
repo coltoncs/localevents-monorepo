@@ -186,7 +186,7 @@ func (q *Queries) ListSavedEventsForDigest(ctx context.Context, arg ListSavedEve
 const saveEvent = `-- name: SaveEvent :one
 INSERT INTO saved_events (user_id, event_id)
 VALUES ($1, $2)
-ON CONFLICT (user_id, event_id) DO NOTHING
+ON CONFLICT (user_id, event_id) DO UPDATE SET event_id = EXCLUDED.event_id
 RETURNING id, user_id, event_id, created_at
 `
 
@@ -195,6 +195,8 @@ type SaveEventParams struct {
 	EventID pgtype.UUID
 }
 
+// Idempotent. The no-op update is what makes RETURNING yield the existing row;
+// DO NOTHING would return none.
 func (q *Queries) SaveEvent(ctx context.Context, arg SaveEventParams) (SavedEvent, error) {
 	row := q.db.QueryRow(ctx, saveEvent, arg.UserID, arg.EventID)
 	var i SavedEvent

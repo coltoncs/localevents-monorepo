@@ -15,9 +15,11 @@ WHERE se.user_id = $1
 ORDER BY e.start_time ASC;
 
 -- name: SaveEvent :one
+-- Idempotent. The no-op update is what makes RETURNING yield the existing row;
+-- DO NOTHING would return none.
 INSERT INTO saved_events (user_id, event_id)
 VALUES ($1, $2)
-ON CONFLICT (user_id, event_id) DO NOTHING
+ON CONFLICT (user_id, event_id) DO UPDATE SET event_id = EXCLUDED.event_id
 RETURNING *;
 
 -- name: UnsaveEvent :exec

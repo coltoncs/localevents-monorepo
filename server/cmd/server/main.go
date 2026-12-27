@@ -255,6 +255,10 @@ func main() {
 		log.Println("Turnstile verification disabled (TURNSTILE_SECRET_KEY not set)")
 	}
 
+	if cfg.ClerkWebhookSecret == "" {
+		log.Println("CLERK_WEBHOOK_SECRET not set: accounts deleted on the web will keep their data here")
+	}
+
 	// Nightly user-preference vector recompute. Lazy-invalidates when users
 	// save/view events; this drains the queue.
 	if recsService != nil {

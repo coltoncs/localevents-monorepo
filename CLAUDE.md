@@ -58,6 +58,7 @@ Full-stack application for discovering and managing local events. Monorepo with 
 - `internal/scraper/` — Cron-based event scrapers (Ticketmaster, SeatGeek, Bandsintown, City of Raleigh, Discover Durham, Visit Richmond, The Pinhook, Motorco).
 - `internal/notifier/` — Email (Resend) and SMS (Twilio) weekly digests.
 - `internal/storage/r2.go` — Cloudflare R2 image storage (presigned uploads, mirroring).
+- `internal/account/` — Account deletion (shared by `DELETE /me` and the Clerk `user.deleted` webhook) and webhook verification.
 - `internal/billing/clerk.go` — Clerk subscription/billing checks.
 - `internal/config/` — Env-based configuration with defaults.
 
@@ -65,7 +66,7 @@ Full-stack application for discovering and managing local events. Monorepo with 
 
 All under `/api`. Auth levels:
 
-- **Public**: `GET /health`, `GET /sitemap.xml`, `POST /sms/incoming`
+- **Public**: `GET /health`, `GET /sitemap.xml`, `POST /sms/incoming`, `POST /webhooks/clerk` (signature-verified)
 - **Optional auth**: `GET /events`, `GET /events/{id}`, `GET /venues`, `GET /venues/{id}`
 - **Authenticated**: `/me/*` (profile, saved events, notifications), `/images/*`, `/author-applications`, `/suggestions`
 - **Author or Admin**: `POST/PUT/DELETE /events`, `POST/PUT /venues`, suggestion management
@@ -93,6 +94,7 @@ Both frontend and server read from `.env` files. See `.env.example` for required
 
 - `DATABASE_URL` — Postgres connection string
 - `CLERK_SECRET_KEY` — Clerk backend auth
+- `CLERK_WEBHOOK_SECRET` — Verifies Clerk webhooks; without it, web account deletions leave data behind
 - `VITE_CLERK_PUBLISHABLE_KEY` — Clerk frontend auth
 - `VITE_API_URL` — Backend URL (production: `https://localevents-production.up.railway.app`)
 - `VITE_MAPBOX_TOKEN` — Mapbox GL token

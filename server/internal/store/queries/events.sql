@@ -300,3 +300,7 @@ UPDATE events SET
     updated_at = NOW()
 WHERE series_id = $1
 RETURNING *;
+
+-- name: ClearEventImagesByURLPrefix :exec
+UPDATE events SET image_url = NULL, updated_at = NOW()
+WHERE starts_with(image_url, @url_prefix::text);

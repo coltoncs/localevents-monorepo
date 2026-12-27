@@ -2,6 +2,7 @@ package handler
 
 import (
 	"encoding/json"
+	"errors"
 	"log"
 	"net/http"
 	"strings"
@@ -10,8 +11,10 @@ import (
 	clerkuser "github.com/clerk/clerk-sdk-go/v2/user"
 	"github.com/go-chi/chi/v5"
 	"github.com/google/uuid"
+	"github.com/jackc/pgx/v5/pgconn"
 	"github.com/jackc/pgx/v5/pgtype"
 
+	"github.com/coltonsweeney/localevents/server/internal/account"
 	"github.com/coltonsweeney/localevents/server/internal/middleware"
 	"github.com/coltonsweeney/localevents/server/internal/store"
 )
@@ -35,7 +38,14 @@ func (h *UserHandler) GetMe(w http.ResponseWriter, r *http.Request) {
 	// Clerk profile UI are reflected in our denormalized columns on next load.
 	var email pgtype.Text
 	var username pgtype.Text
-	if cu, err := clerkuser.Get(r.Context(), clerkID); err == nil {
+	cu, err := clerkuser.Get(r.Context(), clerkID)
+	if account.IsClerkNotFound(err) {
+		// The account was deleted but this session token hasn't expired yet.
+		// Stop here, or the upsert below would bring the row back.
+		http.Error(w, `{"error":"unauthorized"}`, http.StatusUnauthorized)
+		return
+	}
+	if err == nil {
 		if cu.PrimaryEmailAddressID != nil {
 			for _, ea := range cu.EmailAddresses {
 				if ea.ID == *cu.PrimaryEmailAddressID {
@@ -213,6 +223,12 @@ func (h *UserHandler) SaveEvent(w http.ResponseWriter, r *http.Request) {
 		UserID:  user.ID,
 		EventID: pgtype.UUID{Bytes: eventID, Valid: true},
 	})
+	var pgErr *pgconn.PgError
+	if errors.As(err, &pgErr) && pgErr.Code == "23503" {
+		// Past events are deleted, so a stale page or app can ask for one.
+		http.Error(w, `{"error":"event not found"}`, http.StatusNotFound)
+		return
+	}
 	if err != nil {
 		http.Error(w, `{"error":"failed to save event"}`, http.StatusInternalServerError)
 		return

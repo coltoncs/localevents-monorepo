@@ -60,6 +60,16 @@ One-click unsubscribe from email/SMS notifications.
 
 ---
 
+### `POST /api/webhooks/clerk`
+
+Clerk webhook, verified by its Svix signature (`CLERK_WEBHOOK_SECRET`). On
+`user.deleted` it removes our copy of the user's data, as `DELETE /api/me`
+does. Other event types are ignored.
+
+**Response** `204` — `401` bad signature, `503` secret not configured, `500` asks Clerk to retry
+
+---
+
 ### `POST /api/sms/incoming`
 
 Twilio inbound SMS webhook. Handles STOP/START keywords for SMS opt-in/out.
@@ -267,6 +277,16 @@ All fields are optional — only provided fields are updated.
 
 ---
 
+### `DELETE /api/me`
+
+Permanently delete the current user: their data, uploaded images and Clerk
+account. Events they posted stay up without their name or uploaded images.
+Safe to retry after an error.
+
+**Response** `204` No Content
+
+---
+
 ### `GET /api/me/events`
 
 List events submitted by the current user.
@@ -285,7 +305,7 @@ List events saved/bookmarked by the current user.
 
 ### `POST /api/me/saved/{eventId}`
 
-Save/bookmark an event.
+Save/bookmark an event. Saving it again returns the existing save.
 
 **Path params:**
 - `eventId` (UUID)
@@ -299,6 +319,7 @@ Save/bookmark an event.
   "CreatedAt": "timestamp"
 }
 ```
+`404` if the event no longer exists.
 
 ---
 

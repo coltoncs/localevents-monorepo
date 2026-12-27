@@ -40,3 +40,6 @@ UPDATE author_applications SET
     review_notes = $3
 WHERE id = $1
 RETURNING *;
+
+-- name: DeleteAuthorApplicationsByClerkID :exec
+DELETE FROM author_applications WHERE clerk_id = $1;

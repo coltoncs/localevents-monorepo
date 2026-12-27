@@ -85,6 +85,15 @@ func (q *Queries) CreateAuthorApplication(ctx context.Context, arg CreateAuthorA
 	return i, err
 }
 
+const deleteAuthorApplicationsByClerkID = `-- name: DeleteAuthorApplicationsByClerkID :exec
+DELETE FROM author_applications WHERE clerk_id = $1
+`
+
+func (q *Queries) DeleteAuthorApplicationsByClerkID(ctx context.Context, clerkID string) error {
+	_, err := q.db.Exec(ctx, deleteAuthorApplicationsByClerkID, clerkID)
+	return err
+}
+
 const getAuthorApplication = `-- name: GetAuthorApplication :one
 SELECT id, clerk_id, full_name, email, bio, experience, status, submitted_at, reviewed_at, reviewed_by, review_notes FROM author_applications WHERE id = $1
 `

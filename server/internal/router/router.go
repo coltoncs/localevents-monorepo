@@ -8,6 +8,7 @@ import (
 	"github.com/jackc/pgx/v5/pgxpool"
 	"github.com/prometheus/client_golang/prometheus/promhttp"
 
+	"github.com/coltonsweeney/localevents/server/internal/account"
 	"github.com/coltonsweeney/localevents/server/internal/config"
 	"github.com/coltonsweeney/localevents/server/internal/handler"
 	"github.com/coltonsweeney/localevents/server/internal/metrics"
@@ -34,6 +35,12 @@ func New(queries *store.Queries, pool *pgxpool.Pool, cfg *config.Config, digestR
 	eventHandler := handler.NewEventHandler(queries, pool, r2, alerter, searchSvc)
 	venueHandler := handler.NewVenueHandler(queries)
 	userHandler := handler.NewUserHandler(queries)
+	// Only pass R2 when configured: a nil *R2Client in the interface isn't nil.
+	var userImages account.ImageStore
+	if r2 != nil {
+		userImages = r2
+	}
+	accountHandler := handler.NewAccountHandler(account.NewDeleter(queries, userImages), cfg.ClerkWebhookSecret)
 	appHandler := handler.NewApplicationHandler(queries, alerter)
 	imageHandler := handler.NewImageHandler(queries, r2)
 	sitemapHandler := handler.NewSitemapHandler(queries)
@@ -52,6 +59,8 @@ func New(queries *store.Queries, pool *pgxpool.Pool, cfg *config.Config, digestR
 		r.Get("/sitemap.xml", sitemapHandler.Sitemap)
 		r.Get("/unsubscribe/{token}", notificationHandler.Unsubscribe)
 		r.Post("/sms/incoming", smsWebhookHandler.Incoming)
+		// Authenticated by signature, not session.
+		r.Post("/webhooks/clerk", accountHandler.ClerkWebhook)
 		// Public anonymous email-digest signup (double opt-in). Turnstile-gated in
 		// the handler; rate-limited per IP as a second layer against abuse.
 		r.With(middleware.RateLimit(10, time.Hour)).Post("/subscribe", subscribeHandler.Subscribe)
@@ -80,6 +89,7 @@ func New(queries *store.Queries, pool *pgxpool.Pool, cfg *config.Config, digestR
 			r.Use(middleware.RequireAuth())
 			r.Get("/me", userHandler.GetMe)
 			r.Put("/me", userHandler.UpdateMe)
+			r.Delete("/me", accountHandler.DeleteMe)
 			r.Get("/me/events", userHandler.ListMyEvents)
 			r.Get("/me/feature-quota", eventHandler.FeatureQuota)
 			r.Get("/me/featured-events", eventHandler.ListMyFeatured)

@@ -11,6 +11,7 @@ import (
 type Config struct {
 	DatabaseURL         string
 	ClerkSecretKey      string
+	ClerkWebhookSecret  string
 	Port                string
 	CORSOrigins         string
 	TicketmasterAPIKey  string
@@ -52,6 +53,7 @@ func Load() *Config {
 	return &Config{
 		DatabaseURL:         getEnv("DATABASE_URL", "postgres://postgres:postgres@localhost:5432/localevents?sslmode=disable"),
 		ClerkSecretKey:      getEnv("CLERK_SECRET_KEY", ""),
+		ClerkWebhookSecret:  getEnv("CLERK_WEBHOOK_SECRET", ""),
 		Port:                getEnv("PORT", "8080"),
 		CORSOrigins:         getEnv("CORS_ORIGINS", "http://localhost:3000"),
 		TicketmasterAPIKey:  getEnv("TICKETMASTER_API_KEY", ""),

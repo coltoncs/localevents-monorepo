@@ -21,9 +21,14 @@ func TestSaveEvent_Idempotent(t *testing.T) {
 		t.Fatal("expected first save to return a row")
 	}
 
-	// Second save is a no-op (ON CONFLICT DO NOTHING). The query returns no
-	// row, which surfaces as ErrNoRows; either way, the count must remain 1.
-	_, _ = q.SaveEvent(ctx, store.SaveEventParams{UserID: user.ID, EventID: event.ID})
+	// Second save changes nothing and returns the existing row.
+	second, err := q.SaveEvent(ctx, store.SaveEventParams{UserID: user.ID, EventID: event.ID})
+	if err != nil {
+		t.Fatalf("second save: %v", err)
+	}
+	if second != first {
+		t.Fatalf("expected the existing row back, got %+v want %+v", second, first)
+	}
 
 	count, err := q.GetEventSaveCount(ctx, event.ID)
 	if err != nil {

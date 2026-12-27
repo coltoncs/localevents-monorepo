@@ -24,6 +24,16 @@ func (q *Queries) CleanOldDeletedExternalEvents(ctx context.Context) (int64, err
 	return result.RowsAffected(), nil
 }
 
+const clearEventImagesByURLPrefix = `-- name: ClearEventImagesByURLPrefix :exec
+UPDATE events SET image_url = NULL, updated_at = NOW()
+WHERE starts_with(image_url, $1::text)
+`
+
+func (q *Queries) ClearEventImagesByURLPrefix(ctx context.Context, urlPrefix string) error {
+	_, err := q.db.Exec(ctx, clearEventImagesByURLPrefix, urlPrefix)
+	return err
+}
+
 const countEventsByLocation = `-- name: CountEventsByLocation :one
 SELECT COUNT(*)
 FROM events
