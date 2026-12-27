@@ -3,7 +3,7 @@ import Foundation
 
 extension Error {
     var userMessage: String {
-        switch self {
+        switch self as any Error {
         case let error as URLError where error.code == .notConnectedToInternet:
             "You're offline. Check your connection and try again."
         case is URLError:
