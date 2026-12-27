@@ -1,0 +1,6 @@
+*.xcodeproj/
+Generated/
+Config/Local.xcconfig
+DerivedData/
+.build/
+.swiftpm/

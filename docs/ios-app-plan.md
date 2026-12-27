@@ -139,10 +139,9 @@ Each step is its own PR.
 
 SMS removal is a separate cleanup and can land any time.
 
-**Try early, in step 2:** Clerk sign-in from a bare app to `GET /api/me`. It is
-the least certain dependency. I couldn't open Clerk's docs from this
-environment, so its minimum iOS version, setup steps and account screens are
-unverified.
+**Try early, in step 2:** Clerk sign-in from a bare app to `GET /api/me`. The
+code is in place but needs a real sign-in to prove it. Clerk's SDK 1.8.2 needs
+iOS 17 and Xcode 26, and provides the sign-in screen.
 
 ## 7. What only you can do
 
@@ -172,12 +171,12 @@ unverified.
 
 ## 9. Open questions
 
-1. **Building:** your Mac, macOS CI, or both? Recommended: both, with CI on
-   every PR.
-2. **Bundle ID:** is `com.events919.app` acceptable? It can't change after launch.
-3. **Apple account:** individual or organisation? This sets the seller name
+Decided: the bundle ID is `com.919events.app`, and GitHub Actions builds and
+tests the app on every push.
+
+1. **Apple account:** individual or organisation? This sets the seller name
    shown in the App Store.
-4. **Analytics:** Firebase continues your GA4 reporting but adds a large SDK
+2. **Analytics:** Firebase continues your GA4 reporting but adds a large SDK
    and privacy disclosures. Recommended: launch with Sentry and App Store
    analytics only.
 

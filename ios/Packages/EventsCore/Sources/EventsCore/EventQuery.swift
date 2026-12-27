@@ -1,0 +1,63 @@
+import Foundation
+
+public enum EventCategory {
+    /// Same names and order as the web's EventFilters.tsx.
+    public static let all = [
+        "Music", "Sports", "Arts", "Kids", "Food & Drink", "Tech",
+        "Entertainment", "Community", "Outdoors", "Nightlife", "Canes",
+    ]
+}
+
+public struct EventQuery: Hashable, Sendable {
+    public enum Sort: String, Sendable, CaseIterable {
+        case distance
+        case priceAscending = "price_asc"
+        case priceDescending = "price_desc"
+    }
+
+    public var area: SearchArea
+    /// Days in Eastern time. No `from` means everything from today on.
+    public var from: Date?
+    public var through: Date?
+    public var categories: Set<String> = []
+    public var search = ""
+    public var venueID: String?
+    /// Nil is the server's default: by day, or by relevance when searching.
+    public var sort: Sort?
+
+    public init(area: SearchArea) {
+        self.area = area
+    }
+
+    var items: [URLQueryItem] {
+        var items = area.queryItems
+        if let from {
+            items.append(.init(name: "date", value: Self.day(from)))
+            if let through { items.append(.init(name: "end_date", value: Self.day(through))) }
+        }
+        if !categories.isEmpty {
+            // A stable order lets identical searches share a cached response.
+            items.append(.init(name: "category", value: categories.sorted().joined(separator: ",")))
+        }
+        let search = search.trimmingCharacters(in: .whitespacesAndNewlines)
+        if !search.isEmpty { items.append(.init(name: "search", value: search)) }
+        if let venueID { items.append(.init(name: "venue_id", value: venueID)) }
+        if let sort { items.append(.init(name: "sort", value: sort.rawValue)) }
+        return items
+    }
+
+    static func day(_ date: Date) -> String {
+        let parts = Calendar.eastern.dateComponents([.year, .month, .day], from: date)
+        return String(format: "%04d-%02d-%02d", parts.year!, parts.month!, parts.day!)
+    }
+}
+
+extension SearchArea {
+    var queryItems: [URLQueryItem] {
+        [
+            .init(name: "lat", value: String(center.latitude)),
+            .init(name: "lng", value: String(center.longitude)),
+            .init(name: "radius", value: String(radiusMiles)),
+        ]
+    }
+}

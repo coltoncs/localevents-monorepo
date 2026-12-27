@@ -1,0 +1,7 @@
+// "//" starts a comment in this format, so URLs are written with "/$()/".
+API_BASE_URL = https:/$()/localevents-production.up.railway.app
+
+// Set in Local.xcconfig. Without it the app runs, but sign-in is unavailable.
+CLERK_PUBLISHABLE_KEY =
+
+#include? "Local.xcconfig"

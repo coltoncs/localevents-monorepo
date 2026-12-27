@@ -1,0 +1,55 @@
+name: iOS
+
+on:
+  push:
+    paths: ["ios/**", "contracts/**", ".github/workflows/ios.yml"]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ios-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  core:
+    name: EventsCore tests
+    runs-on: ubuntu-latest
+    container: swift:6.2-noble
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v7
+      - run: swift test --package-path ios/Packages/EventsCore
+
+  app:
+    name: Build and test app
+    runs-on: macos-26
+    timeout-minutes: 45
+    defaults:
+      run:
+        working-directory: ios
+    steps:
+      - uses: actions/checkout@v7
+      - run: brew install xcodegen
+      - run: xcodegen
+      - name: Pick a simulator
+        run: |
+          xcodebuild -version
+          id=$(xcrun simctl list devices available -j \
+            | jq -r '[.devices[][] | select(.name | startswith("iPhone"))][0].udid')
+          echo "SIMULATOR=$id" >> "$GITHUB_ENV"
+      - name: Test
+        run: >
+          xcodebuild test
+          -project Events919.xcodeproj -scheme Events919
+          -destination "id=$SIMULATOR"
+          -resultBundlePath Results.xcresult
+          CODE_SIGNING_ALLOWED=NO
+          -quiet
+      - uses: actions/upload-artifact@v7
+        if: always()
+        with:
+          name: test-results
+          path: ios/Results.xcresult
+          if-no-files-found: ignore
