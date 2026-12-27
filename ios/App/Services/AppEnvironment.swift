@@ -8,12 +8,32 @@ enum AppEnvironment {
     static let clerkPublishableKey = string("ClerkPublishableKey")
 
     static var apiClient: APIClient {
+        #if DEBUG
+        if let stub = stubbedClient { return stub }
+        #endif
         guard let url = string("APIBaseURL").flatMap(URL.init(string:)) else {
             fatalError("API_BASE_URL is missing or invalid. See Config/App.xcconfig.")
         }
         guard clerkPublishableKey != nil else { return APIClient(baseURL: url) }
         return APIClient(baseURL: url, token: { @MainActor in try await Clerk.shared.auth.getToken() })
     }
+
+    #if DEBUG
+    /// UI tests pass responses in the launch environment, as JSON that maps
+    /// each path to its body, so they don't depend on the live server.
+    private static var stubbedClient: APIClient? {
+        guard let json = ProcessInfo.processInfo.environment["STUB_API"],
+              let responses = try? JSONDecoder().decode([String: String].self, from: Data(json.utf8))
+        else { return nil }
+        return APIClient(baseURL: URL(string: "https://stub.test")!, transport: { request in
+            let url = request.url!
+            let body = responses[url.path()]
+            let response = HTTPURLResponse(
+                url: url, statusCode: body == nil ? 404 : 200, httpVersion: nil, headerFields: nil)!
+            return (Data((body ?? "{}").utf8), response)
+        })
+    }
+    #endif
 
     private static func string(_ key: String) -> String? {
         let value = Bundle.main.object(forInfoDictionaryKey: key) as? String

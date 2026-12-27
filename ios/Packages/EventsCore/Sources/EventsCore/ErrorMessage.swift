@@ -1,8 +1,10 @@
-import EventsCore
 import Foundation
+#if canImport(FoundationNetworking)
+import FoundationNetworking
+#endif
 
 extension Error {
-    var userMessage: String {
+    public var userMessage: String {
         switch self as any Error {
         case let error as URLError where error.code == .notConnectedToInternet:
             "You're offline. Check your connection and try again."

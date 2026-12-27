@@ -3,10 +3,13 @@ import SwiftUI
 
 struct EventCard: View {
     let event: Event
+    var imageHeight: CGFloat = 170
 
     var body: some View {
         VStack(alignment: .leading, spacing: 0) {
-            image
+            if let url = event.imageURL.flatMap(URL.init(string:)) {
+                EventImage(url: url, width: 400).frame(height: imageHeight)
+            }
             VStack(alignment: .leading, spacing: 6) {
                 Text(event.shortDate())
                     .font(.brand(.footnote, .medium))
@@ -19,6 +22,7 @@ struct EventCard: View {
                     Text(place)
                         .font(.brand(.subheadline))
                         .foregroundStyle(Theme.inkSoft)
+                        .lineLimit(2)
                 }
                 if let price = event.priceText() {
                     Text(price)
@@ -26,33 +30,19 @@ struct EventCard: View {
                         .foregroundStyle(Theme.ink)
                 }
             }
+            .multilineTextAlignment(.leading)
             .padding(14)
         }
         .frame(maxWidth: .infinity, alignment: .leading)
         .background(Theme.surface)
         .clipShape(.rect(cornerRadius: 16))
         .overlay { RoundedRectangle(cornerRadius: 16).strokeBorder(Theme.line) }
+        .contentShape(.rect)
         .accessibilityElement(children: .combine)
     }
 
     private var place: String? {
         let parts = [event.venueName, event.city].compactMap { $0 }.filter { !$0.isEmpty }
         return parts.isEmpty ? nil : parts.joined(separator: " · ")
-    }
-
-    @ViewBuilder private var image: some View {
-        if let url = event.imageURL.flatMap(URL.init(string:)) {
-            Color.clear
-                .frame(height: 170)
-                .overlay {
-                    AsyncImage(url: url) { image in
-                        image.resizable().scaledToFill()
-                    } placeholder: {
-                        Theme.background
-                    }
-                }
-                .clipped()
-                .accessibilityHidden(true)
-        }
     }
 }

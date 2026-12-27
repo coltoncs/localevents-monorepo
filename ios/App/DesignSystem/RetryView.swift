@@ -12,7 +12,7 @@ struct RetryView: View {
             Text(message)
         } actions: {
             Button("Try again") { Task { await retry() } }
-                .buttonStyle(.borderedProminent)
+                .buttonStyle(.primary)
         }
     }
 }

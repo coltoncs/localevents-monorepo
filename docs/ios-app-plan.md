@@ -77,7 +77,8 @@ Implementation notes:
   bundle Space Grotesk, scaled with Dynamic Type. Use standard iOS navigation,
   sheets and tab bar.
 - **Map:** wrap `MKMapView`, because SwiftUI's `Map` has no built-in clustering.
-- **Descriptions:** parse the HTML into native text blocks. No web view.
+- **Descriptions:** `EventsCore` parses the HTML into native text blocks. No web
+  view, and no HTML library: live descriptions use only a few tags.
 - **Calendar:** use the system event editor, which avoids full calendar access.
 
 ## 4. API behaviour the app must handle
@@ -130,8 +131,8 @@ Each step is its own PR.
 | # | Step | Done when |
 | --- | --- | --- |
 | 1 | **Server prep:** items 1, 2, 4 and 5 above. Done | Go tests pass and web behaves as before |
-| 2 | **Foundation:** project, `EventsCore`, design system, tabs, macOS CI | CI builds the app, and Core tests pass on the shared fixtures |
-| 3 | **Browse:** Discover, filters, event detail, venue, share, calendar | A signed-out user can find an event and open its tickets |
+| 2 | **Foundation:** project, `EventsCore`, design system, tabs, macOS CI. Done | CI builds the app, and Core tests pass on the shared fixtures |
+| 3 | **Browse:** Discover, filters, event detail, venue, share, calendar. Built, needs trying on a phone | A signed-out user can find an event and open its tickets |
 | 4 | **Map:** clustering, filters, location with Triangle fallback | Pins match the list for the same filters |
 | 5 | **Account:** sign-in, saved with offline cache, profile, deletion, onboarding | Saves sync with web, and deletion leaves no rows |
 | 6 | **Push and links:** APNs, digest push, reminders, universal links | A digest push and an email link both open the right screen on a real phone |

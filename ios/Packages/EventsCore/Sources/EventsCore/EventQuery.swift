@@ -16,9 +16,7 @@ public struct EventQuery: Hashable, Sendable {
     }
 
     public var area: SearchArea
-    /// Days in Eastern time. No `from` means everything from today on.
-    public var from: Date?
-    public var through: Date?
+    public var dates = DateFilter.any
     public var categories: Set<String> = []
     public var search = ""
     public var venueID: String?
@@ -29,11 +27,23 @@ public struct EventQuery: Hashable, Sendable {
         self.area = area
     }
 
-    var items: [URLQueryItem] {
+    /// Everything upcoming at one venue, wherever in the region it is.
+    public init(venue: Venue) {
+        self.init(area: SearchArea(
+            name: venue.name, center: .init(latitude: venue.latitude, longitude: venue.longitude), radiusMiles: 100))
+        venueID = venue.id
+    }
+
+    /// How many filters are on, not counting the area or search text.
+    public var filterCount: Int {
+        categories.count + (dates == .any ? 0 : 1) + (sort == nil ? 0 : 1)
+    }
+
+    func items(now: Date = .now) -> [URLQueryItem] {
         var items = area.queryItems
-        if let from {
-            items.append(.init(name: "date", value: Self.day(from)))
-            if let through { items.append(.init(name: "end_date", value: Self.day(through))) }
+        if let days = dates.days(now: now) {
+            items.append(.init(name: "date", value: Self.day(days.first)))
+            items.append(.init(name: "end_date", value: Self.day(days.last)))
         }
         if !categories.isEmpty {
             // A stable order lets identical searches share a cached response.

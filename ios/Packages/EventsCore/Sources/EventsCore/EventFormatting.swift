@@ -41,6 +41,48 @@ extension Event {
         return "\(day) · \(time)"
     }
 
+    /// For the event page: "Friday, June 12, 2099 · 7:30 PM – 10:30 PM". An
+    /// event that ends days later shows both dates.
+    public func longDate(locale: Locale = .current) -> String {
+        let eastern = Date.FormatStyle(
+            locale: locale, calendar: .eastern, timeZone: Calendar.eastern.timeZone)
+        func day(_ date: Date) -> String {
+            date.formatted(eastern.weekday(.wide).month(.wide).day().year())
+        }
+        func time(_ date: Date) -> String { date.formatted(eastern.hour().minute()) }
+
+        if isAllDay { return "\(day(startTime)) · All Day" }
+        let start = "\(day(startTime)) · \(time(startTime))"
+        guard endTime != nil, effectiveEnd != startTime else { return start }
+        // A night out that ends at 2 AM reads better without a second date.
+        return effectiveEnd.timeIntervalSince(startTime) < 24 * 60 * 60
+            ? "\(start) – \(time(effectiveEnd))"
+            : "\(start) – \(day(effectiveEnd)) · \(time(effectiveEnd))"
+    }
+
+    /// Start and end for a calendar entry. Assumes two hours when the end is
+    /// unknown, like the web. All-day entries have no time zone, so their day
+    /// is given in `calendar`, the phone's own.
+    public func calendarDates(calendar: Calendar = .current) -> (start: Date, end: Date) {
+        if isAllDay {
+            let day = Calendar.eastern.dateComponents([.year, .month, .day], from: startTime)
+            let start = calendar.date(from: day) ?? startTime
+            return (start, start)
+        }
+        return (startTime, endTime == nil ? startTime.addingTimeInterval(2 * 60 * 60) : effectiveEnd)
+    }
+
+    public var webURL: URL {
+        URL(string: "https://919events.com/events/\(id)")!
+    }
+
+    /// "1 Main St, Durham, NC 27701"
+    public var fullAddress: String? {
+        let region = [state, zip].compactMap { $0 }.filter { !$0.isEmpty }.joined(separator: " ")
+        let parts = [address, city, region].compactMap { $0 }.filter { !$0.isEmpty }
+        return parts.isEmpty ? nil : parts.joined(separator: ", ")
+    }
+
     /// "$25.00", "$25.00 – $40.00" or "Free". Nil when the price is unknown,
     /// which is not the same as free.
     public func priceText(locale: Locale = .current) -> String? {

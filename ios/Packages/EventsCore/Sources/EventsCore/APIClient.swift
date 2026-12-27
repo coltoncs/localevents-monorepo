@@ -41,7 +41,7 @@ public struct APIClient: Sendable {
     /// Pages start at 1. Listings change between requests, so callers must
     /// drop events they already have when appending a page.
     public func events(_ query: EventQuery, page: Int = 1) async throws -> EventPage {
-        try await get("events", query.items + [
+        try await get("events", query.items() + [
             .init(name: "limit", value: String(Self.pageSize)),
             .init(name: "page", value: String(page)),
         ])
@@ -49,7 +49,7 @@ public struct APIClient: Sendable {
 
     /// Everything in the area at once, capped by the server at 500.
     public func mapEvents(_ query: EventQuery) async throws -> [Event] {
-        let list: EventList = try await get("events/map", query.items)
+        let list: EventList = try await get("events/map", query.items())
         return list.events
     }
 

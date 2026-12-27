@@ -33,7 +33,7 @@ struct ProfileView: View {
                     Text("Sign in to save events and sync them with 919events.com.")
                 } actions: {
                     Button("Sign in") { isSigningIn = true }
-                        .buttonStyle(.borderedProminent)
+                        .buttonStyle(.primary)
                 }
             case .loading:
                 ProgressView()

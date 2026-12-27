@@ -7,8 +7,8 @@ struct APIClientTests {
         let server = StubServer(body: try fixture("events"))
         var query = EventQuery(area: Triangle.cities[1])
         // 1 AM UTC on the 13th is still the 12th in Raleigh.
-        query.from = JSON.parseDate("2099-06-13T01:00:00Z")
-        query.through = JSON.parseDate("2099-06-14T16:00:00Z")
+        query.dates = .range(
+            JSON.parseDate("2099-06-13T01:00:00Z")!, JSON.parseDate("2099-06-14T16:00:00Z")!)
         query.categories = ["Music", "Food & Drink"]
         query.search = " r+b "
         query.sort = .priceAscending

@@ -11,6 +11,9 @@ packages:
   Clerk:
     url: https://github.com/clerk/clerk-ios
     from: 1.8.2
+  Nuke:
+    url: https://github.com/kean/Nuke
+    from: 13.0.6
 
 configFiles:
   Debug: Config/App.xcconfig
@@ -34,6 +37,8 @@ targets:
         product: ClerkKit
       - package: Clerk
         product: ClerkKitUI
+      - package: Nuke
+        product: NukeUI
     settings:
       base:
         PRODUCT_BUNDLE_IDENTIFIER: com.919events.app

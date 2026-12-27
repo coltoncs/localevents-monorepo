@@ -25,6 +25,38 @@ struct EventFormattingTests {
         #expect(try !event(["StartTime": "2099-06-12T04:00:00Z", "EndTime": "2099-06-15T03:59:00Z"]).isAllDay)
     }
 
+    @Test func longDates() throws {
+        func text(_ start: String, _ end: String?) throws -> String {
+            plain(try event(["StartTime": start, "EndTime": end]).longDate(locale: us))
+        }
+        #expect(try text("2099-06-12T23:30:00Z", nil) == "Friday, June 12, 2099 · 7:30 PM")
+        #expect(try text("2099-06-12T23:30:00Z", "2099-06-13T02:30:00Z")
+            == "Friday, June 12, 2099 · 7:30 PM – 10:30 PM")
+        // Noon to 2 AM, stored with both on the same date.
+        #expect(try text("2099-06-12T16:00:00Z", "2099-06-12T06:00:00Z")
+            == "Friday, June 12, 2099 · 12:00 PM – 2:00 AM")
+        #expect(try text("2099-06-12T16:00:00Z", "2099-06-14T20:00:00Z")
+            == "Friday, June 12, 2099 · 12:00 PM – Sunday, June 14, 2099 · 4:00 PM")
+        #expect(try text("2099-06-12T04:00:00Z", "2099-06-13T03:59:00Z") == "Friday, June 12, 2099 · All Day")
+    }
+
+    @Test func calendarEntry() throws {
+        let timed = try event(["EndTime": nil]).calendarDates()
+        #expect(timed.end.timeIntervalSince(timed.start) == 2 * 60 * 60)
+
+        // An all-day event must stay on its day on a phone in Los Angeles.
+        var pacific = Calendar(identifier: .gregorian)
+        pacific.timeZone = TimeZone(identifier: "America/Los_Angeles")!
+        let allDay = try event(["StartTime": "2099-06-12T04:00:00Z", "EndTime": "2099-06-13T03:59:00Z"])
+        #expect(pacific.component(.day, from: allDay.calendarDates(calendar: pacific).start) == 12)
+    }
+
+    @Test func address() throws {
+        #expect(try event().fullAddress == "1 Main St, Durham, NC 27701")
+        #expect(try event(["Address": "", "Zip": nil]).fullAddress == "Durham, NC")
+        #expect(try event(["Address": nil, "City": nil, "State": nil, "Zip": nil]).fullAddress == nil)
+    }
+
     @Test func past() throws {
         func at(_ text: String) -> Date { JSON.parseDate(text)! }
         #expect(try !event().isPast(now: at("2099-06-13T02:00:00Z")))
