@@ -8,6 +8,7 @@ Full-stack application for discovering and managing local events. Monorepo with 
 .
 ├── frontend/          # React 19 + TanStack Start (SSR) — deployed to Cloudflare Workers
 ├── server/            # Go HTTP server (Chi router) — deployed to Railway
+├── contracts/api/     # JSON responses the iOS app depends on (see below)
 └── docker-compose.yml # Local PostgreSQL 16 + PostGIS
 ```
 
@@ -66,11 +67,15 @@ Full-stack application for discovering and managing local events. Monorepo with 
 
 All under `/api`. Auth levels:
 
-- **Public**: `GET /health`, `GET /sitemap.xml`, `POST /sms/incoming`, `POST /webhooks/clerk` (signature-verified)
+- **Public**: `GET /health`, `GET /app-config`, `GET /sitemap.xml`, `POST /sms/incoming`, `POST /webhooks/clerk` (signature-verified)
 - **Optional auth**: `GET /events`, `GET /events/{id}`, `GET /venues`, `GET /venues/{id}`
 - **Authenticated**: `/me/*` (profile, saved events, notifications), `/images/*`, `/author-applications`, `/suggestions`
 - **Author or Admin**: `POST/PUT/DELETE /events`, `POST/PUT /venues`, suggestion management
 - **Admin only**: `/admin/*` (applications, digest trigger, suggestion list)
+
+### API contract
+
+`contracts/api/*.json` pins the responses the iOS app decodes. Installed apps can't be updated in step with the server, so fields may be added but never removed, renamed, retyped or newly null. `internal/router/contract_test.go` enforces it (needs the test database); after adding a field, run `go test ./internal/router -update` and commit the result.
 
 ### Roles
 

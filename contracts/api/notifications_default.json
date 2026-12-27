@@ -1,0 +1,8 @@
+{
+  "digest_format": "daily",
+  "email_enabled": false,
+  "email_style": "detailed",
+  "has_subscription": false,
+  "preferred_categories": null,
+  "sms_enabled": false
+}

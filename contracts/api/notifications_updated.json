@@ -1,0 +1,10 @@
+{
+  "digest_format": "bulk",
+  "email_enabled": true,
+  "email_style": "compact",
+  "has_subscription": false,
+  "preferred_categories": [
+    "Music"
+  ],
+  "sms_enabled": false
+}

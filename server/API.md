@@ -41,6 +41,18 @@ Health check.
 
 ---
 
+### `GET /api/app-config`
+
+Oldest iOS app version that still works with this API (`IOS_MIN_VERSION`).
+Older installs should ask the user to update.
+
+**Response** `200`
+```json
+{ "ios": { "min_version": "1.0.0" } }
+```
+
+---
+
 ### `GET /api/sitemap.xml`
 
 XML sitemap for SEO. Returns all event and venue URLs.

@@ -1,0 +1,73 @@
+{
+  "events": [
+    {
+      "Address": "1 Main St",
+      "Categories": [
+        "Music",
+        "Nightlife"
+      ],
+      "City": "Durham",
+      "CreatedAt": "2026-01-02T03:04:05.678901Z",
+      "Description": "<p>Loud &amp; <strong>live</strong></p>",
+      "EndTime": "2099-06-13T02:30:00Z",
+      "ExternalID": null,
+      "FeaturedAt": "2026-01-02T03:04:05.678901Z",
+      "FeaturedBy": "00000000-0000-4000-8000-000000000001",
+      "Genre": [
+        "Rock"
+      ],
+      "ID": "00000000-0000-4000-8000-000000000004",
+      "ImageUrl": "https://img.test/a.jpg",
+      "IsFeatured": true,
+      "IsFree": false,
+      "Latitude": 35.994,
+      "Longitude": -78.8986,
+      "ManuallyEdited": false,
+      "PriceMax": 40.00,
+      "PriceMin": 25.50,
+      "SeriesID": "00000000-0000-4000-8000-000000000003",
+      "Source": "user",
+      "StartTime": "2099-06-12T23:30:00Z",
+      "State": "NC",
+      "SubmittedBy": "00000000-0000-4000-8000-000000000001",
+      "TicketUrl": "https://tickets.test/a",
+      "Title": "Full Event",
+      "UpdatedAt": "2026-01-02T03:04:05.678901Z",
+      "VenueID": "00000000-0000-4000-8000-000000000002",
+      "VenueName": "Contract Hall",
+      "Zip": "27701"
+    },
+    {
+      "Address": null,
+      "Categories": null,
+      "City": null,
+      "CreatedAt": "2026-01-02T03:04:05.678901Z",
+      "Description": null,
+      "EndTime": null,
+      "ExternalID": null,
+      "FeaturedAt": null,
+      "FeaturedBy": null,
+      "Genre": null,
+      "ID": "00000000-0000-4000-8000-000000000005",
+      "ImageUrl": null,
+      "IsFeatured": false,
+      "IsFree": true,
+      "Latitude": 35.7796,
+      "Longitude": -78.6382,
+      "ManuallyEdited": false,
+      "PriceMax": null,
+      "PriceMin": null,
+      "SeriesID": null,
+      "Source": "user",
+      "StartTime": "2099-06-12T23:30:00Z",
+      "State": null,
+      "SubmittedBy": null,
+      "TicketUrl": null,
+      "Title": "Minimal Event",
+      "UpdatedAt": "2026-01-02T03:04:05.678901Z",
+      "VenueID": null,
+      "VenueName": null,
+      "Zip": null
+    }
+  ]
+}

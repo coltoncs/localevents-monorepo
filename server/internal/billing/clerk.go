@@ -30,6 +30,10 @@ var clerkBillingClient = metrics.NewInstrumentedClient("clerk_billing", 10*time.
 // HasActiveSubscription checks if a Clerk user has an active *paid* billing subscription.
 // Free-tier subscriptions (amount == 0) are not considered active for gating purposes.
 func HasActiveSubscription(clerkSecretKey, clerkUserID string) (bool, error) {
+	if clerkSecretKey == "" {
+		return false, nil // Clerk isn't configured (tests, bare local dev)
+	}
+
 	url := fmt.Sprintf("https://api.clerk.com/v1/users/%s/billing/subscription", clerkUserID)
 
 	req, err := http.NewRequest("GET", url, nil)

@@ -92,7 +92,7 @@ Found by reading the server code. Not yet checked against live responses.
 | Email digests need a default location | Push will too, so ask for it in the same flow |
 | Date filters use Eastern time | Format and group in `America/New_York`, not the phone's time zone |
 | End time can be earlier than start (overnight events) | Port the web rule that treats it as the next day |
-| Arrays and most event fields can be null. Fallback recommendations omit genre, free and featured | Decode leniently, and don't infer "not free" from those rows |
+| Arrays and most event fields can be null. | Decode leniently |
 | Past events are deleted by the cleanup job, along with their saves | Old links and cached saves need a "this event has passed" state |
 | Paging is by offset while scrapers add events | De-duplicate by ID when appending pages |
 | The map endpoint returns at most 500 events, silently | Default to one day, as web does, and prompt to zoom in at the cap |
@@ -110,10 +110,11 @@ Found by reading the server code. Not yet checked against live responses.
    push step in the digest runner. Store sandbox or production per token,
    remove tokens Apple reports as dead, and move a token when another account
    signs in on that phone.
-4. **`GET /api/app-config`:** minimum supported version, so an old build can be
-   told to update.
-5. **Contract tests:** pin the JSON for every endpoint the app reads, and use
-   the same fixtures in the Swift tests. After launch, fields are only added.
+4. **`GET /api/app-config`:** done. `IOS_MIN_VERSION` sets the oldest version
+   allowed, so an old build can be told to update.
+5. **Contract tests:** done. `contracts/api/` pins the JSON for every endpoint
+   the app reads, for the Swift tests to share. After launch, fields are only
+   added.
 6. **Universal links:** serve `apple-app-site-association` from `919events.com`
    for `/events/*` and `/venues/*`, excluding the edit pages.
 7. **Privacy policy:** add push tokens, device location and crash reports.
@@ -128,7 +129,7 @@ Each step is its own PR.
 
 | # | Step | Done when |
 | --- | --- | --- |
-| 1 | **Server prep:** items 4 and 5 above (1 and 2 are done) | Go tests pass and web behaves as before |
+| 1 | **Server prep:** items 1, 2, 4 and 5 above. Done | Go tests pass and web behaves as before |
 | 2 | **Foundation:** project, `EventsCore`, design system, tabs, macOS CI | CI builds the app, and Core tests pass on the shared fixtures |
 | 3 | **Browse:** Discover, filters, event detail, venue, share, calendar | A signed-out user can find an event and open its tickets |
 | 4 | **Map:** clustering, filters, location with Triangle fallback | Pins match the list for the same filters |

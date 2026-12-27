@@ -43,6 +43,7 @@ type Config struct {
 	SocialRenderSecret  string
 	SocialCities        string
 	TurnstileSecretKey  string
+	IOSMinVersion       string
 }
 
 func Load() *Config {
@@ -54,6 +55,7 @@ func Load() *Config {
 		DatabaseURL:         getEnv("DATABASE_URL", "postgres://postgres:postgres@localhost:5432/localevents?sslmode=disable"),
 		ClerkSecretKey:      getEnv("CLERK_SECRET_KEY", ""),
 		ClerkWebhookSecret:  getEnv("CLERK_WEBHOOK_SECRET", ""),
+		IOSMinVersion:       getEnv("IOS_MIN_VERSION", "0.0.0"),
 		Port:                getEnv("PORT", "8080"),
 		CORSOrigins:         getEnv("CORS_ORIGINS", "http://localhost:3000"),
 		TicketmasterAPIKey:  getEnv("TICKETMASTER_API_KEY", ""),

@@ -242,6 +242,11 @@ func trendingToEvents(rows []store.ListTrendingFutureEventsRow) []store.Event {
 			VenueID:        r.VenueID,
 			Categories:     r.Categories,
 			SeriesID:       r.SeriesID,
+			IsFree:         r.IsFree,
+			IsFeatured:     r.IsFeatured,
+			FeaturedAt:     r.FeaturedAt,
+			FeaturedBy:     r.FeaturedBy,
+			Genre:          r.Genre,
 		}
 	}
 	return out
