@@ -1,5 +1,9 @@
 # 919events Mobile App — Plan
 
+> **Superseded 2026-12-27 by [ios-app-plan.md](ios-app-plan.md).** The app will be
+> native Swift, not Expo. The product decisions in §0 still apply; the framework,
+> shared package, layout and Expo push sections do not.
+
 Status: **Draft, decisions recorded** · Started 2026-12-15 · Last updated 2026-12-15
 
 ## 0. Decisions so far
