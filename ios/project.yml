@@ -60,9 +60,10 @@ targets:
       path: Generated/Events919.entitlements
       properties:
         com.apple.developer.applesignin: [Default]
-        # Lets passkeys and saved passwords work with the production Clerk instance.
+        # Lets passkeys and saved passwords work with Clerk: production, then development.
         com.apple.developer.associated-domains:
           - webcredentials:clerk.919events.com
+          - webcredentials:devoted-gar-5.clerk.accounts.dev
 
   AppTests:
     type: bundle.unit-test
