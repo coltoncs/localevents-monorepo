@@ -38,7 +38,7 @@ final class PinMap {
         view = MapboxMaps.MapView(
             frame: .zero,
             mapInitOptions: MapInitOptions(
-                mapStyle: Self.style(isDark: isDark),
+                mapStyle: nil,
                 mapOptions: Self.options,
                 cameraOptions: CameraOptions(center: CLLocationCoordinate2D(center), zoom: zoom)))
         view.gestures.options.pitchEnabled = false
@@ -61,6 +61,8 @@ final class PinMap {
             if case .number(let index)? = pin.properties["index"] { self?.onSelect(Int(index)) }
             return true
         })
+        // Set last, so its loading isn't missed.
+        map.mapStyle = Self.style(isDark: isDark)
     }
 
     /// Raises Mapbox's logo and button above controls at the bottom of the map.
@@ -110,7 +112,7 @@ final class PinMap {
         if AppEnvironment.isStubbed {
             let color = isDark ? "#101018" : "#e8e8ee"
             return MapStyle(json: """
-                {"version": 8, "sources": {}, "layers": [
+                {"version": 8, "glyphs": "mapbox://fonts/mapbox/{fontstack}/{range}.pbf", "sources": {}, "layers": [
                 {"id": "background", "type": "background", "paint": {"background-color": "\(color)"}}]}
                 """)
         }
