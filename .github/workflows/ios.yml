@@ -47,6 +47,11 @@ jobs:
           -resultBundlePath Results.xcresult
           CODE_SIGNING_ALLOWED=NO
           -quiet
+      - name: Show what failed
+        if: failure()
+        run: |
+          xcrun xcresulttool get test-results summary --path Results.xcresult \
+            | jq -r '.testFailures[]? | "FAILED \(.testName): \(.failureText)"'
       - uses: actions/upload-artifact@v7
         if: always()
         with:

@@ -170,9 +170,13 @@ final class SmokeTests: XCTestCase {
         app.buttons["Skip"].tap()
         XCTAssertTrue(app.tabBars.buttons["Profile"].waitForExistence(timeout: 10))
         app.tabBars.buttons["Profile"].tap()
-        XCTAssertTrue(app.buttons["Delete account"].waitForExistence(timeout: 10))
-        XCTAssertTrue(app.staticTexts["Remind me"].exists)
+        let reminders = app.descendants(matching: .any).matching(
+            NSPredicate(format: "label BEGINSWITH 'Remind me'")).firstMatch
+        XCTAssertTrue(reminders.waitForExistence(timeout: 10))
         keepScreenshot(of: app, "Profile signed in")
+        // Lists only create the rows near the screen.
+        app.swipeUp()
+        XCTAssertTrue(app.buttons["Delete account"].waitForExistence(timeout: 10))
     }
 
     func testSearch() throws {
