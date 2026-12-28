@@ -94,10 +94,12 @@ struct AppModelTests {
     }
 
     /// Records what the app asks of iOS.
-    private final class Phone {
+    @MainActor private final class Phone {
         var allows = true
         var scheduled: [[Reminder]] = []
         var isRegistered = false
+        /// Sent to the server.
+        var requests: [String] = []
 
         var notifications: Notifications {
             Notifications(
@@ -145,9 +147,8 @@ struct AppModelTests {
 
     @Test func pushFollowsTheAccount() async {
         let phone = Phone()
-        var requests: [String] = []
         let app = AppModel(api: APIClient(baseURL: URL(string: "https://api.test")!, transport: { @MainActor request in
-            requests.append("\(request.httpMethod!) \(request.url!.path())")
+            phone.requests.append("\(request.httpMethod!) \(request.url!.path())")
             let body = request.url!.path() == "/api/me" ? #"{"ID": "u1"}"# : "[]"
             return (Data(body.utf8), HTTPURLResponse(
                 url: request.url!, statusCode: 200, httpVersion: nil, headerFields: nil)!)
@@ -155,15 +156,15 @@ struct AppModelTests {
 
         // Nobody to link the phone to yet.
         await app.registerDevice(token: Data([0xAB, 0x01]))
-        #expect(requests.isEmpty)
+        #expect(phone.requests.isEmpty)
 
         await app.syncAccount(userID: "clerk1")
         #expect(phone.isRegistered)
         await app.registerDevice(token: Data([0xAB, 0x01]))
-        #expect(requests.last == "POST /api/me/devices")
+        #expect(phone.requests.last == "POST /api/me/devices")
 
         await app.removeDevice()
-        #expect(requests.last == "DELETE /api/me/devices/ab01")
+        #expect(phone.requests.last == "DELETE /api/me/devices/ab01")
         app.forgetAccount()
         #expect(!phone.isRegistered && phone.scheduled.last?.isEmpty == true)
     }
