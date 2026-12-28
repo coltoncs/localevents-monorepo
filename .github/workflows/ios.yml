@@ -50,8 +50,8 @@ jobs:
       - name: Show what failed
         if: failure()
         run: |
-          xcrun xcresulttool get test-results summary --path Results.xcresult \
-            | jq -r '.testFailures[]? | "FAILED \(.testName): \(.failureText)"'
+          xcrun xcresulttool get test-results tests --path Results.xcresult \
+            | jq -r '.. | objects | select(.nodeType? == "Failure Message") | "FAILED \(.name | gsub("\n"; " ") | .[:400])"'
       - uses: actions/upload-artifact@v7
         if: always()
         with:
