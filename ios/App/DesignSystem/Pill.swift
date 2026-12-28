@@ -28,6 +28,7 @@ struct PillButton: View {
                 .contentShape(.rect)
         }
         .buttonStyle(.plain)
+        .accessibilityIdentifier("pill")
         .accessibilityAddTraits(isSelected ? .isSelected : [])
     }
 }

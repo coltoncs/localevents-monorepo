@@ -70,6 +70,9 @@ final class SmokeTests: XCTestCase {
             // Apple's own gray for section headers, which is just under the limit.
             let isSystemGray = issue.compactDescription == "Contrast nearly passed"
             if issue.auditType == .contrast, isBehindTabBar || isSystemGray { return true }
+            // On iOS 26 the audit misjudges pills, black on white included.
+            // ThemeTests checks their real colors.
+            if issue.auditType == .contrast, element?.identifier == "pill" { return true }
             // The system draws the search field.
             if issue.auditType == .textClipped, element?.elementType == .searchField { return true }
             // Reported for system list rows. testLargestText keeps a picture of them.
