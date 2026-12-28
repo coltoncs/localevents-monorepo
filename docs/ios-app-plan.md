@@ -135,7 +135,7 @@ Each step is its own PR.
 | 2 | **Foundation:** project, `EventsCore`, design system, tabs, macOS CI. Done | CI builds the app, and Core tests pass on the shared fixtures |
 | 3 | **Browse:** Discover, filters, event detail, venue, share, calendar. Done | A signed-out user can find an event and open its tickets |
 | 4 | **Map:** clustering, filters, location with Triangle fallback. Done | Pins match the list for the same filters |
-| 5 | **Account:** sign-in, saved with offline cache, profile, deletion, onboarding. Built, needs trying | Saves sync with web, and deletion leaves no rows |
+| 5 | **Account:** sign-in, saved with offline cache, profile, deletion, onboarding. Built and tested on sample data; needs trying with a real account | Saves sync with web, and deletion leaves no rows |
 | 6 | **Push and links:** APNs, digest push, reminders, universal links | A digest push and an email link both open the right screen on a real phone |
 | 7 | **Launch:** VoiceOver, Dynamic Type, empty and error states, store listing, TestFlight | Approved by App Review |
 

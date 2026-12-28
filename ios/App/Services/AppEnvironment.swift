@@ -5,11 +5,20 @@ import Foundation
 /// Build settings from Config/App.xcconfig, passed through Info.plist.
 enum AppEnvironment {
     static let version = string("CFBundleShortVersionString") ?? "0"
-    static let clerkPublishableKey = string("ClerkPublishableKey")
+    /// Left out of UI tests, so they never use a real account.
+    static let clerkPublishableKey = isStubbed ? nil : string("ClerkPublishableKey")
+
+    private static var isStubbed: Bool {
+        #if DEBUG
+        ProcessInfo.processInfo.environment["STUB_API"] != nil
+        #else
+        false
+        #endif
+    }
 
     /// Where saved events are kept for reading offline.
     static var savedFile: URL? {
-        stubUserID == nil ? .applicationSupportDirectory.appending(path: "saved.json") : nil
+        isStubbed ? nil : .applicationSupportDirectory.appending(path: "saved.json")
     }
 
     static var apiClient: APIClient {
