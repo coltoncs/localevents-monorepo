@@ -109,8 +109,8 @@ function TermsPage() {
             <h2 className="mb-2 text-lg font-semibold text-(--sea-ink)">Contact</h2>
             <p>
               Questions about these terms can be sent to{' '}
-              <a href="mailto:colton.sweeney@gmail.com" className="text-(--lagoon-deep) hover:text-(--lagoon)">
-                colton.sweeney@gmail.com
+              <a href="mailto:support@919events.com" className="text-(--lagoon-deep) hover:text-(--lagoon)">
+                support@919events.com
               </a>.
             </p>
           </div>

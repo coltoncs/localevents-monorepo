@@ -117,8 +117,8 @@ function PrivacyPage() {
             <h2 className="mb-2 text-lg font-semibold text-(--sea-ink)">Contact</h2>
             <p>
               If you have questions about this policy, you can reach us at{' '}
-              <a href="mailto:colton.sweeney@gmail.com" className="text-(--lagoon-deep) hover:text-(--lagoon)">
-                colton.sweeney@gmail.com
+              <a href="mailto:support@919events.com" className="text-(--lagoon-deep) hover:text-(--lagoon)">
+                support@919events.com
               </a>.
             </p>
           </div>
