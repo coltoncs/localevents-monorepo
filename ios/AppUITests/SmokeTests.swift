@@ -63,7 +63,9 @@ final class SmokeTests: XCTestCase {
 
     private func audit(_ app: XCUIApplication, _ screen: String) throws {
         let tabBar = app.tabBars.firstMatch.frame
-        try app.performAccessibilityAudit { issue in
+        // It reports text that does resize, and different text each run.
+        // testLargestText measures it instead.
+        try app.performAccessibilityAudit(for: .all.subtracting(.dynamicType)) { issue in
             let element = issue.element
             // Scrolled content shows faintly through the tab bar.
             let isBehindTabBar = element.map { $0.frame.maxY > tabBar.minY - 20 } ?? false
@@ -75,8 +77,6 @@ final class SmokeTests: XCTestCase {
             if issue.auditType == .contrast, element?.identifier == "pill" { return true }
             // The system draws the search field.
             if issue.auditType == .textClipped, element?.elementType == .searchField { return true }
-            // Reported for system list rows. testLargestText keeps a picture of them.
-            if issue.auditType == .dynamicType, screen == "Profile" { return true }
             XCTFail("\(screen): \(issue.compactDescription) \(issue.element?.debugDescription.prefix(200) ?? "")")
             return true  // Already reported, with the screen's name.
         }
@@ -90,6 +90,8 @@ final class SmokeTests: XCTestCase {
         keepScreenshot(of: app, "Largest text: Discover")
         card.tap()
         XCTAssertTrue(app.buttons["Add to calendar"].waitForExistence(timeout: 10))
+        // 36 points tall at the usual size.
+        XCTAssertGreaterThan(app.staticTexts["Full Event"].firstMatch.frame.height, 50)
         keepScreenshot(of: app, "Largest text: Event")
         app.tabBars.buttons["Map"].tap()
         XCTAssertTrue(app.buttons["List 2 events"].waitForExistence(timeout: 15))
@@ -99,6 +101,8 @@ final class SmokeTests: XCTestCase {
         let signedIn = try launch(signedInAs: "me_updated", textSize: largest)
         signedIn.tabBars.buttons["Profile"].tap()
         XCTAssertTrue(signedIn.staticTexts["Username"].waitForExistence(timeout: 10))
+        // 22 points tall at the usual size.
+        XCTAssertGreaterThan(signedIn.staticTexts["Username"].frame.height, 40)
         keepScreenshot(of: signedIn, "Largest text: Profile")
         signedIn.swipeUp()
         keepScreenshot(of: signedIn, "Largest text: Profile, lower")
