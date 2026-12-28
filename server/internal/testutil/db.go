@@ -59,13 +59,7 @@ func migrationsDir() string {
 	return filepath.Clean(filepath.Join(filepath.Dir(file), "..", "..", "migrations"))
 }
 
-func ensureDatabase(ctx context.Context) error {
-	conn, err := pgx.Connect(ctx, adminURL())
-	if err != nil {
-		return fmt.Errorf("connect to admin db: %w", err)
-	}
-	defer conn.Close(ctx)
-
+func ensureDatabase(ctx context.Context, conn *pgx.Conn) error {
 	dbName := defaultTestDBName
 	if v := os.Getenv("TEST_DATABASE_NAME"); v != "" {
 		dbName = v
@@ -91,7 +85,19 @@ func Pool(t testing.TB) *pgxpool.Pool {
 	t.Helper()
 	poolOnce.Do(func() {
 		ctx := context.Background()
-		if err := ensureDatabase(ctx); err != nil {
+		conn, err := pgx.Connect(ctx, adminURL())
+		if err != nil {
+			poolErr = fmt.Errorf("connect to admin db: %w", err)
+			return
+		}
+		// Go tests packages in parallel, each in its own process, so they take
+		// turns setting up the database. Closing the connection unlocks it.
+		defer conn.Close(ctx)
+		if _, err := conn.Exec(ctx, "SELECT pg_advisory_lock(919)"); err != nil {
+			poolErr = fmt.Errorf("lock test db setup: %w", err)
+			return
+		}
+		if err := ensureDatabase(ctx, conn); err != nil {
 			poolErr = err
 			return
 		}
