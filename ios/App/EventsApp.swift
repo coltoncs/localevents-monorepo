@@ -6,9 +6,10 @@ import SwiftUI
 @main
 struct EventsApp: App {
     @Environment(\.scenePhase) private var scenePhase
-    @State private var app = AppModel(api: AppEnvironment.apiClient, savedFile: AppEnvironment.savedFile)
+    @UIApplicationDelegateAdaptor private var delegate: AppDelegate
     private let clerk = AppEnvironment.clerkPublishableKey.map { Clerk.configure(publishableKey: $0) }
 
+    private var app: AppModel { delegate.app }
     private var userID: String? { clerk?.user?.id ?? AppEnvironment.stubUserID }
 
     var body: some Scene {
@@ -23,9 +24,15 @@ struct EventsApp: App {
                     // Someone who opened the app offline may be back online.
                     if scenePhase == .active { Task { await app.retryAccount() } }
                 }
+                // Also covers event times that changed on the server.
+                .onChange(of: app.saved.events) { app.updateReminders() }
                 .task { await app.checkVersion() }
                 .onOpenURL { url in
-                    Task { _ = try? await clerk?.handle(url) }
+                    if let link = DeepLink(url: url) {
+                        app.open(link)
+                    } else {
+                        Task { _ = try? await clerk?.handle(url) }
+                    }
                 }
         }
     }

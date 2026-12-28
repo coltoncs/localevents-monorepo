@@ -106,20 +106,18 @@ Found by reading the server code. Not yet checked against live responses.
 2. **`DELETE /api/me`:** done, with a Clerk `user.deleted` webhook so web
    deletions are covered too. Posted events stay up without the person's name
    or uploaded images.
-3. **Push:** migration `041` adds `device_tokens` and
-   `push_enabled`. Add `POST /api/me/devices` and
-   `DELETE /api/me/devices/{token}`, an APNs sender using a `.p8` key, and a
-   push step in the digest runner. Store sandbox or production per token,
-   remove tokens Apple reports as dead, and move a token when another account
-   signs in on that phone.
+3. **Push:** built. `device_tokens`, `push_enabled`, `POST /api/me/devices`,
+   `DELETE /api/me/devices/{token}`, and a push step in the digest runner. Off
+   until `APNS_KEY`, `APNS_KEY_ID` and `APNS_TEAM_ID` are set in Railway.
 4. **`GET /api/app-config`:** done. `IOS_MIN_VERSION` sets the oldest version
    allowed, so an old build can be told to update.
 5. **Contract tests:** done. `contracts/api/` pins the JSON for every endpoint
    the app reads, for the Swift tests to share. After launch, fields are only
    added.
-6. **Universal links:** serve `apple-app-site-association` from `919events.com`
-   for `/events/*` and `/venues/*`, excluding the edit pages.
-7. **Privacy policy:** add push tokens, device location and crash reports.
+6. **Universal links:** built. The Worker serves `apple-app-site-association` from `919events.com`
+   for event and venue pages only, not lists or edit pages.
+7. **Privacy policy:** push tokens and device location added. Crash reports
+   to be added with the crash reporter.
 
 **Reminder limits:** iOS keeps 64 pending notifications per app, so only the
 soonest are scheduled. An event saved on web, or one whose time changes, is
@@ -135,8 +133,8 @@ Each step is its own PR.
 | 2 | **Foundation:** project, `EventsCore`, design system, tabs, macOS CI. Done | CI builds the app, and Core tests pass on the shared fixtures |
 | 3 | **Browse:** Discover, filters, event detail, venue, share, calendar. Done | A signed-out user can find an event and open its tickets |
 | 4 | **Map:** clustering, filters, location with Triangle fallback. Done | Pins match the list for the same filters |
-| 5 | **Account:** sign-in, saved with offline cache, profile, deletion, onboarding. Built and tested on sample data; needs trying with a real account | Saves sync with web, and deletion leaves no rows |
-| 6 | **Push and links:** APNs, digest push, reminders, universal links | A digest push and an email link both open the right screen on a real phone |
+| 5 | **Account:** sign-in, saved with offline cache, profile, deletion, onboarding. Done; saving tried with a real account, deletion not yet | Saves sync with web, and deletion leaves no rows |
+| 6 | **Push and links:** APNs, digest push, reminders, universal links. Built; needs an APNs key, a merge to `main` and a real phone | A digest push and an email link both open the right screen on a real phone |
 | 7 | **Launch:** VoiceOver, Dynamic Type, empty and error states, store listing, TestFlight | Approved by App Review |
 
 SMS removal is a separate cleanup and can land any time.

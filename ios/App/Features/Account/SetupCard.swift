@@ -34,6 +34,7 @@ struct SetupCard: View {
             .overlay { RoundedRectangle(cornerRadius: 16).strokeBorder(Theme.line) }
             .padding(.horizontal)
             .sheet(isPresented: $isSettingUp) { SetupSheet() }
+            .closesForLinks($isSettingUp)
         }
     }
 }

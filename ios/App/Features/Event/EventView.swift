@@ -19,9 +19,7 @@ struct EventView: View {
     var body: some View {
         Group {
             if isGone {
-                ContentUnavailableView(
-                    "This event is no longer listed", systemImage: "calendar.badge.exclamationmark",
-                    description: Text("Past events are removed automatically."))
+                EventGoneView()
             } else {
                 ScrollView { details }
             }
@@ -40,6 +38,7 @@ struct EventView: View {
             }
         }
         .sheet(isPresented: $isAddingToCalendar) { CalendarEditor(event: event).ignoresSafeArea() }
+        .closesForLinks($isAddingToCalendar)
         .task { await load() }
     }
 

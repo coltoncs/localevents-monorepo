@@ -8,6 +8,15 @@ enum AppEnvironment {
     /// Left out of UI tests, so they never use a real account.
     static let clerkPublishableKey = isStubbed ? nil : string("ClerkPublishableKey")
 
+    /// Development builds get their pushes from a separate Apple server.
+    static var usesPushSandbox: Bool {
+        #if DEBUG
+        true
+        #else
+        false
+        #endif
+    }
+
     private static var isStubbed: Bool {
         #if DEBUG
         ProcessInfo.processInfo.environment["STUB_API"] != nil

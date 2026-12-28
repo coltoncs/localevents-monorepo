@@ -23,6 +23,7 @@ struct SignInPrompt: View {
                     .buttonStyle(.primary)
             }
             .sheet(isPresented: $isSigningIn) { AuthView() }
+            .closesForLinks($isSigningIn)
         }
     }
 }

@@ -35,7 +35,9 @@ struct MapView: View {
         .safeAreaInset(edge: .top) { topControls }
         .safeAreaInset(edge: .bottom) { bottomControls }
         .sheet(isPresented: $isFiltering) { FilterView(query: $query, isForMap: true) }
+        .closesForLinks($isFiltering)
         .sheet(item: $selection) { MapSelectionView(events: $0.events, api: api) }
+        .closesForLinks($selection)
         .alert(
             locationProblem?.title ?? "", isPresented: .constant(locationProblem != nil), presenting: locationProblem
         ) { problem in

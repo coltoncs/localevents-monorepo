@@ -1,13 +1,14 @@
 import EventsCore
 import SwiftUI
 
-/// The weekly email of events in the person's area.
+/// The weekly email and notification about events in the person's area.
 struct DigestSettingsView: View {
     @Environment(AppModel.self) private var app
     @State private var settings: NotificationSettings?
     @State private var loadProblem: String?
     @State private var saveProblem: String?
     @State private var isSaving = false
+    @State private var isShowingNotificationsOff = false
 
     let onSaved: () -> Void
 
@@ -30,18 +31,23 @@ struct DigestSettingsView: View {
             }
         }
         .task { if settings == nil { await load() } }
+        .notificationsOffAlert(isPresented: $isShowingNotificationsOff)
     }
 
     private func form(_ settings: Binding<NotificationSettings>) -> some View {
         Form {
             Section {
-                Toggle("Email me a weekly digest", isOn: settings.emailEnabled)
-                    .disabled(missingRequirement != nil && !settings.wrappedValue.emailEnabled)
+                Toggle("Email", isOn: settings.emailEnabled)
+                    .disabled(!canEmail && !settings.wrappedValue.emailEnabled)
+                if let isPushOn = settings.wrappedValue.pushEnabled {
+                    Toggle("Notification", isOn: Binding { isPushOn } set: { setPush($0) })
+                        .disabled(!hasArea && !isPushOn)
+                }
             } footer: {
-                Text(missingRequirement ?? "Every Friday morning, events in your area. Sent to \(app.user?.email ?? "you").")
+                Text(explanation)
             }
             if settings.wrappedValue.emailEnabled {
-                Section {
+                Section("Email") {
                     Picker("Events", selection: settings.digestFormat) {
                         Text("Grouped by day").tag(NotificationSettings.DigestFormat.daily)
                         Text("One list").tag(NotificationSettings.DigestFormat.bulk)
@@ -51,6 +57,8 @@ struct DigestSettingsView: View {
                         Text("Compact").tag(NotificationSettings.EmailStyle.compact)
                     }
                 }
+            }
+            if settings.wrappedValue.emailEnabled || settings.wrappedValue.pushEnabled == true {
                 Section {
                     ForEach(EventCategory.all, id: \.self) { category in
                         let isOn = settings.wrappedValue.preferredCategories.contains(category)
@@ -73,11 +81,28 @@ struct DigestSettingsView: View {
         .font(.brand(.body))
     }
 
-    /// The server refuses to turn the digest on without these.
-    private var missingRequirement: String? {
-        if app.user?.email == nil { return "Your account has no email address." }
-        if app.user?.homeArea == nil { return "Choose your area first." }
-        return nil
+    // The server refuses to turn the digest on without these.
+    private var hasArea: Bool { app.user?.homeArea != nil }
+    private var canEmail: Bool { hasArea && app.user?.email != nil }
+
+    private var explanation: String {
+        guard hasArea else { return "Choose your area first." }
+        guard let email = app.user?.email else {
+            return "Events in your area, every Friday morning. Your account has no address to email."
+        }
+        return "Events in your area, every Friday morning. Emails go to \(email)."
+    }
+
+    /// Asks for permission as soon as it's turned on, not on saving.
+    private func setPush(_ isOn: Bool) {
+        settings?.pushEnabled = isOn
+        guard isOn else { return }
+        Task {
+            if await !app.allowNotifications() {
+                settings?.pushEnabled = false
+                isShowingNotificationsOff = true
+            }
+        }
     }
 
     private func load() async {

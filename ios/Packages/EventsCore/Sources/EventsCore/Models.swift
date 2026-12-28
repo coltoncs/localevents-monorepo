@@ -151,6 +151,8 @@ public struct NotificationSettings: Codable, Hashable, Sendable {
     var smsEnabled: Bool
     public var digestFormat: DigestFormat
     public var emailStyle: EmailStyle
+    /// Nil when the server is too old to send pushes.
+    public var pushEnabled: Bool?
     private var preferredCategoryList: [String]?
 
     /// The server accepts at most three.
@@ -164,6 +166,7 @@ public struct NotificationSettings: Codable, Hashable, Sendable {
         case smsEnabled = "sms_enabled"
         case digestFormat = "digest_format"
         case emailStyle = "email_style"
+        case pushEnabled = "push_enabled"
         case preferredCategoryList = "preferred_categories"
     }
 }

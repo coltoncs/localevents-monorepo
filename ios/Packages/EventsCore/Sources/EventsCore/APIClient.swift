@@ -111,12 +111,27 @@ public struct APIClient: Sendable {
         try await decode(send("PUT", "me/notifications", body: settings))
     }
 
+    /// Links this iPhone to the account so it can receive pushes. `sandbox`
+    /// is for development builds, which use a separate Apple server.
+    public func registerDevice(token: String, sandbox: Bool) async throws {
+        _ = try await send("POST", "me/devices", body: Device(token: token, sandbox: sandbox))
+    }
+
+    public func removeDevice(token: String) async throws {
+        _ = try await send("DELETE", "me/devices/\(token)")
+    }
+
     public func recommendations(in area: SearchArea) async throws -> Recommendations {
         try await get("me/recommendations", area.queryItems)
     }
 
     public func recordView(eventID: String) async throws {
         _ = try await send("POST", "me/event-views/\(eventID)")
+    }
+
+    private struct Device: Encodable {
+        let token: String
+        let sandbox: Bool
     }
 
     // MARK: Requests

@@ -67,6 +67,22 @@ final class SmokeTests: XCTestCase {
         keepScreenshot(of: app, "Venue")
     }
 
+    func testLinks() throws {
+        let app = try launch()
+        XCTAssertTrue(app.tabBars.buttons["Map"].waitForExistence(timeout: 15))
+        app.tabBars.buttons["Map"].tap()
+        app.buttons["List 2 events"].tap()
+        // Opens over the sheet that's showing.
+        app.open(URL(string: "https://919events.com/events/00000000-0000-4000-8000-000000000004")!)
+        XCTAssertTrue(app.buttons["Add to calendar"].waitForExistence(timeout: 15))
+        XCTAssertTrue(app.tabBars.buttons["Discover"].isSelected)
+        keepScreenshot(of: app, "Event from a link")
+
+        app.open(URL(string: "https://919events.com/venues/00000000-0000-4000-8000-000000000002")!)
+        XCTAssertTrue(app.staticTexts["Contract Hall"].firstMatch.waitForExistence(timeout: 15))
+        XCTAssertTrue(app.staticTexts["Upcoming events"].waitForExistence(timeout: 10))
+    }
+
     func testMap() throws {
         let app = try launch()
         app.tabBars.buttons["Map"].tap()
@@ -121,6 +137,7 @@ final class SmokeTests: XCTestCase {
         XCTAssertTrue(app.tabBars.buttons["Profile"].waitForExistence(timeout: 10))
         app.tabBars.buttons["Profile"].tap()
         XCTAssertTrue(app.buttons["Delete account"].waitForExistence(timeout: 10))
+        XCTAssertTrue(app.staticTexts["Remind me"].exists)
         keepScreenshot(of: app, "Profile signed in")
     }
 

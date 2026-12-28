@@ -82,6 +82,92 @@ struct AppModelTests {
         #expect(app.isSignedIn && app.user != nil)
     }
 
+    @Test func links() {
+        let app = AppModel(api: api([:]))
+        app.tab = .map
+        app.open(.event(id: "e1"))
+        #expect(app.tab == .discover && app.discoverPath == [.linkedEvent(id: "e1")])
+        app.open(.venue(id: "v1"))
+        #expect(app.discoverPath == [.venue(id: "v1")])
+        app.open(.week)
+        #expect(app.discoverPath.isEmpty && app.showsWeek && app.linkCount == 3)
+    }
+
+    /// Records what the app asks of iOS.
+    private final class Phone {
+        var allows = true
+        var scheduled: [[Reminder]] = []
+        var isRegistered = false
+
+        var notifications: Notifications {
+            Notifications(
+                isAllowed: { self.allows }, requestPermission: { self.allows },
+                schedule: { self.scheduled.append($0) },
+                registerForPush: { self.isRegistered = true }, unregisterForPush: { self.isRegistered = false })
+        }
+    }
+
+    private func emptyDefaults() -> UserDefaults {
+        let defaults = UserDefaults(suiteName: "AppModelTests")!
+        defaults.removePersistentDomain(forName: "AppModelTests")
+        return defaults
+    }
+
+    @Test func reminders() async throws {
+        let phone = Phone()
+        let defaults = emptyDefaults()
+        let app = AppModel(api: api([
+            "GET /api/me": #"{"ID": "u1"}"#, "GET /api/me/saved": "[]", "POST /api/me/saved/e1": "{}",
+        ]), notifications: phone.notifications, defaults: defaults)
+        await app.syncAccount(userID: "clerk1")
+        try await app.saved.save(event())
+
+        phone.allows = false
+        #expect(await app.setReminders(.hour) == false)
+        #expect(app.reminderLead == nil && phone.scheduled.isEmpty)
+
+        phone.allows = true
+        #expect(await app.setReminders(.hour))
+        #expect(phone.scheduled.last?.map(\.eventID) == ["e1"])
+        #expect(AppModel(api: api([:]), defaults: defaults).reminderLead == .hour)
+
+        #expect(await app.setReminders(nil))
+        #expect(phone.scheduled.last?.isEmpty == true)
+    }
+
+    /// Before saved events have loaded, an empty list must not cancel anything.
+    @Test func remindersWaitForSavedEvents() {
+        let phone = Phone()
+        let app = AppModel(api: api([:]), notifications: phone.notifications, defaults: emptyDefaults())
+        app.updateReminders()
+        #expect(phone.scheduled.isEmpty)
+    }
+
+    @Test func pushFollowsTheAccount() async {
+        let phone = Phone()
+        var requests: [String] = []
+        let app = AppModel(api: APIClient(baseURL: URL(string: "https://api.test")!, transport: { @MainActor request in
+            requests.append("\(request.httpMethod!) \(request.url!.path())")
+            let body = request.url!.path() == "/api/me" ? #"{"ID": "u1"}"# : "[]"
+            return (Data(body.utf8), HTTPURLResponse(
+                url: request.url!, statusCode: 200, httpVersion: nil, headerFields: nil)!)
+        }), notifications: phone.notifications, defaults: emptyDefaults())
+
+        // Nobody to link the phone to yet.
+        await app.registerDevice(token: Data([0xAB, 0x01]))
+        #expect(requests.isEmpty)
+
+        await app.syncAccount(userID: "clerk1")
+        #expect(phone.isRegistered)
+        await app.registerDevice(token: Data([0xAB, 0x01]))
+        #expect(requests.last == "POST /api/me/devices")
+
+        await app.removeDevice()
+        #expect(requests.last == "DELETE /api/me/devices/ab01")
+        app.forgetAccount()
+        #expect(!phone.isRegistered && phone.scheduled.last?.isEmpty == true)
+    }
+
     @Test func versionCheck() async {
         let old = AppModel(api: api(#"{"ios": {"min_version": "999.0.0"}}"#))
         await old.checkVersion()

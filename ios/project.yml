@@ -70,6 +70,9 @@ targets:
         com.apple.developer.associated-domains:
           - webcredentials:clerk.919events.com
           - webcredentials:devoted-gar-5.clerk.accounts.dev
+          - applinks:919events.com
+        # Xcode changes this to production in App Store and TestFlight builds.
+        aps-environment: development
 
   AppTests:
     type: bundle.unit-test

@@ -32,6 +32,7 @@ struct SaveButton: View {
         } content: {
             AuthView()
         }
+        .closesForLinks($isSigningIn)
         .alert("Couldn't change your saved events", isPresented: .constant(problem != nil)) {
             Button("OK") { problem = nil }
         } message: { Text(problem ?? "") }

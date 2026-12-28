@@ -20,6 +20,7 @@ struct ProfileView: View {
         NavigationStack(path: $path) {
             List {
                 account
+                if app.isSignedIn { ReminderPicker() }
                 Section("App") {
                     Picker("Appearance", selection: $appearance) {
                         ForEach(Appearance.allCases, id: \.self) { Text($0.name).tag($0) }
@@ -89,6 +90,7 @@ struct ProfileView: View {
 
     /// Clerk ends the session on the phone even if it can't reach its server.
     private func signOut() async {
+        await app.removeDevice()
         try? await clerk?.auth.signOut()
         app.forgetAccount()
     }

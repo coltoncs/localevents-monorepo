@@ -58,6 +58,7 @@ struct APIClientTests {
         let json = try #require(try JSONSerialization.jsonObject(with: body) as? [String: Any])
         #expect(Set(json.keys) == [
             "email_enabled", "sms_enabled", "digest_format", "email_style", "preferred_categories",
+            "push_enabled",
         ])
         #expect(json["email_enabled"] as? Bool == true)
         #expect(json["preferred_categories"] as? [String] == ["Arts"])

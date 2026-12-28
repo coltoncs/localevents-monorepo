@@ -19,7 +19,8 @@ struct DiscoverView: View {
     }
 
     var body: some View {
-        NavigationStack {
+        @Bindable var app = app
+        NavigationStack(path: $app.discoverPath) {
             ScrollView {
                 LazyVStack(alignment: .leading, spacing: 14) {
                     areaPicker
@@ -44,6 +45,8 @@ struct DiscoverView: View {
             .eventDestinations(api: api)
         }
         .sheet(isPresented: $isFiltering) { FilterView(query: $query) }
+        .closesForLinks($isFiltering)
+        .onChange(of: app.showsWeek, initial: true) { showWeek() }
         .onChange(of: homeArea, initial: true) { old, _ in followHomeArea(from: old) }
         .task(id: query) { await feed.show(query) }
         .task(id: highlightsKey) { await loadHighlights() }
@@ -87,6 +90,17 @@ struct DiscoverView: View {
         let isShowingHome = old != nil && query.area.name == old?.name
         guard isShowingHome || !hasChosenArea else { return }
         query.area = homeArea ?? Triangle.everywhere
+    }
+
+    /// What the weekly notification counted: a week in the person's own area.
+    private func showWeek() {
+        guard app.showsWeek else { return }
+        app.showsWeek = false
+        searchText = ""
+        // On a cold start the area isn't known yet, and follows once it is.
+        hasChosenArea = false
+        query = EventQuery(area: homeArea ?? Triangle.everywhere)
+        query.dates = .nextSevenDays
     }
 
     private var areaPicker: some View {

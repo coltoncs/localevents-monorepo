@@ -2,6 +2,8 @@ import EventsCore
 import Foundation
 import Observation
 
+enum AppTab { case discover, map, saved, profile }
+
 @MainActor @Observable
 final class AppModel {
     enum Account: Equatable {
@@ -20,12 +22,32 @@ final class AppModel {
     /// Why the save after signing in failed.
     var saveProblem: String?
 
+    // Where the app is. Links and notifications change it.
+    var tab = AppTab.discover
+    var discoverPath: [Route] = []
+    /// Set by the weekly notification until Discover has shown the week.
+    var showsWeek = false
+    /// Goes up with every link, so open sheets know to get out of the way.
+    private(set) var linkCount = 0
+
+    /// Nil is no reminders.
+    private(set) var reminderLead: Reminder.Lead?
+
     /// Clerk's ID, known even when the server can't be reached.
     private var userID: String?
+    private let notifications: Notifications
+    private let defaults: UserDefaults
+    private var deviceToken: String?
 
-    init(api: APIClient, savedFile: URL? = nil) {
+    init(
+        api: APIClient, savedFile: URL? = nil, notifications: Notifications = .none,
+        defaults: UserDefaults = .standard
+    ) {
         self.api = api
+        self.notifications = notifications
+        self.defaults = defaults
         saved = SavedEvents(api: api, file: savedFile)
+        reminderLead = defaults.string(forKey: "reminderLead").flatMap(Reminder.Lead.init)
     }
 
     var isSignedIn: Bool { userID != nil }
@@ -59,6 +81,8 @@ final class AppModel {
         }
         await saved.refresh()
         await saveAfterSignIn()
+        // Apple may change the token at any time, so this is on every launch.
+        if self.userID == userID, await notifications.isAllowed() { notifications.registerForPush() }
     }
 
     func retryAccount() async {
@@ -81,12 +105,75 @@ final class AppModel {
         userID = nil
         account = .signedOut
         saved.erase()
+        notifications.schedule([])
+        // Also stops pushes if the server couldn't be told.
+        notifications.unregisterForPush()
+        deviceToken = nil
     }
 
     private func saveAfterSignIn() async {
         guard let event = eventToSave else { return }
         eventToSave = nil
         do { try await saved.save(event) } catch { saveProblem = error.userMessage }
+    }
+
+    // MARK: Links
+
+    func open(_ link: DeepLink) {
+        linkCount += 1
+        tab = .discover
+        switch link {
+        case .event(let id): discoverPath = [.linkedEvent(id: id)]
+        case .venue(let id): discoverPath = [.venue(id: id)]
+        case .week:
+            discoverPath = []
+            showsWeek = true
+        }
+    }
+
+    // MARK: Notifications
+
+    /// Asks iOS for permission if needed. False means it's turned off there.
+    func allowNotifications() async -> Bool {
+        guard await notifications.requestPermission() else { return false }
+        if user != nil { notifications.registerForPush() }
+        return true
+    }
+
+    /// False means notifications are turned off in iOS, and nothing changed.
+    func setReminders(_ lead: Reminder.Lead?) async -> Bool {
+        if lead != nil, await !allowNotifications() { return false }
+        reminderLead = lead
+        defaults.set(lead?.rawValue, forKey: "reminderLead")
+        updateReminders()
+        return true
+    }
+
+    func updateReminders() {
+        // An empty list may only mean that saved events haven't loaded yet.
+        guard saved.phase == .loaded || !saved.events.isEmpty else { return }
+        notifications.schedule(reminderLead.map { Reminder.plan(for: saved.events, lead: $0) } ?? [])
+    }
+
+    func registerDevice(token: Data) async {
+        let token = token.map { String(format: "%02x", $0) }.joined()
+        guard user != nil else { return }
+        deviceToken = token
+        // Tried again on the next launch if it fails.
+        try? await api.registerDevice(token: token, sandbox: AppEnvironment.usesPushSandbox)
+    }
+
+    /// Must run before Clerk signs out, while requests are still allowed.
+    func removeDevice() async {
+        guard let deviceToken else { return }
+        let api = api
+        // Signing out shouldn't hang on a bad connection.
+        await withTaskGroup(of: Void.self) { group in
+            group.addTask { try? await api.removeDevice(token: deviceToken) }
+            group.addTask { try? await Task.sleep(for: .seconds(5)) }
+            await group.next()
+            group.cancelAll()
+        }
     }
 
     // MARK: Version
