@@ -9,7 +9,6 @@ import (
 	"crypto/x509"
 	"encoding/base64"
 	"encoding/json"
-	"encoding/pem"
 	"errors"
 	"fmt"
 	"log"
@@ -44,23 +43,38 @@ type PushSender struct {
 	jwtIssued time.Time
 }
 
-// NewPushSender takes the contents of Apple's .p8 key file. Line breaks may be
-// written as \n, since some dashboards only accept one-line values.
+// parseP8 reads the contents of Apple's .p8 key file, forgiving what copying
+// does to it: line breaks lost or written as \n, and text around the key, such
+// as the % that zsh prints after a file with no final line break.
+func parseP8(text string) (*ecdsa.PrivateKey, error) {
+	_, text, begins := strings.Cut(text, "-----BEGIN PRIVATE KEY-----")
+	body, _, ends := strings.Cut(text, "-----END PRIVATE KEY-----")
+	if !begins || !ends {
+		return nil, errors.New("APNS_KEY must include its BEGIN and END PRIVATE KEY lines")
+	}
+	body = strings.Join(strings.Fields(strings.NewReplacer(`\r`, "", `\n`, "").Replace(body)), "")
+	der, err := base64.StdEncoding.DecodeString(body)
+	if err != nil {
+		return nil, fmt.Errorf("APNS_KEY: %w", err)
+	}
+	parsed, err := x509.ParsePKCS8PrivateKey(der)
+	if err != nil {
+		return nil, fmt.Errorf("APNS_KEY: %w", err)
+	}
+	key, ok := parsed.(*ecdsa.PrivateKey)
+	if !ok || key.Curve.Params().BitSize != 256 {
+		return nil, errors.New("APNS_KEY is not a P-256 key")
+	}
+	return key, nil
+}
+
 func NewPushSender(key, keyID, teamID, topic string) (*PushSender, error) {
 	if keyID == "" || teamID == "" {
 		return nil, errors.New("APNS_KEY_ID and APNS_TEAM_ID are required")
 	}
-	block, _ := pem.Decode([]byte(strings.ReplaceAll(key, `\n`, "\n")))
-	if block == nil {
-		return nil, errors.New("APNS_KEY is not a .p8 file")
-	}
-	parsed, err := x509.ParsePKCS8PrivateKey(block.Bytes)
+	ecKey, err := parseP8(key)
 	if err != nil {
-		return nil, fmt.Errorf("APNS_KEY: %w", err)
-	}
-	ecKey, ok := parsed.(*ecdsa.PrivateKey)
-	if !ok || ecKey.Curve.Params().BitSize != 256 {
-		return nil, errors.New("APNS_KEY is not a P-256 key")
+		return nil, err
 	}
 	return &PushSender{
 		key: ecKey, keyID: keyID, teamID: teamID, topic: topic,

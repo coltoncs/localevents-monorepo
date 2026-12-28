@@ -70,13 +70,38 @@ func fakeAPNs(t *testing.T) (*PushSender, *[]string, *[]map[string]any) {
 	srv.StartTLS()
 	t.Cleanup(srv.Close)
 
-	// One line, as pasted into a dashboard.
-	sender, err := NewPushSender(strings.ReplaceAll(p8, "\n", `\n`), "KEY1", "TEAM1", "com.919events.app")
+	sender, err := NewPushSender(p8, "KEY1", "TEAM1", "com.919events.app")
 	if err != nil {
 		t.Fatal(err)
 	}
 	sender.client, sender.productionURL, sender.sandboxURL = srv.Client(), srv.URL, srv.URL
 	return sender, &tokens, &payloads
+}
+
+func TestPushKeyFormats(t *testing.T) {
+	key, err := ecdsa.GenerateKey(elliptic.P256(), rand.Reader)
+	if err != nil {
+		t.Fatal(err)
+	}
+	der, err := x509.MarshalPKCS8PrivateKey(key)
+	if err != nil {
+		t.Fatal(err)
+	}
+	p8 := string(pem.EncodeToMemory(&pem.Block{Type: "PRIVATE KEY", Bytes: der}))
+	for name, text := range map[string]string{
+		"file":             p8,
+		"no final newline": strings.TrimSpace(p8),
+		"zsh percent":      strings.TrimSpace(p8) + "%",
+		"quoted":           `"` + strings.TrimSpace(p8) + `"`,
+		"windows newlines": strings.ReplaceAll(p8, "\n", "\r\n"),
+		"escaped newlines": strings.ReplaceAll(p8, "\n", `\n`),
+		"spaces":           strings.ReplaceAll(p8, "\n", " "),
+		"one line":         strings.ReplaceAll(p8, "\n", ""),
+	} {
+		if got, err := parseP8(text); err != nil || !got.Equal(key) {
+			t.Errorf("%s: %v", name, err)
+		}
+	}
 }
 
 func TestNewPushSenderRejectsBadKeys(t *testing.T) {
