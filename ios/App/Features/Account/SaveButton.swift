@@ -24,6 +24,8 @@ struct SaveButton: View {
                 isSigningIn = true
             }
         }
+        // Set here because icon-only label styles can drop it.
+        .accessibilityLabel(isSaved ? "Saved" : "Save")
         .accessibilityAddTraits(isSaved ? .isSelected : [])
         // Says which event, when moving through a list with VoiceOver.
         .accessibilityHint(event.title)

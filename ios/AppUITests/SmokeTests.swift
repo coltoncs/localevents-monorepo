@@ -80,7 +80,8 @@ final class SmokeTests: XCTestCase {
     }
 
     func testLargestText() throws {
-        let app = try launch(textSize: "UICTContentSizeCategoryAccessibilityXXXL")
+        let largest = "UICTContentSizeCategoryAccessibilityXXXL"
+        let app = try launch(textSize: largest)
         let card = app.buttons.matching(NSPredicate(format: "label CONTAINS 'Full Event'")).firstMatch
         XCTAssertTrue(card.waitForExistence(timeout: 15))
         keepScreenshot(of: app, "Largest text: Discover")
@@ -90,9 +91,14 @@ final class SmokeTests: XCTestCase {
         app.tabBars.buttons["Map"].tap()
         XCTAssertTrue(app.buttons["List 2 events"].waitForExistence(timeout: 15))
         keepScreenshot(of: app, "Largest text: Map")
-        app.tabBars.buttons["Profile"].tap()
-        XCTAssertTrue(app.navigationBars["Profile"].waitForExistence(timeout: 10))
-        keepScreenshot(of: app, "Largest text: Profile")
+
+        // The rows need an account.
+        let signedIn = try launch(signedInAs: "me_updated", textSize: largest)
+        signedIn.tabBars.buttons["Profile"].tap()
+        XCTAssertTrue(signedIn.staticTexts["Username"].waitForExistence(timeout: 10))
+        keepScreenshot(of: signedIn, "Largest text: Profile")
+        signedIn.swipeUp()
+        keepScreenshot(of: signedIn, "Largest text: Profile, lower")
     }
 
     func testTabsOpen() throws {
