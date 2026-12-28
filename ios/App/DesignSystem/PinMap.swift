@@ -39,6 +39,7 @@ final class PinMap {
             frame: .zero,
             mapInitOptions: MapInitOptions(
                 mapStyle: Self.style(isDark: isDark),
+                mapOptions: Self.options,
                 cameraOptions: CameraOptions(center: CLLocationCoordinate2D(center), zoom: zoom)))
         view.gestures.options.pitchEnabled = false
         view.gestures.options.rotateEnabled = false
@@ -114,6 +115,13 @@ final class PinMap {
                 """)
         }
         return .standard(lightPreset: isDark ? .night : .day, show3dLandmarks: false, show3dTrees: false)
+    }
+
+    private static var options: MapOptions {
+        guard AppEnvironment.isStubbed else { return MapOptions() }
+        // The numbers can't use Mapbox's fonts without the network.
+        return MapOptions(glyphsRasterizationOptions: GlyphsRasterizationOptions(
+            rasterizationMode: .allGlyphsRasterizedLocally, fontFamily: "Helvetica"))
     }
 
     private var features: FeatureCollection {

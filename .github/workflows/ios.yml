@@ -52,6 +52,18 @@ jobs:
         run: |
           xcrun xcresulttool get test-results tests --path Results.xcresult \
             | jq -r '.. | objects | select(.nodeType? == "Failure Message") | "FAILED \(.name | gsub("\n"; " ") | .[:400])"'
+      # Temporary, to look at the new maps.
+      - name: Print screenshots
+        if: always()
+        run: |
+          xcrun xcresulttool export attachments --path Results.xcresult --output-path shots
+          jq -r '.[].attachments[] | [.exportedFileName, .suggestedHumanReadableName] | @tsv' shots/manifest.json \
+            | grep -E "Map with pins|Tapped pin|	Event_" | while IFS=$'\t' read -r file name; do
+              sips -s format jpeg -s formatOptions 45 -Z 900 "shots/$file" --out shot.jpg > /dev/null
+              echo "SHOT $name"
+              base64 -i shot.jpg | fold -w 2000 | sed 's/^/B64 /'
+              echo "ENDSHOT"
+            done
       - uses: actions/upload-artifact@v7
         if: always()
         with:
