@@ -12,7 +12,8 @@ final class PinMap {
         var count = 1
     }
 
-    let view: MapView
+    /// Named in full, as the Map tab is also called `MapView`.
+    let view: MapboxMaps.MapView
     /// Called with the pin's place in the list that was shown.
     var onSelect: (Int) -> Void = { _ in }
     /// Called once the map has stopped moving.
@@ -34,7 +35,7 @@ final class PinMap {
 
     init(center: EventsCore.Coordinate, zoom: Double, isDark: Bool) {
         self.isDark = isDark
-        view = MapView(
+        view = MapboxMaps.MapView(
             frame: .zero,
             mapInitOptions: MapInitOptions(
                 mapStyle: Self.style(isDark: isDark),
