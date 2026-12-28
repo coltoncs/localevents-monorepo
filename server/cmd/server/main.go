@@ -231,6 +231,17 @@ func main() {
 	} else {
 		log.Println("Twilio credentials not fully set, SMS digest disabled")
 	}
+	if cfg.APNSKey != "" {
+		push, err := notifier.NewPushSender(cfg.APNSKey, cfg.APNSKeyID, cfg.APNSTeamID, cfg.APNSTopic)
+		if err != nil {
+			// A bad key shouldn't take the whole site down.
+			log.Printf("Push digest disabled: %v", err)
+		} else {
+			digestRunner.Push = push
+		}
+	} else {
+		log.Println("APNS_KEY not set, push digest disabled")
+	}
 
 	// Admin alerts for user-initiated actions that need review. Nil (no-op) when
 	// Resend or ADMIN_ALERT_EMAIL is unset.

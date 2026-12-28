@@ -1,12 +1,14 @@
 -- name: UpsertNotificationPreferences :one
-INSERT INTO notification_preferences (user_id, email_enabled, sms_enabled, preferred_categories, digest_format, email_style)
-VALUES ($1, $2, $3, $4, $5, $6)
+-- A null push_enabled leaves it as it was: the web doesn't know about it.
+INSERT INTO notification_preferences (user_id, email_enabled, sms_enabled, preferred_categories, digest_format, email_style, push_enabled)
+VALUES (@user_id, @email_enabled, @sms_enabled, @preferred_categories, @digest_format, @email_style, COALESCE(sqlc.narg('push_enabled')::boolean, FALSE))
 ON CONFLICT (user_id) DO UPDATE SET
     email_enabled = EXCLUDED.email_enabled,
     sms_enabled = EXCLUDED.sms_enabled,
     preferred_categories = EXCLUDED.preferred_categories,
     digest_format = EXCLUDED.digest_format,
     email_style = EXCLUDED.email_style,
+    push_enabled = COALESCE(sqlc.narg('push_enabled')::boolean, notification_preferences.push_enabled),
     updated_at = NOW()
 RETURNING *;
 

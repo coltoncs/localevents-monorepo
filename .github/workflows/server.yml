@@ -1,0 +1,41 @@
+name: Server
+
+on:
+  push:
+    paths: ["server/**", "contracts/**", "db/**", ".github/workflows/server.yml"]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: server-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  test:
+    name: Go tests
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-go@v6
+        with:
+          go-version-file: server/go.mod
+          cache-dependency-path: server/go.sum
+      - name: Start Postgres with PostGIS and pgvector
+        run: |
+          docker build -q -t localevents-db db
+          docker run -d --name db -p 5432:5432 -e POSTGRES_PASSWORD=postgres localevents-db
+          # The image restarts Postgres once while setting up, and only
+          # listens on TCP after that.
+          timeout 60 sh -c 'until docker exec db pg_isready -h 127.0.0.1 -U postgres; do sleep 1; done'
+      - run: go vet ./...
+        working-directory: server
+      # Without a database the tests skip themselves, which would look like a pass.
+      - name: Test
+        working-directory: server
+        run: |
+          set -o pipefail
+          go test -v ./... | tee /tmp/test.log | grep -v '^=== \|^    --- PASS\|^--- PASS' 
+          ! grep -- '--- SKIP' /tmp/test.log

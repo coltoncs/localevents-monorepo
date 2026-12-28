@@ -3,6 +3,7 @@ import {
 	defaultStreamHandler,
 } from "@tanstack/react-start/server";
 import { routeAgentRequest } from "agents";
+import { APPLE_APP_SITE_ASSOCIATION } from "./lib/apple-app-site-association";
 
 // The agent Durable Object must be a named export of the worker's main module
 // so Cloudflare can register it (the rollup server build uses this file as its
@@ -26,6 +27,15 @@ function withRoomName(req: Request, lobby: { name: string }): Request {
 
 export default {
 	async fetch(request: Request, ...rest: unknown[]): Promise<Response> {
+		if (
+			new URL(request.url).pathname ===
+			"/.well-known/apple-app-site-association"
+		) {
+			return Response.json(APPLE_APP_SITE_ASSOCIATION, {
+				headers: { "Cache-Control": "public, max-age=3600" },
+			});
+		}
+
 		// Agent routes (/agents/*) include the WebSocket upgrade that powers the
 		// chat. They must be handled before TanStack's SSR handler sees them.
 		const env = rest[0] as Cloudflare.Env;

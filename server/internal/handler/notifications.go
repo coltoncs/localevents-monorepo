@@ -35,6 +35,7 @@ type notificationPrefsResponse struct {
 	PreferredCategories []string `json:"preferred_categories"`
 	DigestFormat        string   `json:"digest_format"`
 	EmailStyle          string   `json:"email_style"`
+	PushEnabled         bool     `json:"push_enabled"`
 }
 
 func (h *NotificationHandler) GetPreferences(w http.ResponseWriter, r *http.Request) {
@@ -75,6 +76,7 @@ func (h *NotificationHandler) GetPreferences(w http.ResponseWriter, r *http.Requ
 		PreferredCategories: prefs.PreferredCategories,
 		DigestFormat:        digestFormat,
 		EmailStyle:          emailStyle,
+		PushEnabled:         prefs.PushEnabled,
 	}
 	if user.PhoneNumber.Valid {
 		resp.PhoneNumber = user.PhoneNumber.String
@@ -91,6 +93,8 @@ type updateNotificationRequest struct {
 	PreferredCategories []string `json:"preferred_categories"`
 	DigestFormat        string   `json:"digest_format"`
 	EmailStyle          string   `json:"email_style"`
+	// Nil means unchanged: only the iOS app sends it.
+	PushEnabled *bool `json:"push_enabled"`
 }
 
 var e164Regex = regexp.MustCompile(`^\+1\d{10}$`)
@@ -139,7 +143,7 @@ func (h *NotificationHandler) UpdatePreferences(w http.ResponseWriter, r *http.R
 			return
 		}
 	}
-	if (req.EmailEnabled || req.SMSEnabled) && !user.DefaultLatitude.Valid {
+	if (req.EmailEnabled || req.SMSEnabled || (req.PushEnabled != nil && *req.PushEnabled)) && !user.DefaultLatitude.Valid {
 		http.Error(w, `{"error":"default location required to enable notifications"}`, http.StatusBadRequest)
 		return
 	}
@@ -173,6 +177,11 @@ func (h *NotificationHandler) UpdatePreferences(w http.ResponseWriter, r *http.R
 		}
 	}
 
+	var pushEnabled pgtype.Bool
+	if req.PushEnabled != nil {
+		pushEnabled = pgtype.Bool{Bool: *req.PushEnabled, Valid: true}
+	}
+
 	// Upsert notification preferences
 	prefs, err := h.queries.UpsertNotificationPreferences(r.Context(), store.UpsertNotificationPreferencesParams{
 		UserID:              user.ID,
@@ -181,6 +190,7 @@ func (h *NotificationHandler) UpdatePreferences(w http.ResponseWriter, r *http.R
 		PreferredCategories: req.PreferredCategories,
 		DigestFormat:        req.DigestFormat,
 		EmailStyle:          req.EmailStyle,
+		PushEnabled:         pushEnabled,
 	})
 	if err != nil {
 		http.Error(w, `{"error":"failed to update notification preferences"}`, http.StatusInternalServerError)
@@ -195,6 +205,7 @@ func (h *NotificationHandler) UpdatePreferences(w http.ResponseWriter, r *http.R
 		HasSubscription:     hasSubscription,
 		DigestFormat:        prefs.DigestFormat,
 		EmailStyle:          prefs.EmailStyle,
+		PushEnabled:         prefs.PushEnabled,
 	}
 	if req.PhoneNumber != "" {
 		resp.PhoneNumber = req.PhoneNumber

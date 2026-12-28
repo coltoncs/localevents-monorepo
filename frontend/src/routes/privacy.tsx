@@ -23,7 +23,7 @@ function PrivacyPage() {
           Privacy Policy
         </h1>
         <p className="mb-4 text-sm text-(--sea-ink-soft)">
-          Last updated: March 23, 2026
+          Last updated: December 27, 2026
         </p>
 
         <div className="space-y-6 text-(--sea-ink-soft) leading-7">
@@ -38,6 +38,10 @@ function PrivacyPage() {
               <li>Username</li>
               <li>Default location (latitude, longitude, and search radius) that you set in your settings</li>
               <li>Phone number, if you choose to enable SMS notifications</li>
+              <li>
+                A push notification token from Apple that identifies your iPhone, if you allow
+                notifications in the iOS app
+              </li>
             </ul>
           </div>
 
@@ -54,6 +58,15 @@ function PrivacyPage() {
               <li>
                 <strong>Location:</strong> Used to find events near you and personalize your digest
               </li>
+              <li>
+                <strong>Your iPhone&apos;s location:</strong> If you tap the location button in the iOS
+                app, your position is sent to our server to search for nearby events. We only store it
+                if you save it as your default location.
+              </li>
+              <li>
+                <strong>Push notification token:</strong> Used to send you a weekly notification if you
+                opt in. It is removed when you sign out of the app.
+              </li>
             </ul>
           </div>
 
@@ -63,7 +76,8 @@ function PrivacyPage() {
               You can disable email or SMS notifications at any time from your{' '}
               <a href="/settings" className="text-(--lagoon-deep) hover:text-(--lagoon)">Settings</a> page.
               Email digests include a one-click unsubscribe link in every message. For SMS, you
-              can reply STOP to any message to unsubscribe immediately.
+              can reply STOP to any message to unsubscribe immediately. Push notifications can be
+              turned off in the iOS app&apos;s Profile tab, or in your iPhone&apos;s Settings.
             </p>
           </div>
 
@@ -77,6 +91,7 @@ function PrivacyPage() {
               <li><strong>Clerk</strong> for authentication and account management</li>
               <li><strong>Resend</strong> for sending email digests</li>
               <li><strong>Twilio</strong> for sending SMS digests</li>
+              <li><strong>Apple</strong> for delivering push notifications</li>
             </ul>
             <p className="mt-2">
               These services only receive the minimum data necessary to perform their function

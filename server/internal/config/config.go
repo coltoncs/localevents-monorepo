@@ -44,6 +44,10 @@ type Config struct {
 	SocialCities        string
 	TurnstileSecretKey  string
 	IOSMinVersion       string
+	APNSKey             string
+	APNSKeyID           string
+	APNSTeamID          string
+	APNSTopic           string
 }
 
 func Load() *Config {
@@ -52,10 +56,15 @@ func Load() *Config {
 	}
 
 	return &Config{
-		DatabaseURL:         getEnv("DATABASE_URL", "postgres://postgres:postgres@localhost:5432/localevents?sslmode=disable"),
-		ClerkSecretKey:      getEnv("CLERK_SECRET_KEY", ""),
-		ClerkWebhookSecret:  getEnv("CLERK_WEBHOOK_SECRET", ""),
-		IOSMinVersion:       getEnv("IOS_MIN_VERSION", "0.0.0"),
+		DatabaseURL:        getEnv("DATABASE_URL", "postgres://postgres:postgres@localhost:5432/localevents?sslmode=disable"),
+		ClerkSecretKey:     getEnv("CLERK_SECRET_KEY", ""),
+		ClerkWebhookSecret: getEnv("CLERK_WEBHOOK_SECRET", ""),
+		IOSMinVersion:      getEnv("IOS_MIN_VERSION", "0.0.0"),
+		// The contents of Apple's .p8 push key, not a path to it.
+		APNSKey:             getEnv("APNS_KEY", ""),
+		APNSKeyID:           getEnv("APNS_KEY_ID", ""),
+		APNSTeamID:          getEnv("APNS_TEAM_ID", ""),
+		APNSTopic:           getEnv("APNS_TOPIC", "com.919events.app"),
 		Port:                getEnv("PORT", "8080"),
 		CORSOrigins:         getEnv("CORS_ORIGINS", "http://localhost:3000"),
 		TicketmasterAPIKey:  getEnv("TICKETMASTER_API_KEY", ""),

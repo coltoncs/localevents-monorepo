@@ -171,6 +171,7 @@ func TestAPIContract(t *testing.T) {
 
 	const near = "lat=35.9&lng=-78.8&radius=25"
 	const day = "&date=2099-06-12"
+	deviceToken := strings.Repeat("ab", 32)
 	// Requests run in order and share state.
 	for _, c := range []struct {
 		name, method, path, body string
@@ -193,7 +194,15 @@ func TestAPIContract(t *testing.T) {
 			body: `{"default_latitude":35.7796,"default_longitude":-78.6382,"default_radius_miles":15}`},
 		{name: "notifications_default", path: "/api/me/notifications"},
 		{name: "notifications_updated", method: "PUT", path: "/api/me/notifications",
+			body: `{"email_enabled":true,"sms_enabled":false,"preferred_categories":["Music"],"digest_format":"bulk","email_style":"compact","push_enabled":true}`},
+		// The web leaves push_enabled out, which must not turn it off.
+		{name: "notifications_updated", method: "PUT", path: "/api/me/notifications",
 			body: `{"email_enabled":true,"sms_enabled":false,"preferred_categories":["Music"],"digest_format":"bulk","email_style":"compact"}`},
+		{name: "", method: "POST", path: "/api/me/devices", body: `{"token":"` + deviceToken + `","sandbox":true}`, status: 204},
+		{name: "", method: "POST", path: "/api/me/devices", body: `{"token":"not hex","sandbox":true}`, status: 400},
+		{name: "", method: "DELETE", path: "/api/me/devices/" + deviceToken, status: 204},
+		// Left in place, to be deleted along with the account.
+		{name: "", method: "POST", path: "/api/me/devices", body: `{"token":"` + deviceToken + `","sandbox":false}`, status: 204},
 		{name: "saved_empty", path: "/api/me/saved"},
 		{name: "save", method: "POST", path: "/api/me/saved/" + str(full.ID), status: 201},
 		{name: "saved", path: "/api/me/saved"},

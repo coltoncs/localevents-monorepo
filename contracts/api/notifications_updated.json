@@ -6,5 +6,6 @@
   "preferred_categories": [
     "Music"
   ],
+  "push_enabled": true,
   "sms_enabled": false
 }

@@ -32,6 +32,7 @@ type Runner struct {
 	Queries     *store.Queries
 	Email       *EmailSender
 	SMS         *SMSSender
+	Push        *PushSender
 	FrontendURL string
 	// APIURL is this server's public base URL — unsubscribe links hit a
 	// backend route, which FrontendURL does not serve in production.
@@ -53,6 +54,9 @@ func (r *Runner) Run(ctx context.Context) {
 	}
 	if r.SMS != nil {
 		r.sendSMSDigests(ctx, startDate, endDate)
+	}
+	if r.Push != nil {
+		r.sendPushDigests(ctx, startDate, endDate)
 	}
 
 	log.Println("Digest: weekly digest run complete")

@@ -129,7 +129,7 @@ func (q *Queries) GetLastNotificationSent(ctx context.Context, arg GetLastNotifi
 }
 
 const getNotificationPreferences = `-- name: GetNotificationPreferences :one
-SELECT id, user_id, email_enabled, sms_enabled, email_unsubscribe_token, sms_unsubscribe_token, created_at, updated_at, preferred_categories, digest_format, email_style FROM notification_preferences WHERE user_id = $1
+SELECT id, user_id, email_enabled, sms_enabled, email_unsubscribe_token, sms_unsubscribe_token, created_at, updated_at, preferred_categories, digest_format, email_style, push_enabled FROM notification_preferences WHERE user_id = $1
 `
 
 func (q *Queries) GetNotificationPreferences(ctx context.Context, userID pgtype.UUID) (NotificationPreference, error) {
@@ -147,6 +147,7 @@ func (q *Queries) GetNotificationPreferences(ctx context.Context, userID pgtype.
 		&i.PreferredCategories,
 		&i.DigestFormat,
 		&i.EmailStyle,
+		&i.PushEnabled,
 	)
 	return i, err
 }
@@ -377,16 +378,17 @@ func (q *Queries) UnsubscribeSMSByPhoneNumber(ctx context.Context, phoneNumber p
 }
 
 const upsertNotificationPreferences = `-- name: UpsertNotificationPreferences :one
-INSERT INTO notification_preferences (user_id, email_enabled, sms_enabled, preferred_categories, digest_format, email_style)
-VALUES ($1, $2, $3, $4, $5, $6)
+INSERT INTO notification_preferences (user_id, email_enabled, sms_enabled, preferred_categories, digest_format, email_style, push_enabled)
+VALUES ($1, $2, $3, $4, $5, $6, COALESCE($7::boolean, FALSE))
 ON CONFLICT (user_id) DO UPDATE SET
     email_enabled = EXCLUDED.email_enabled,
     sms_enabled = EXCLUDED.sms_enabled,
     preferred_categories = EXCLUDED.preferred_categories,
     digest_format = EXCLUDED.digest_format,
     email_style = EXCLUDED.email_style,
+    push_enabled = COALESCE($7::boolean, notification_preferences.push_enabled),
     updated_at = NOW()
-RETURNING id, user_id, email_enabled, sms_enabled, email_unsubscribe_token, sms_unsubscribe_token, created_at, updated_at, preferred_categories, digest_format, email_style
+RETURNING id, user_id, email_enabled, sms_enabled, email_unsubscribe_token, sms_unsubscribe_token, created_at, updated_at, preferred_categories, digest_format, email_style, push_enabled
 `
 
 type UpsertNotificationPreferencesParams struct {
@@ -396,8 +398,10 @@ type UpsertNotificationPreferencesParams struct {
 	PreferredCategories []string
 	DigestFormat        string
 	EmailStyle          string
+	PushEnabled         pgtype.Bool
 }
 
+// A null push_enabled leaves it as it was: the web doesn't know about it.
 func (q *Queries) UpsertNotificationPreferences(ctx context.Context, arg UpsertNotificationPreferencesParams) (NotificationPreference, error) {
 	row := q.db.QueryRow(ctx, upsertNotificationPreferences,
 		arg.UserID,
@@ -406,6 +410,7 @@ func (q *Queries) UpsertNotificationPreferences(ctx context.Context, arg UpsertN
 		arg.PreferredCategories,
 		arg.DigestFormat,
 		arg.EmailStyle,
+		arg.PushEnabled,
 	)
 	var i NotificationPreference
 	err := row.Scan(
@@ -420,6 +425,7 @@ func (q *Queries) UpsertNotificationPreferences(ctx context.Context, arg UpsertN
 		&i.PreferredCategories,
 		&i.DigestFormat,
 		&i.EmailStyle,
+		&i.PushEnabled,
 	)
 	return i, err
 }

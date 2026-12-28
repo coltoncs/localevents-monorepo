@@ -37,6 +37,14 @@ type DeletedExternalEvent struct {
 	DeletedAt  pgtype.Timestamptz
 }
 
+type DeviceToken struct {
+	Token     string
+	UserID    pgtype.UUID
+	Sandbox   bool
+	CreatedAt pgtype.Timestamptz
+	UpdatedAt pgtype.Timestamptz
+}
+
 type EditSuggestion struct {
 	ID              pgtype.UUID
 	TargetType      string
@@ -148,6 +156,7 @@ type NotificationPreference struct {
 	PreferredCategories   []string
 	DigestFormat          string
 	EmailStyle            string
+	PushEnabled           bool
 }
 
 type SavedEvent struct {
