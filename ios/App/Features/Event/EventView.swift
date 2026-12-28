@@ -7,6 +7,8 @@ struct EventView: View {
     @State private var otherDates: [Event] = []
     @State private var isGone = false
     @State private var isAddingToCalendar = false
+    @State private var isSuggesting = false
+    @State private var saveCount = 0
 
     private let api: APIClient
 
@@ -39,6 +41,8 @@ struct EventView: View {
         }
         .sheet(isPresented: $isAddingToCalendar) { CalendarEditor(event: event).ignoresSafeArea() }
         .closesForLinks($isAddingToCalendar)
+        .sheet(isPresented: $isSuggesting) { SuggestEventView(editing: event, api: api) }
+        .closesForLinks($isSuggesting)
         .task { await load() }
     }
 
@@ -80,6 +84,11 @@ struct EventView: View {
                 }
             }
             LocationMap(name: event.venueName ?? event.title, coordinate: event.coordinate)
+            if !event.isPast() {
+                Button("Suggest a change", systemImage: "pencil") { isSuggesting = true }
+                    .font(.brand(.subheadline, .medium))
+                    .foregroundStyle(Theme.link)
+            }
         }
         .frame(maxWidth: .infinity, alignment: .leading)
         .padding()
@@ -123,6 +132,9 @@ struct EventView: View {
             if let price = event.priceText() {
                 Fact(icon: "ticket") { Text(price) }
             }
+            if saveCount > 0 {
+                Fact(icon: "bookmark") { Text(saveCount == 1 ? "Saved by 1 person" : "Saved by \(saveCount) people") }
+            }
         }
         .frame(maxWidth: .infinity, alignment: .leading)
         .padding(16)
@@ -144,6 +156,7 @@ struct EventView: View {
         if let id = event.seriesID, let series = try? await api.series(id) {
             otherDates = series.filter { $0.id != event.id && !$0.isPast() }
         }
+        if let count = try? await api.saveCount(eventID: event.id) { saveCount = count }
         // Feeds recommendations.
         if app.user != nil { try? await api.recordView(eventID: event.id) }
     }

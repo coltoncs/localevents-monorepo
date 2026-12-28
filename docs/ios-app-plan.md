@@ -11,7 +11,8 @@ and push design do not.
 **Carried over**
 
 - iOS first. Android is later, and would now be a separate codebase.
-- v1 is read-only: no creating or editing content that other users see.
+- v1 publishes nothing directly: people can suggest events and changes, which are
+  reviewed first. Posting and editing stay on web.
 - Push replaces SMS. The weekly digest goes out by email and push.
 - Triangle only (Raleigh, Durham, Cary, Chapel Hill). Richmond stays on web.
 - Events only. Places and Planner are gone.
@@ -135,7 +136,8 @@ Each step is its own PR.
 | 4 | **Map:** clustering, filters, location with Triangle fallback. Done | Pins match the list for the same filters |
 | 5 | **Account:** sign-in, saved with offline cache, profile, deletion, onboarding. Done; saving tried with a real account, deletion not yet | Saves sync with web, and deletion leaves no rows |
 | 6 | **Push and links:** APNs, digest push, reminders, universal links. Built; needs an APNs key, a merge to `main` and a real phone | A digest push and an email link both open the right screen on a real phone |
-| 7 | **Launch:** VoiceOver, Dynamic Type, empty and error states, store listing, TestFlight | Approved by App Review |
+| 7 | **Suggestions:** new events, changes to events and venues, save counts. Built | A suggestion from the app reaches the review queue and can be approved |
+| 8 | **Launch:** VoiceOver, Dynamic Type, empty and error states, store listing, TestFlight | Approved by App Review |
 
 SMS removal is a separate cleanup and can land any time.
 
@@ -182,5 +184,5 @@ tests the app on every push.
 
 ## 10. After v1
 
-Widgets and Live Activities, AI chat, edit suggestions and author tools,
+Widgets and Live Activities, AI chat, photos on suggestions, author tools,
 iPad layout, paid featuring, then Android.

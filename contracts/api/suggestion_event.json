@@ -1,0 +1,31 @@
+{
+  "Action": "create",
+  "CreatedAt": "2026-01-02T03:04:05.678901Z",
+  "ID": "ffffffff-ffff-4fff-8fff-ffffffffffff",
+  "ProposedChanges": {
+    "address": "1 Main St",
+    "categories": [
+      "Music"
+    ],
+    "city": "Durham",
+    "description": "<p>Loud</p>",
+    "end_time": "2099-06-13T02:30:00Z",
+    "genre": [
+      "Rock"
+    ],
+    "is_free": false,
+    "latitude": 35.994,
+    "longitude": -78.8986,
+    "price_max": 25,
+    "price_min": 19.99,
+    "start_time": "2099-06-12T23:30:00Z",
+    "state": "NC",
+    "ticket_url": "https://tickets.test/a",
+    "title": "New Show",
+    "venue_name": "Contract Hall",
+    "zip": "27701"
+  },
+  "Status": "pending",
+  "SubmittedBy": "",
+  "TargetType": "event"
+}

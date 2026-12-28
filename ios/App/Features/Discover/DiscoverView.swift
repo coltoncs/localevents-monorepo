@@ -6,6 +6,7 @@ struct DiscoverView: View {
     @State private var query = EventQuery(area: Triangle.everywhere)
     @State private var searchText = ""
     @State private var isFiltering = false
+    @State private var isSuggesting = false
     @State private var hasChosenArea = false
     @State private var feed: EventFeed
     @State private var featured: [Event] = []
@@ -46,6 +47,8 @@ struct DiscoverView: View {
         }
         .sheet(isPresented: $isFiltering) { FilterView(query: $query) }
         .closesForLinks($isFiltering)
+        .sheet(isPresented: $isSuggesting) { SuggestEventView(api: api) }
+        .closesForLinks($isSuggesting)
         .onChange(of: app.showsWeek, initial: true) { showWeek() }
         .onChange(of: homeArea, initial: true) { old, _ in followHomeArea(from: old) }
         .task(id: query) { await feed.show(query) }
@@ -67,6 +70,9 @@ struct DiscoverView: View {
                 .scaledToFit()
                 .frame(height: 24)
                 .accessibilityLabel("919events")
+        }
+        ToolbarItem(placement: .topBarLeading) {
+            Button("Suggest an event", systemImage: "plus") { isSuggesting = true }
         }
         ToolbarItem(placement: .topBarTrailing) {
             Button { isFiltering = true } label: {
@@ -147,6 +153,7 @@ struct DiscoverView: View {
                         query = EventQuery(area: query.area)
                     }
                 }
+                Button("Suggest an event") { isSuggesting = true }
             }
         case .loaded:
             SectionTitle(resultsTitle)

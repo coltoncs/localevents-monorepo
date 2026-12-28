@@ -19,6 +19,9 @@ final class SmokeTests: XCTestCase {
             event: try body("event_full"),
             "/api/events/series/00000000-0000-4000-8000-000000000003": try body("event_series"),
             "/api/venues/00000000-0000-4000-8000-000000000002": try body("venue"),
+            "/api/venues": try body("venues"),
+            "/api/suggestions": try body("suggestion_event"),
+            "\(event)/save-count": #"{"count": 3}"#,
         ]
         let app = XCUIApplication()
         if let user {
@@ -60,6 +63,7 @@ final class SmokeTests: XCTestCase {
         XCTAssertTrue(app.links["Get tickets"].waitForExistence(timeout: 10)
             || app.buttons["Get tickets"].exists)
         XCTAssertTrue(app.buttons["Add to calendar"].exists)
+        XCTAssertTrue(app.staticTexts["Saved by 3 people"].waitForExistence(timeout: 10))
         keepScreenshot(of: app, "Event")
 
         app.buttons["Contract Hall"].firstMatch.tap()
@@ -81,6 +85,36 @@ final class SmokeTests: XCTestCase {
         app.open(URL(string: "https://919events.com/venues/00000000-0000-4000-8000-000000000002")!)
         XCTAssertTrue(app.staticTexts["Contract Hall"].firstMatch.waitForExistence(timeout: 15))
         XCTAssertTrue(app.staticTexts["Upcoming events"].waitForExistence(timeout: 10))
+    }
+
+    func testSuggestAnEvent() throws {
+        let app = try launch()
+        let suggest = app.navigationBars.buttons["Suggest an event"]
+        XCTAssertTrue(suggest.waitForExistence(timeout: 15))
+        suggest.tap()
+        let send = app.navigationBars.buttons["Send"]
+        XCTAssertTrue(send.waitForExistence(timeout: 10))
+        XCTAssertFalse(send.isEnabled)
+        let title = app.descendants(matching: .any).matching(
+            NSPredicate(format: "placeholderValue == 'Title'")).firstMatch
+        title.tap()
+        title.typeText("New Show")
+        app.buttons["Find the place"].firstMatch.tap()
+        let search = app.searchFields.firstMatch
+        XCTAssertTrue(search.waitForExistence(timeout: 10))
+        search.tap()
+        search.typeText("contract")
+        let hall = app.buttons.matching(NSPredicate(format: "label CONTAINS 'Contract Hall'")).firstMatch
+        XCTAssertTrue(hall.waitForExistence(timeout: 10))
+        keepScreenshot(of: app, "Find the place")
+        hall.tap()
+        XCTAssertTrue(send.waitForExistence(timeout: 10))
+        keepScreenshot(of: app, "Suggest an event")
+        XCTAssertTrue(send.isEnabled)
+        send.tap()
+        XCTAssertTrue(app.staticTexts["Thanks for the suggestion"].waitForExistence(timeout: 10))
+        app.buttons["Done"].tap()
+        XCTAssertTrue(suggest.waitForExistence(timeout: 10))
     }
 
     func testMap() throws {

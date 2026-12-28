@@ -75,6 +75,16 @@ public struct APIClient: Sendable {
         try await get("venues/\(id)")
     }
 
+    public func venues(in area: SearchArea) async throws -> [Venue] {
+        let list: VenueList = try await get("venues", area.queryItems)
+        return list.venues
+    }
+
+    /// Works signed out too. Signed in, it's linked to the account.
+    public func send(_ suggestion: Suggestion) async throws {
+        _ = try await send("POST", "suggestions", body: suggestion)
+    }
+
     // MARK: Account
 
     /// Call this first after signing in: it creates the server's user record,
@@ -129,6 +139,10 @@ public struct APIClient: Sendable {
         _ = try await send("POST", "me/event-views/\(eventID)")
     }
 
+    private struct VenueList: Decodable {
+        let venues: [Venue]
+    }
+
     private struct Device: Encodable {
         let token: String
         let sandbox: Bool
@@ -161,6 +175,8 @@ public struct APIClient: Sendable {
             request.setValue("application/json", forHTTPHeaderField: "Content-Type")
         }
         if path == "me" || path.hasPrefix("me/"), let token = try await token() {
+            request.setValue("Bearer \(token)", forHTTPHeaderField: "Authorization")
+        } else if path == "suggestions", let token = try? await token() {
             request.setValue("Bearer \(token)", forHTTPHeaderField: "Authorization")
         }
 

@@ -2,7 +2,6 @@ package handler
 
 import (
 	"encoding/json"
-	"math/big"
 	"net/http"
 	"strings"
 	"time"
@@ -589,15 +588,13 @@ func (h *SuggestionHandler) applyEventChanges(r *http.Request, targetID pgtype.U
 			params.TicketUrl = pgtype.Text{String: str, Valid: str != ""}
 		case "price_min":
 			if f, ok := val.(float64); ok {
-				cents := int64(f * 100)
-				params.PriceMin = pgtype.Numeric{Int: big.NewInt(cents), Exp: -2, Valid: true}
+				params.PriceMin = numericFromFloat(&f)
 			} else if val == nil {
 				params.PriceMin = pgtype.Numeric{}
 			}
 		case "price_max":
 			if f, ok := val.(float64); ok {
-				cents := int64(f * 100)
-				params.PriceMax = pgtype.Numeric{Int: big.NewInt(cents), Exp: -2, Valid: true}
+				params.PriceMax = numericFromFloat(&f)
 			} else if val == nil {
 				params.PriceMax = pgtype.Numeric{}
 			}
@@ -605,6 +602,29 @@ func (h *SuggestionHandler) applyEventChanges(r *http.Request, targetID pgtype.U
 			if b, ok := val.(bool); ok {
 				params.IsFree = b
 			}
+		}
+	}
+
+	// Coordinates mean the event moved, so link it to the new place's page
+	// instead of the old one. Without them, it's only a correction.
+	_, hasLat := changes["latitude"].(float64)
+	_, hasLng := changes["longitude"].(float64)
+	if hasLat && hasLng {
+		params.VenueID = pgtype.UUID{}
+		if params.VenueName.String != "" {
+			venue, err := h.queries.UpsertVenue(r.Context(), store.UpsertVenueParams{
+				Name:      params.VenueName.String,
+				Address:   params.Address,
+				City:      params.City,
+				State:     params.State,
+				Zip:       params.Zip,
+				Latitude:  params.Latitude,
+				Longitude: params.Longitude,
+			})
+			if err != nil {
+				return err
+			}
+			params.VenueID = venue.ID
 		}
 	}
 
@@ -747,10 +767,10 @@ func (h *SuggestionHandler) applyEventCreate(r *http.Request, clerkID string, ch
 		params.Genre = genre
 	}
 	if f, ok := changes["price_min"].(float64); ok {
-		params.PriceMin = pgtype.Numeric{Int: big.NewInt(int64(f * 100)), Exp: -2, Valid: true}
+		params.PriceMin = numericFromFloat(&f)
 	}
 	if f, ok := changes["price_max"].(float64); ok {
-		params.PriceMax = pgtype.Numeric{Int: big.NewInt(int64(f * 100)), Exp: -2, Valid: true}
+		params.PriceMax = numericFromFloat(&f)
 	}
 	if b, ok := changes["is_free"].(bool); ok {
 		params.IsFree = b

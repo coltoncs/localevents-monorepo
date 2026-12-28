@@ -1,0 +1,18 @@
+{
+  "Action": "edit",
+  "CreatedAt": "2026-01-02T03:04:05.678901Z",
+  "ID": "ffffffff-ffff-4fff-8fff-ffffffffffff",
+  "ProposedChanges": {
+    "address": "2 Main St",
+    "city": "Cary",
+    "description": "<p>Big</p>",
+    "hours": "Daily",
+    "name": "New Hall",
+    "state": "NC",
+    "zip": "27511"
+  },
+  "Status": "pending",
+  "SubmittedBy": "",
+  "TargetID": "00000000-0000-4000-8000-000000000002",
+  "TargetType": "venue"
+}

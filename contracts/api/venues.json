@@ -1,0 +1,16 @@
+{
+  "venues": [
+    {
+      "Address": "1 Main St",
+      "City": "Durham",
+      "Description": "A small room.",
+      "Hours": "Doors at 7",
+      "ID": "00000000-0000-4000-8000-000000000002",
+      "Latitude": 35.994,
+      "Longitude": -78.8986,
+      "State": "NC",
+      "VenueName": "Contract Hall",
+      "Zip": "27701"
+    }
+  ]
+}

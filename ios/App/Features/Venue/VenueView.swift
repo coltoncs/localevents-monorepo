@@ -5,6 +5,7 @@ struct VenueView: View {
     @State private var venue: Venue?
     @State private var error: String?
     @State private var feed: EventFeed
+    @State private var isSuggesting = false
 
     private let id: String
     private let api: APIClient
@@ -36,6 +37,10 @@ struct VenueView: View {
         .background(Theme.background)
         .navigationTitle(venue?.name ?? "")
         .navigationBarTitleDisplayMode(.inline)
+        .sheet(isPresented: $isSuggesting) {
+            if let venue { SuggestVenueView(editing: venue, api: api) }
+        }
+        .closesForLinks($isSuggesting)
         .task { await load() }
     }
 
@@ -52,6 +57,9 @@ struct VenueView: View {
             if let hours = venue.hours, !hours.isEmpty { Label(hours, systemImage: "clock") }
             if let description = venue.description, !description.isEmpty { DescriptionText(html: description) }
             LocationMap(name: venue.name, coordinate: coordinate)
+            Button("Suggest a change", systemImage: "pencil") { isSuggesting = true }
+                .font(.brand(.subheadline, .medium))
+                .foregroundStyle(Theme.link)
         }
         .font(.brand(.body))
         .foregroundStyle(Theme.inkSoft)

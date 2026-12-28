@@ -4,6 +4,7 @@ import (
 	"context"
 	"encoding/json"
 	"log"
+	"math"
 	"math/big"
 	"net/http"
 	"strconv"
@@ -856,7 +857,8 @@ func numericFromFloat(f *float64) pgtype.Numeric {
 	if f == nil {
 		return pgtype.Numeric{}
 	}
-	cents := int64(*f * 100)
+	// Rounded, because 19.99*100 is a hair under 1999.
+	cents := int64(math.Round(*f * 100))
 	return pgtype.Numeric{
 		Int:   big.NewInt(cents),
 		Exp:   -2,
