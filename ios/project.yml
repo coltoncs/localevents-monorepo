@@ -22,7 +22,6 @@ configFiles:
 settings:
   base:
     SWIFT_VERSION: "6.0"
-    TARGETED_DEVICE_FAMILY: "1"
     MARKETING_VERSION: "1.0.0"
     CURRENT_PROJECT_VERSION: "1"
 
@@ -42,6 +41,9 @@ targets:
     settings:
       base:
         PRODUCT_BUNDLE_IDENTIFIER: com.919events.app
+        # iPhone only. Must be set here: XcodeGen gives each target its own
+        # value, iPhone and iPad, which wins over the project's.
+        TARGETED_DEVICE_FAMILY: "1"
         ASSETCATALOG_COMPILER_APPICON_NAME: AppIcon
         # Colors are defined in Theme.swift.
         ASSETCATALOG_COMPILER_GLOBAL_ACCENT_COLOR_NAME: ""
