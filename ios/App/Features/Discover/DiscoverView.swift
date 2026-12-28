@@ -113,13 +113,10 @@ struct DiscoverView: View {
         ScrollView(.horizontal, showsIndicators: false) {
             HStack(spacing: 8) {
                 ForEach(areas, id: \.name) { area in
-                    let isSelected = query.area.name == area.name
-                    Button {
+                    PillButton(text: area.name, isSelected: query.area.name == area.name) {
                         query.area = area
                         hasChosenArea = true
-                    } label: { Pill(text: area.name, isSelected: isSelected) }
-                        .buttonStyle(.plain)
-                        .accessibilityAddTraits(isSelected ? .isSelected : [])
+                    }
                 }
             }
             .padding(.horizontal)
@@ -195,13 +192,15 @@ struct DiscoverView: View {
 struct EventRow: View {
     let title: String
     let events: [Event]
+    /// Wider with larger text, up to most of the screen.
+    @ScaledMetric private var cardWidth = 260.0
 
     var body: some View {
         SectionTitle(title)
         ScrollView(.horizontal, showsIndicators: false) {
             LazyHStack(alignment: .top, spacing: 12) {
                 ForEach(events) { event in
-                    EventLink(event: event, imageHeight: 130).frame(width: 260)
+                    EventLink(event: event, imageHeight: 130).frame(width: min(cardWidth, 330))
                 }
             }
             .padding(.horizontal)

@@ -3,7 +3,7 @@ import XCTest
 /// Runs against the server's contract files instead of the live API.
 @MainActor
 final class SmokeTests: XCTestCase {
-    private func launch(signedInAs user: String? = nil, saved: String = "saved_empty") throws -> XCUIApplication {
+    private func launch(signedInAs user: String? = nil, saved: String = "saved_empty", textSize: String? = nil) throws -> XCUIApplication {
         continueAfterFailure = false
         var root = URL(filePath: #filePath)
         for _ in 0..<3 { root.deleteLastPathComponent() }
@@ -32,6 +32,7 @@ final class SmokeTests: XCTestCase {
             app.launchEnvironment["STUB_USER"] = "user_contract"
         }
         app.launchEnvironment["STUB_API"] = String(decoding: try JSONEncoder().encode(responses), as: UTF8.self)
+        if let textSize { app.launchArguments += ["-UIPreferredContentSizeCategoryName", textSize] }
         app.launch()
         return app
     }
@@ -41,6 +42,43 @@ final class SmokeTests: XCTestCase {
         screenshot.name = name
         screenshot.lifetime = .keepAlways
         add(screenshot)
+    }
+
+    /// Apple's own checks: labels, contrast, tap sizes and text that's cut off.
+    func testAccessibility() throws {
+        let app = try launch(signedInAs: "me_updated", saved: "saved")
+        continueAfterFailure = true
+        for name in ["Discover", "Saved", "Profile"] {
+            let tab = app.tabBars.buttons[name]
+            XCTAssertTrue(tab.waitForExistence(timeout: 15), name)
+            tab.tap()
+            XCTAssertTrue(app.navigationBars.firstMatch.waitForExistence(timeout: 10))
+            try audit(app, name)
+        }
+        app.tabBars.buttons["Discover"].tap()
+        app.buttons.matching(NSPredicate(format: "label CONTAINS 'Full Event'")).firstMatch.tap()
+        XCTAssertTrue(app.buttons["Add to calendar"].waitForExistence(timeout: 10))
+        try audit(app, "Event")
+    }
+
+    private func audit(_ app: XCUIApplication, _ screen: String) throws {
+        try app.performAccessibilityAudit { issue in
+            XCTFail("\(screen): \(issue.compactDescription) \(issue.element?.debugDescription.prefix(200) ?? "")")
+            return true  // Already reported, with the screen's name.
+        }
+    }
+
+    func testLargestText() throws {
+        let app = try launch(textSize: "UICTContentSizeCategoryAccessibilityXXXL")
+        let card = app.buttons.matching(NSPredicate(format: "label CONTAINS 'Full Event'")).firstMatch
+        XCTAssertTrue(card.waitForExistence(timeout: 15))
+        keepScreenshot(of: app, "Largest text: Discover")
+        card.tap()
+        XCTAssertTrue(app.buttons["Add to calendar"].waitForExistence(timeout: 10))
+        keepScreenshot(of: app, "Largest text: Event")
+        app.tabBars.buttons["Map"].tap()
+        XCTAssertTrue(app.buttons["List 2 events"].waitForExistence(timeout: 15))
+        keepScreenshot(of: app, "Largest text: Map")
     }
 
     func testTabsOpen() throws {

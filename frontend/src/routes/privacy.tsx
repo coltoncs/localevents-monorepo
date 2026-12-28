@@ -42,6 +42,11 @@ function PrivacyPage() {
                 A push notification token from Apple that identifies your iPhone, if you allow
                 notifications in the iOS app
               </li>
+              <li>Events you save and view, which we use to recommend others</li>
+              <li>
+                Suggestions you send us. You can also send these without an account, and then
+                they aren&apos;t linked to you.
+              </li>
             </ul>
           </div>
 
@@ -91,7 +96,7 @@ function PrivacyPage() {
               <li><strong>Clerk</strong> for authentication and account management</li>
               <li><strong>Resend</strong> for sending email digests</li>
               <li><strong>Twilio</strong> for sending SMS digests</li>
-              <li><strong>Apple</strong> for delivering push notifications</li>
+              <li><strong>Apple</strong> for delivering push notifications, and for maps and place search in the iOS app</li>
             </ul>
             <p className="mt-2">
               These services only receive the minimum data necessary to perform their function

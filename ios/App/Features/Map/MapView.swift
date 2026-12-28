@@ -73,10 +73,7 @@ struct MapView: View {
                 ScrollView(.horizontal, showsIndicators: false) {
                     HStack(spacing: 8) {
                         ForEach(DateFilter.presets, id: \.self) { dates in
-                            let isSelected = query.dates == dates
-                            Button { query.dates = dates } label: { Pill(text: dates.name, isSelected: isSelected) }
-                                .buttonStyle(.plain)
-                                .accessibilityAddTraits(isSelected ? .isSelected : [])
+                            PillButton(text: dates.name, isSelected: query.dates == dates) { query.dates = dates }
                         }
                     }
                     .padding(.leading)
@@ -136,10 +133,9 @@ struct MapView: View {
         case .loaded:
             VStack(spacing: 8) {
                 if feed.isCapped { Pill(text: "Zoom in or pick fewer days to see all") }
-                Button { selection = Selection(events: feed.events) } label: {
-                    Pill(text: feed.events.count == 1 ? "1 event" : "List \(feed.events.count) events")
+                PillButton(text: feed.events.count == 1 ? "1 event" : "List \(feed.events.count) events") {
+                    selection = Selection(events: feed.events)
                 }
-                .buttonStyle(.plain)
             }
         }
     }

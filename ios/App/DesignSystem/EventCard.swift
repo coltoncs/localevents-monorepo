@@ -4,6 +4,7 @@ import SwiftUI
 struct EventCard: View {
     let event: Event
     var imageHeight: CGFloat = 170
+    @Environment(\.dynamicTypeSize) private var textSize
 
     var body: some View {
         VStack(alignment: .leading, spacing: 0) {
@@ -17,12 +18,12 @@ struct EventCard: View {
                 Text(event.title)
                     .font(.brand(.headline, .bold))
                     .foregroundStyle(Theme.ink)
-                    .lineLimit(3)
+                    .lineLimit(textSize.isAccessibilitySize ? nil : 3)
                 if let place {
                     Text(place)
                         .font(.brand(.subheadline))
                         .foregroundStyle(Theme.inkSoft)
-                        .lineLimit(2)
+                        .lineLimit(textSize.isAccessibilitySize ? nil : 2)
                 }
                 if let price = event.priceText() {
                     Text(price)

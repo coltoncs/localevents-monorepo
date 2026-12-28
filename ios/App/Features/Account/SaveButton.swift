@@ -25,6 +25,8 @@ struct SaveButton: View {
             }
         }
         .accessibilityAddTraits(isSaved ? .isSelected : [])
+        // Says which event, when moving through a list with VoiceOver.
+        .accessibilityHint(event.title)
         .sensoryFeedback(.selection, trigger: isSaved)
         .sheet(isPresented: $isSigningIn) {
             // Closed without signing in.

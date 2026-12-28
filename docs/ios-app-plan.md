@@ -32,7 +32,7 @@ and push design do not.
 | Project file | XcodeGen (`project.yml`) | Reviewable diffs, and it can be edited without Xcode |
 
 Third-party packages: Clerk, Nuke (image caching and downsampling), SwiftSoup
-(HTML descriptions) and Sentry. Anything else needs a reason.
+(HTML descriptions). Anything else needs a reason.
 
 ## 2. Layout
 
@@ -117,8 +117,8 @@ Found by reading the server code. Not yet checked against live responses.
    added.
 6. **Universal links:** built. The Worker serves `apple-app-site-association` from `919events.com`
    for event and venue pages only, not lists or edit pages.
-7. **Privacy policy:** push tokens and device location added. Crash reports
-   to be added with the crash reporter.
+7. **Privacy policy:** push tokens and device location added. Suggestions
+   and viewed events added.
 
 **Reminder limits:** iOS keeps 64 pending notifications per app, so only the
 soonest are scheduled. An event saved on web, or one whose time changes, is
@@ -137,7 +137,7 @@ Each step is its own PR.
 | 5 | **Account:** sign-in, saved with offline cache, profile, deletion, onboarding. Done; saving tried with a real account, deletion not yet | Saves sync with web, and deletion leaves no rows |
 | 6 | **Push and links:** APNs, digest push, reminders, universal links. Built; needs an APNs key, a merge to `main` and a real phone | A digest push and an email link both open the right screen on a real phone |
 | 7 | **Suggestions:** new events, changes to events and venues, save counts. Built | A suggestion from the app reaches the review queue and can be approved |
-| 8 | **Launch:** VoiceOver, Dynamic Type, empty and error states, store listing, TestFlight | Approved by App Review |
+| 8 | **Launch:** VoiceOver, Dynamic Type, empty and error states, store listing (`docs/app-store.md`), TestFlight | Approved by App Review |
 
 SMS removal is a separate cleanup and can land any time.
 
@@ -179,8 +179,9 @@ tests the app on every push.
 1. **Apple account:** individual or organisation? This sets the seller name
    shown in the App Store.
 2. **Analytics:** Firebase continues your GA4 reporting but adds a large SDK
-   and privacy disclosures. Recommended: launch with Sentry and App Store
-   analytics only.
+   and privacy disclosures. Recommended: launch with only what Apple provides,
+   which is App Store analytics and crash reports in Xcode, and add Sentry if
+   those aren't enough.
 
 ## 10. After v1
 

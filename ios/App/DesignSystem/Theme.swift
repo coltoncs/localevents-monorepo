@@ -4,7 +4,8 @@ import SwiftUI
 enum Theme {
     static let ink = Color(light: 0x07070C, dark: 0xF5F5FA)
     static let inkSoft = Color(light: 0x4A4A58, dark: 0x9A9AB0)
-    static let link = Color(light: 0x0066FF, dark: 0x00F0FF)
+    /// A touch darker than the web's 0066FF, so small text is readable on `background`.
+    static let link = Color(light: 0x0062F5, dark: 0x00F0FF)
     /// Text on a `link`-colored background.
     static let onLink = Color(light: 0xFFFFFF, dark: 0x050810)
     static let background = Color(light: 0xF2F2F5, dark: 0x050508)

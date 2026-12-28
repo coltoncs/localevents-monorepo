@@ -1,0 +1,79 @@
+# App Store submission
+
+Draft text and answers for App Store Connect.
+
+## Listing
+
+| Field | Text |
+| --- | --- |
+| Name (30) | 919events |
+| Subtitle (30) | Find things to do nearby |
+| Category | Entertainment, then Lifestyle |
+| Keywords (100) | raleigh,durham,chapel hill,cary,triangle,concerts,live music,festivals,things to do,local,calendar |
+| Privacy policy | https://919events.com/privacy |
+| Support URL | To decide: it needs a way to reach you |
+
+**Promotional text (170):** See what's on around the Triangle this week, from
+concerts and festivals to markets and family days.
+
+**Description:**
+
+> Find things to do in Raleigh, Durham, Chapel Hill and the rest of the Triangle.
+>
+> 919events gathers concerts, festivals, markets, sports, theater and community
+> events from around the area in one place.
+>
+> • Browse by date, category and city
+> • See what's on near you on the map
+> • Save events and see them even when you're offline
+> • Get a reminder before something you saved
+> • Add events to your calendar and share them with friends
+> • Get a weekly round-up of what's coming up
+> • Suggest an event we've missed, or a correction
+>
+> No account is needed to browse. Sign in to save events and get reminders.
+
+**Screenshots:** 6.9-inch iPhone, portrait: Discover, Map, an event, Saved,
+Suggest an event. Use events whose photos you have the right to show.
+
+## App privacy
+
+No tracking and no advertising. Keep in step with
+`ios/App/Resources/PrivacyInfo.xcprivacy`. All of it is linked to the account.
+
+| Data | Why |
+| --- | --- |
+| Name and email address | Account (Sign in with Apple can supply a name) |
+| User ID | Account |
+| Device ID | Push notification token |
+| Precise location | Searching near you, and your saved area |
+| Other user content | Saved events and suggestions; recommendations |
+| Product interaction | Events viewed, for recommendations |
+
+## Age rating
+
+No user-to-user contact, gambling or purchases. Listings include bars and
+breweries, so answer yes to infrequent alcohol references. Listings link out to
+ticket sites.
+
+## Notes for App Review
+
+> Browsing needs no account. To try saving, reminders and account deletion
+> (Profile > Delete account), sign in with the test account below. Events come
+> from public sources and approved local authors. Suggestions made in the app are
+> reviewed by a person before anything is published.
+
+Add a test account's sign-in details in App Store Connect, not here.
+
+## Before submitting
+
+1. Create the app record for `com.919events.app` in App Store Connect.
+2. Put the production Clerk key in `ios/Config/Local.xcconfig`.
+3. In Xcode, Product > Archive, then Distribute App > App Store Connect. Raise
+   `CURRENT_PROJECT_VERSION` in `ios/project.yml` for each upload.
+4. On a real iPhone, through TestFlight, check: sign-in (email and Apple), a
+   saved event's reminder, a push, a link from an email, an approved suggestion,
+   and deleting a test account.
+
+Crashes show up in Xcode's Organizer for people who share data with developers,
+so version 1 doesn't include a crash reporter.
