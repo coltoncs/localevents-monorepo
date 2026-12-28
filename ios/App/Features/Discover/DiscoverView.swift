@@ -113,9 +113,17 @@ struct DiscoverView: View {
                 }
             }
         case .loaded:
-            SectionTitle(isBrowsing ? "Upcoming events" : feed.total == 1 ? "1 event" : "\(feed.total) events")
+            SectionTitle(resultsTitle)
             EventFeedList(feed: feed).padding(.horizontal)
         }
+    }
+
+    private var resultsTitle: String {
+        if isBrowsing { return "Upcoming events" }
+        // Search ranks every event instead of leaving any out, so its total
+        // says nothing. Sorting switches it to plain text matching.
+        if !query.search.isEmpty, query.sort == nil { return "Best matches" }
+        return feed.total == 1 ? "1 event" : "\(feed.total) events"
     }
 
     /// Highlights depend on the area and on who is signed in.

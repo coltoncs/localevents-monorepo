@@ -96,6 +96,7 @@ Found by reading the server code. Not yet checked against live responses.
 | Arrays and most event fields can be null. | Decode leniently |
 | Past events are deleted by the cleanup job, along with their saves | Old links and cached saves need a "this event has passed" state |
 | Paging is by offset while scrapers add events | De-duplicate by ID when appending pages |
+| Search ranks every event by relevance and filters none out, so `total` is meaningless | Title the results "Best matches" and show no count |
 | The map endpoint returns at most 500 events, silently | Default to one day, as web does, and prompt to zoom in at the cap |
 
 ## 5. Server and web work
@@ -132,7 +133,7 @@ Each step is its own PR.
 | --- | --- | --- |
 | 1 | **Server prep:** items 1, 2, 4 and 5 above. Done | Go tests pass and web behaves as before |
 | 2 | **Foundation:** project, `EventsCore`, design system, tabs, macOS CI. Done | CI builds the app, and Core tests pass on the shared fixtures |
-| 3 | **Browse:** Discover, filters, event detail, venue, share, calendar. Built, needs trying on a phone | A signed-out user can find an event and open its tickets |
+| 3 | **Browse:** Discover, filters, event detail, venue, share, calendar. Done | A signed-out user can find an event and open its tickets |
 | 4 | **Map:** clustering, filters, location with Triangle fallback | Pins match the list for the same filters |
 | 5 | **Account:** sign-in, saved with offline cache, profile, deletion, onboarding | Saves sync with web, and deletion leaves no rows |
 | 6 | **Push and links:** APNs, digest push, reminders, universal links | A digest push and an email link both open the right screen on a real phone |

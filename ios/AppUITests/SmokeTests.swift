@@ -65,7 +65,7 @@ final class SmokeTests: XCTestCase {
         XCTAssertTrue(field.waitForExistence(timeout: 15))
         field.tap()
         field.typeText("full")
-        XCTAssertTrue(app.staticTexts["2 events"].waitForExistence(timeout: 10))
+        XCTAssertTrue(app.staticTexts["Best matches"].waitForExistence(timeout: 10))
     }
 
     func testFilters() throws {
