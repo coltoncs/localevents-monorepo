@@ -21,7 +21,7 @@ struct SuggestEventView: View {
             canSend: draft.problem() == nil, hasChanges: draft != blank, hint: hint,
             send: { try await api.send(draft.suggestion) }
         ) {
-            Section { TextField("Title", text: $draft.title, axis: .vertical) }
+            Section("Title") { TextField("Name of the event", text: $draft.title, axis: .vertical) }
             when
             place
             price

@@ -173,12 +173,13 @@ struct EventView: View {
 private struct Fact<Content: View>: View {
     let icon: String
     @ViewBuilder let content: Content
+    @ScaledMetric private var iconWidth = 24.0
 
     var body: some View {
         HStack(alignment: .firstTextBaseline, spacing: 12) {
             Image(systemName: icon)
                 .foregroundStyle(Theme.link)
-                .frame(width: 24)
+                .frame(width: iconWidth)
                 .accessibilityHidden(true)
             VStack(alignment: .leading, spacing: 6) { content }
         }

@@ -32,7 +32,7 @@ struct DirectionsLink: View {
 
     var body: some View {
         if let url {
-            Link("Directions", destination: url)
+            Link(destination: url) { Text("Directions").frame(minHeight: 44).contentShape(.rect) }
                 .font(.brand(.subheadline, .medium))
                 .foregroundStyle(Theme.link)
         }

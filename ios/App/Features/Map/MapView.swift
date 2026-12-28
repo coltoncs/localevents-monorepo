@@ -175,6 +175,8 @@ private struct RoundButton: View {
                 if isBusy { ProgressView() } else { Image(systemName: icon).font(.title3) }
             }
             .foregroundStyle(Theme.link)
+            // Larger icons would outgrow the circle.
+            .dynamicTypeSize(...DynamicTypeSize.xxxLarge)
             .frame(width: 48, height: 48)
             .background(Theme.surface, in: .circle)
             .overlay { Circle().strokeBorder(Theme.line) }
