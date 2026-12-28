@@ -23,7 +23,7 @@ function PrivacyPage() {
           Privacy Policy
         </h1>
         <p className="mb-4 text-sm text-(--sea-ink-soft)">
-          Last updated: December 27, 2026
+          Last updated: December 28, 2026
         </p>
 
         <div className="space-y-6 text-(--sea-ink-soft) leading-7">
@@ -96,7 +96,11 @@ function PrivacyPage() {
               <li><strong>Clerk</strong> for authentication and account management</li>
               <li><strong>Resend</strong> for sending email digests</li>
               <li><strong>Twilio</strong> for sending SMS digests</li>
-              <li><strong>Apple</strong> for delivering push notifications, and for maps and place search in the iOS app</li>
+              <li><strong>Apple</strong> for delivering push notifications, and for place search in the iOS app</li>
+              <li>
+                <strong>Mapbox</strong> for maps. In the iOS app, Mapbox also collects de-identified
+                location and usage data, which you can turn off with the info button on the map
+              </li>
             </ul>
             <p className="mt-2">
               These services only receive the minimum data necessary to perform their function

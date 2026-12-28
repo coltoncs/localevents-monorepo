@@ -1,0 +1,238 @@
+import EventsCore
+import MapboxMaps
+import UIKit
+
+/// A Mapbox map with clustered pins. Its style, pins and clustering match the
+/// web's `EventMap.tsx`.
+@MainActor
+final class PinMap {
+    struct Pin: Equatable {
+        let coordinate: EventsCore.Coordinate
+        /// How many events are here, shown when there's more than one.
+        var count = 1
+    }
+
+    let view: MapView
+    /// Called with the pin's place in the list that was shown.
+    var onSelect: (Int) -> Void = { _ in }
+    /// Called once the map has stopped moving.
+    var onMove: (MapViewport) -> Void = { _ in }
+
+    private var pins: [Pin] = []
+    private var isDark: Bool
+    private var settling: Task<Void, Never>?
+    private var subscriptions = Set<AnyCancelable>()
+
+    private enum ID {
+        static let source = "events"
+        static let cluster = "clusters"
+        static let clusterCount = "cluster-count"
+        static let pin = "event-points"
+        static let pinCount = "event-point-count"
+        static let layers = [cluster, clusterCount, pin, pinCount]
+    }
+
+    init(center: EventsCore.Coordinate, zoom: Double, isDark: Bool) {
+        self.isDark = isDark
+        view = MapView(
+            frame: .zero,
+            mapInitOptions: MapInitOptions(
+                mapStyle: Self.style(isDark: isDark),
+                cameraOptions: CameraOptions(center: CLLocationCoordinate2D(center), zoom: zoom)))
+        view.gestures.options.pitchEnabled = false
+        view.gestures.options.rotateEnabled = false
+        view.ornaments.options.scaleBar.visibility = .hidden
+        view.ornaments.options.compass.visibility = .hidden
+        // Side by side. Mapbox requires both, and the button is where people
+        // can turn off its usage reports.
+        view.ornaments.options.attributionButton.position = .bottomLeading
+        setAttributionInset(0)
+
+        let map = view.mapboxMap!
+        map.onStyleLoaded.observe { [weak self] _ in self?.drawPins() }.store(in: &subscriptions)
+        map.onCameraChanged.observe { [weak self] _ in self?.settle() }.store(in: &subscriptions)
+        map.addInteraction(TapInteraction(.layer(ID.cluster), radius: 8) { [weak self] cluster, _ in
+            self?.zoom(into: cluster)
+            return true
+        })
+        map.addInteraction(TapInteraction(.layer(ID.pin), radius: 8) { [weak self] pin, _ in
+            if case .number(let index)? = pin.properties["index"] { self?.onSelect(Int(index)) }
+            return true
+        })
+    }
+
+    /// Raises Mapbox's logo and button above controls at the bottom of the map.
+    func setAttributionInset(_ inset: CGFloat) {
+        view.ornaments.options.logo.margins = CGPoint(x: 8, y: inset + 8)
+        view.ornaments.options.attributionButton.margins = CGPoint(x: 96, y: inset + 4)
+    }
+
+    /// Leaves drags to the page around it.
+    var isStill = false {
+        didSet {
+            view.gestures.options.panEnabled = !isStill
+            view.gestures.options.pinchEnabled = !isStill
+            view.gestures.options.doubleTapToZoomInEnabled = !isStill
+            view.gestures.options.doubleTouchToZoomOutEnabled = !isStill
+            view.gestures.options.quickZoomEnabled = !isStill
+        }
+    }
+
+    var showsUserLocation = false {
+        didSet { view.location.options.puckType = showsUserLocation ? .puck2D(.makeDefault()) : nil }
+    }
+
+    func show(_ pins: [Pin], isDark: Bool) {
+        let map = view.mapboxMap!
+        if self.isDark != isDark {
+            self.isDark = isDark
+            map.mapStyle = Self.style(isDark: isDark)
+            if map.sourceExists(withId: ID.source) { drawPins() }
+        }
+        guard self.pins != pins else { return }
+        self.pins = pins
+        // Otherwise they're drawn when the style has loaded.
+        if map.sourceExists(withId: ID.source) {
+            map.updateGeoJSONSource(withId: ID.source, geoJSON: .featureCollection(features))
+        }
+    }
+
+    func move(to center: EventsCore.Coordinate, zoom: Double) {
+        view.camera.fly(to: CameraOptions(center: CLLocationCoordinate2D(center), zoom: zoom), duration: 1)
+    }
+
+    // MARK: Private
+
+    private static func style(isDark: Bool) -> MapStyle {
+        // UI tests don't use the network, so they get a plain background.
+        if AppEnvironment.isStubbed {
+            let color = isDark ? "#101018" : "#e8e8ee"
+            return MapStyle(json: """
+                {"version": 8, "sources": {}, "layers": [
+                {"id": "background", "type": "background", "paint": {"background-color": "\(color)"}}]}
+                """)
+        }
+        return .standard(lightPreset: isDark ? .night : .day, show3dLandmarks: false, show3dTrees: false)
+    }
+
+    private var features: FeatureCollection {
+        FeatureCollection(features: pins.enumerated().map { index, pin in
+            var feature = Feature(geometry: Point(CLLocationCoordinate2D(pin.coordinate)))
+            feature.properties = ["index": .number(Double(index)), "count": .number(Double(pin.count))]
+            return feature
+        })
+    }
+
+    /// Adds the pins, or replaces them after a change of colors.
+    private func drawPins() {
+        let map = view.mapboxMap!
+        do {
+            for id in ID.layers where map.layerExists(withId: id) { try map.removeLayer(withId: id) }
+            if !map.sourceExists(withId: ID.source) {
+                var source = GeoJSONSource(id: ID.source)
+                source.data = .featureCollection(features)
+                source.cluster = true
+                source.clusterRadius = 50
+                source.clusterMaxZoom = 14
+                // Counts events, where Mapbox's own count is of places.
+                source.clusterProperties = ["eventCount": Exp(.sum) { Exp(.get) { "count" } }]
+                try map.addSource(source)
+            }
+            for layer in layers { try map.addLayer(layer) }
+        } catch {
+            assertionFailure("Couldn't draw the pins: \(error)")
+        }
+    }
+
+    private var layers: [any Layer] {
+        let traits = UITraitCollection(userInterfaceStyle: isDark ? .dark : .light)
+        let fill = StyleColor(UIColor(Theme.pin).resolvedColor(with: traits))
+        let text = StyleColor(UIColor(Theme.onPin).resolvedColor(with: traits))
+        let stroke = StyleColor(UIColor(Theme.pinStroke).resolvedColor(with: traits))
+        let isCluster = Exp(.has) { "point_count" }
+        let isPin = Exp(.not) { Exp(.has) { "point_count" } }
+
+        // Full strength, or the style's night lighting would darken them.
+        var cluster = CircleLayer(id: ID.cluster, source: ID.source)
+        cluster.filter = isCluster
+        cluster.circleColor = .constant(fill)
+        cluster.circleEmissiveStrength = .constant(1)
+        cluster.circleStrokeWidth = .constant(2)
+        cluster.circleStrokeColor = .constant(stroke)
+        cluster.circleRadius = .expression(Exp(.step) {
+            Exp(.get) { "eventCount" }
+            17
+            10
+            23
+            50
+            31
+        })
+
+        var clusterCount = SymbolLayer(id: ID.clusterCount, source: ID.source)
+        clusterCount.filter = isCluster
+        clusterCount.textField = .expression(Exp(.toString) { Exp(.get) { "eventCount" } })
+        clusterCount.textSize = .constant(13)
+        clusterCount.textAllowOverlap = .constant(true)
+        clusterCount.textColor = .constant(text)
+        clusterCount.textEmissiveStrength = .constant(1)
+
+        var pin = CircleLayer(id: ID.pin, source: ID.source)
+        pin.filter = isPin
+        pin.circleColor = .constant(fill)
+        pin.circleEmissiveStrength = .constant(1)
+        pin.circleRadius = .constant(13)
+        pin.circleStrokeWidth = .constant(2.5)
+        pin.circleStrokeColor = .constant(stroke)
+
+        var pinCount = SymbolLayer(id: ID.pinCount, source: ID.source)
+        pinCount.filter = isPin
+        pinCount.textField = .expression(Exp(.switchCase) {
+            Exp(.gt) {
+                Exp(.get) { "count" }
+                1
+            }
+            Exp(.toString) { Exp(.get) { "count" } }
+            ""
+        })
+        pinCount.textSize = .constant(11)
+        pinCount.textAllowOverlap = .constant(true)
+        pinCount.textColor = .constant(text)
+        pinCount.textEmissiveStrength = .constant(1)
+
+        return [cluster, clusterCount, pin, pinCount]
+    }
+
+    /// Zooms to where the cluster breaks apart.
+    private func zoom(into cluster: FeaturesetFeature) {
+        guard case .point(let point) = cluster.geometry else { return }
+        view.mapboxMap.getGeoJsonClusterExpansionZoom(
+            forSourceId: ID.source, feature: cluster.originalFeature
+        ) { [weak self] result in
+            guard let self else { return }
+            let expansion = (try? result.get())?.value as? NSNumber
+            let zoom = expansion?.doubleValue ?? view.mapboxMap.cameraState.zoom + 2
+            view.camera.ease(to: CameraOptions(center: point.coordinates, zoom: zoom), duration: 0.6)
+        }
+    }
+
+    /// The camera reports every frame, so this waits for a pause.
+    private func settle() {
+        settling?.cancel()
+        settling = Task { [weak self] in
+            try? await Task.sleep(for: .milliseconds(200))
+            guard !Task.isCancelled, let self, !view.bounds.isEmpty else { return }
+            let bounds = view.mapboxMap.coordinateBounds(for: view.bounds)
+            let center = view.mapboxMap.cameraState.center
+            onMove(MapViewport(
+                center: .init(latitude: center.latitude, longitude: center.longitude),
+                latitudeDelta: bounds.northeast.latitude - bounds.southwest.latitude,
+                longitudeDelta: bounds.northeast.longitude - bounds.southwest.longitude))
+        }
+    }
+}
+
+extension CLLocationCoordinate2D {
+    fileprivate init(_ coordinate: EventsCore.Coordinate) {
+        self.init(latitude: coordinate.latitude, longitude: coordinate.longitude)
+    }
+}

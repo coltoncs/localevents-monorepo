@@ -7,7 +7,8 @@ SwiftUI app for iOS 18 and later. The plan is in [docs/ios-app-plan.md](../docs/
 Needs Xcode 26 or later and XcodeGen (`brew install xcodegen`).
 
 1. Copy `Config/Local.example.xcconfig` to `Config/Local.xcconfig` and set the
-   Clerk publishable key. Without it the app runs, but sign-in is unavailable.
+   Clerk publishable key and Mapbox token. Without them the app runs, but
+   sign-in is unavailable and the map has no streets.
 2. Run `xcodegen` in this folder. The Xcode project is generated, not
    committed, so run it again after pulling changes or adding files.
 3. Open `Events919.xcodeproj`.

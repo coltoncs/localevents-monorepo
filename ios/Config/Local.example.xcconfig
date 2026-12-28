@@ -3,5 +3,9 @@
 // Must be from the same Clerk instance as the API server's CLERK_SECRET_KEY.
 CLERK_PUBLISHABLE_KEY = pk_test_xxx
 
+// A public Mapbox token for the app alone. It can't have URL restrictions,
+// which only work on the web.
+MAPBOX_ACCESS_TOKEN = pk.xxx
+
 // DEVELOPMENT_TEAM = XXXXXXXXXX
 // API_BASE_URL = http:/$()/localhost:8080

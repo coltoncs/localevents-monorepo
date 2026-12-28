@@ -24,14 +24,14 @@ and push design do not.
 | --- | --- | --- |
 | Language and UI | Swift 6, SwiftUI, Observation, async/await | Fully native, with UIKit only where SwiftUI falls short |
 | Minimum OS | iOS 18, iPhone only | Modern SwiftUI APIs without cutting off older phones. iPad can follow |
-| Map | MapKit, not Mapbox | No SDK, token or usage bill, and it gives Apple Maps directions. The cost is that it won't match the web map's style |
+| Map | Mapbox | Matches the web map. Place search for suggestions and directions still use Apple Maps |
 | Auth | Clerk's iOS SDK | Same accounts as web, and the API already accepts Clerk bearer tokens |
 | Push | Go server talks directly to APNs | Removes Expo's relay from the design |
 | Saved-event reminders | Scheduled on the device | No server cron needed (limits in §5) |
 | Offline | Codable files on disk | Only saved events and the last Discover result are kept, so SwiftData isn't needed |
 | Project file | XcodeGen (`project.yml`) | Reviewable diffs, and it can be edited without Xcode |
 
-Third-party packages: Clerk, Nuke (image caching and downsampling), SwiftSoup
+Third-party packages: Clerk, Mapbox, Nuke (image caching and downsampling), SwiftSoup
 (HTML descriptions). Anything else needs a reason.
 
 ## 2. Layout

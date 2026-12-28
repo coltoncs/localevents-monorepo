@@ -191,6 +191,22 @@ final class SmokeTests: XCTestCase {
         XCTAssertFalse(app.buttons["Search this area"].exists)
         keepScreenshot(of: app, "Map with pins")
 
+        // Mapbox's terms require its logo and this button to be visible.
+        let about = app.buttons["About this map"]
+        XCTAssertTrue(about.isHittable)
+        XCTAssertFalse(about.frame.intersects(list.frame))
+        XCTAssertFalse(about.frame.intersects(app.buttons["Show my location"].frame))
+
+        // Pins aren't elements, so this is where the first event's is drawn.
+        let screen = app.windows.firstMatch
+        screen.coordinate(withNormalizedOffset: CGVector(dx: 0.5, dy: 0.5))
+            .withOffset(CGVector(dx: -21, dy: -61)).tap()
+        XCTAssertTrue(app.buttons["Add to calendar"].waitForExistence(timeout: 10))
+        XCTAssertTrue(app.staticTexts["Full Event"].firstMatch.exists)
+        keepScreenshot(of: app, "Tapped pin")
+        app.buttons["Close"].firstMatch.tap()
+
+        XCTAssertTrue(list.waitForExistence(timeout: 10))
         list.tap()
         let card = app.buttons.matching(NSPredicate(format: "label CONTAINS 'Full Event'")).firstMatch
         XCTAssertTrue(card.waitForExistence(timeout: 10))

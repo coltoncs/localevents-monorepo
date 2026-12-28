@@ -3,5 +3,7 @@ API_BASE_URL = https:/$()/localevents-production.up.railway.app
 
 // Set in Local.xcconfig. Without it the app runs, but sign-in is unavailable.
 CLERK_PUBLISHABLE_KEY =
+// Also set there. Without a real one the map has pins but no streets.
+MAPBOX_ACCESS_TOKEN = pk.missing
 
 #include? "Local.xcconfig"

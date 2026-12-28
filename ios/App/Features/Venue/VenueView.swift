@@ -56,7 +56,7 @@ struct VenueView: View {
             DirectionsLink(address: address, coordinate: coordinate)
             if let hours = venue.hours, !hours.isEmpty { Label(hours, systemImage: "clock") }
             if let description = venue.description, !description.isEmpty { DescriptionText(html: description) }
-            LocationMap(name: venue.name, coordinate: coordinate)
+            LocationMap(coordinate: coordinate)
             Button { isSuggesting = true } label: {
                 Label("Suggest a change", systemImage: "pencil").frame(minHeight: 44)
             }

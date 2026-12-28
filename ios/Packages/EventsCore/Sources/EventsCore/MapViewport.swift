@@ -1,5 +1,14 @@
 import Foundation
 
+extension SearchArea {
+    /// The Mapbox zoom that fits the area across an iPhone, about 390 points wide.
+    public var mapZoom: Double {
+        // At zoom 0 the world is 512 points wide.
+        let metersPerPoint = 40_075_017 * cos(center.latitude * .pi / 180) / 512
+        return log2(metersPerPoint * 390 / (radiusMiles * 2 * 1609.34))
+    }
+}
+
 /// The part of the map on screen.
 public struct MapViewport: Equatable, Sendable {
     public let center: Coordinate

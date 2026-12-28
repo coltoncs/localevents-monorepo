@@ -50,6 +50,10 @@ No tracking and no advertising. Keep in step with
 | Other user content | Saved events and suggestions; recommendations |
 | Product interaction | Events viewed, for recommendations |
 
+Mapbox, which draws the maps, also collects data that is **not** linked to the
+account, for app functionality and analytics: precise and coarse location, and a
+user ID. People can turn this off with the ⓘ button on the map.
+
 ## Age rating
 
 No user-to-user contact, gambling or purchases. Listings include bars and
@@ -69,7 +73,7 @@ Add a test account's sign-in details in App Store Connect, not here.
 ## Before submitting
 
 1. Create the app record for `com.919events.app` in App Store Connect.
-2. Put the production Clerk key in `ios/Config/Local.xcconfig`.
+2. Put the production Clerk key and the app's Mapbox token in `ios/Config/Local.xcconfig`.
 3. In Xcode, Product > Archive, then Distribute App > App Store Connect. Raise
    `CURRENT_PROJECT_VERSION` in `ios/project.yml` for each upload.
 4. On a real iPhone, through TestFlight, check: sign-in (email and Apple), a

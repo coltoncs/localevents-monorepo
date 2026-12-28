@@ -10,6 +10,10 @@ enum Theme {
     static let onLink = Color(light: 0xFFFFFF, dark: 0x050810)
     static let background = Color(light: 0xF2F2F5, dark: 0x050508)
     static let surface = Color(light: 0xFFFFFF, dark: 0x0C0C14)
+    /// The web map's pins, from `mapUtils.ts`.
+    static let pin = Color(light: 0x4F46E5, dark: 0x00F0FF)
+    static let onPin = Color(light: 0xFFFFFF, dark: 0x03242B)
+    static let pinStroke = Color(light: 0xFFFFFF, dark: 0x032026).opacity(0.8)
     static let line = Color(light: 0x07070C, dark: 0x00F0FF).opacity(0.16)
 }
 

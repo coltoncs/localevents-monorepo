@@ -83,7 +83,7 @@ struct EventView: View {
                     DescriptionText(html: description)
                 }
             }
-            LocationMap(name: event.venueName ?? event.title, coordinate: event.coordinate)
+            LocationMap(coordinate: event.coordinate)
             VStack(alignment: .leading, spacing: 0) {
                 if !event.isPast() {
                     Button { isSuggesting = true } label: {

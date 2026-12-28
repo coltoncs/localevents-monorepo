@@ -13,6 +13,12 @@ struct MapViewportTests {
         MapViewport(center: center, latitudeDelta: miles * 2 / 69, longitudeDelta: miles / 56)
     }
 
+    @Test func zoomFitsTheArea() {
+        #expect(abs(Triangle.everywhere.mapZoom - 8.26) < 0.01)
+        let half = SearchArea(name: "", center: Triangle.everywhere.center, radiusMiles: 12.5)
+        #expect(abs(half.mapZoom - Triangle.everywhere.mapZoom - 1) < 0.001)
+    }
+
     @Test func searchReachesTheCorners() {
         // Half of 10 by 20 miles: the corner is about 11.2 miles away.
         #expect(abs(viewport(raleigh, miles: 10).searchArea.radiusMiles - 11.2) < 0.2)

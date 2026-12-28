@@ -17,7 +17,7 @@ enum AppEnvironment {
         #endif
     }
 
-    private static var isStubbed: Bool {
+    static var isStubbed: Bool {
         #if DEBUG
         ProcessInfo.processInfo.environment["STUB_API"] != nil
         #else

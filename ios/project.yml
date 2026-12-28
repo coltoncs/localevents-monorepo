@@ -14,6 +14,9 @@ packages:
   Nuke:
     url: https://github.com/kean/Nuke
     from: 13.0.6
+  MapboxMaps:
+    url: https://github.com/mapbox/mapbox-maps-ios
+    from: 11.25.3
 
 configFiles:
   Debug: Config/App.xcconfig
@@ -38,6 +41,7 @@ targets:
         product: ClerkKitUI
       - package: Nuke
         product: NukeUI
+      - package: MapboxMaps
     settings:
       base:
         PRODUCT_BUNDLE_IDENTIFIER: com.919events.app
@@ -64,6 +68,7 @@ targets:
         ITSAppUsesNonExemptEncryption: false
         APIBaseURL: $(API_BASE_URL)
         ClerkPublishableKey: $(CLERK_PUBLISHABLE_KEY)
+        MBXAccessToken: $(MAPBOX_ACCESS_TOKEN)
     entitlements:
       path: Generated/Events919.entitlements
       properties:
