@@ -25,6 +25,7 @@ struct ProfileView: View {
                     Picker("Appearance", selection: $appearance) {
                         ForEach(Appearance.allCases, id: \.self) { Text($0.name).tag($0) }
                     }
+                    Link("Contact us", destination: Support.page)
                     Link("Privacy policy", destination: URL(string: "https://919events.com/privacy")!)
                     Link("Terms", destination: URL(string: "https://919events.com/terms")!)
                     LabeledContent("Version", value: AppEnvironment.version)

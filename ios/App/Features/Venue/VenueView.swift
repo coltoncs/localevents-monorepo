@@ -57,9 +57,11 @@ struct VenueView: View {
             if let hours = venue.hours, !hours.isEmpty { Label(hours, systemImage: "clock") }
             if let description = venue.description, !description.isEmpty { DescriptionText(html: description) }
             LocationMap(name: venue.name, coordinate: coordinate)
-            Button("Suggest a change", systemImage: "pencil") { isSuggesting = true }
-                .font(.brand(.subheadline, .medium))
-                .foregroundStyle(Theme.link)
+            Button { isSuggesting = true } label: {
+                Label("Suggest a change", systemImage: "pencil").frame(minHeight: 44)
+            }
+            .font(.brand(.subheadline, .medium))
+            .foregroundStyle(Theme.link)
         }
         .font(.brand(.body))
         .foregroundStyle(Theme.inkSoft)

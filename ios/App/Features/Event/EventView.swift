@@ -84,11 +84,18 @@ struct EventView: View {
                 }
             }
             LocationMap(name: event.venueName ?? event.title, coordinate: event.coordinate)
-            if !event.isPast() {
-                Button("Suggest a change", systemImage: "pencil") { isSuggesting = true }
-                    .font(.brand(.subheadline, .medium))
-                    .foregroundStyle(Theme.link)
+            VStack(alignment: .leading, spacing: 0) {
+                if !event.isPast() {
+                    Button { isSuggesting = true } label: {
+                        Label("Suggest a change", systemImage: "pencil").frame(minHeight: 44)
+                    }
+                }
+                Link(destination: Support.report(event)) {
+                    Label("Report this event", systemImage: "flag").frame(minHeight: 44)
+                }
             }
+            .font(.brand(.subheadline, .medium))
+            .foregroundStyle(Theme.link)
         }
         .frame(maxWidth: .infinity, alignment: .leading)
         .padding()

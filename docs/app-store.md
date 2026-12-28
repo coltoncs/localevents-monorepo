@@ -11,7 +11,7 @@ Draft text and answers for App Store Connect.
 | Category | Entertainment, then Lifestyle |
 | Keywords (100) | raleigh,durham,chapel hill,cary,triangle,concerts,live music,festivals,things to do,local,calendar |
 | Privacy policy | https://919events.com/privacy |
-| Support URL | To decide: it needs a way to reach you |
+| Support URL | https://919events.com/support |
 
 **Promotional text (170):** See what's on around the Triangle this week, from
 concerts and festivals to markets and family days.
@@ -61,7 +61,8 @@ ticket sites.
 > Browsing needs no account. To try saving, reminders and account deletion
 > (Profile > Delete account), sign in with the test account below. Events come
 > from public sources and approved local authors. Suggestions made in the app are
-> reviewed by a person before anything is published.
+> reviewed by a person before anything is published, and every event has a
+> "Report this event" link.
 
 Add a test account's sign-in details in App Store Connect, not here.
 

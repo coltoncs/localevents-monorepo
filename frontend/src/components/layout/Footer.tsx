@@ -17,6 +17,12 @@ export default function Footer() {
             Donate
           </Link>
           <Link
+            to="/support"
+            className="text-sm text-[var(--lagoon-deep)] hover:text-[var(--lagoon)]"
+          >
+            Support
+          </Link>
+          <Link
             to="/privacy"
             className="text-sm text-[var(--lagoon-deep)] hover:text-[var(--lagoon)]"
           >
