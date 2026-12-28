@@ -197,3 +197,29 @@ func TestPushDigest(t *testing.T) {
 		t.Errorf("token still belongs to ann: %v", devices)
 	}
 }
+
+func TestSendTestPush(t *testing.T) {
+	ctx, q := testutil.NewTx(t)
+	sender, tokens, payloads := fakeAPNs(t)
+	me, other := testutil.CreateUser(t, q, "push_me"), testutil.CreateUser(t, q, "push_other")
+	for token, user := range map[string]store.User{"good1": me, "busy1": me, "good2": other} {
+		if err := q.SaveDeviceToken(ctx, store.SaveDeviceTokenParams{Token: token, UserID: user.ID}); err != nil {
+			t.Fatal(err)
+		}
+	}
+
+	r := &Runner{Queries: q, Push: sender}
+	got, err := r.SendTestPush(ctx, me.ID)
+	if err != nil || got.Devices != 2 || got.Sent != 1 || len(got.Errors) != 1 || !strings.Contains(got.Errors[0], "TooManyRequests") {
+		t.Errorf("result: %+v, %v", got, err)
+	}
+	if strings.Contains(strings.Join(*tokens, " "), "good2") {
+		t.Errorf("sent to someone else's phone: %v", *tokens)
+	}
+	if (*payloads)[0]["open"] != "week" {
+		t.Errorf("payload: %v", (*payloads)[0])
+	}
+	if r.recentlySent(ctx, me.ID, "push") {
+		t.Error("the test would hold back the weekly push")
+	}
+}

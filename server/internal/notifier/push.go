@@ -236,6 +236,33 @@ func (r *Runner) sendPushDigests(ctx context.Context, startDate, endDate time.Ti
 	}
 }
 
+// PushTestResult counts what happened on each of the person's iPhones.
+type PushTestResult struct {
+	Devices int      `json:"devices"`
+	Sent    int      `json:"sent"`
+	Errors  []string `json:"errors"`
+}
+
+// SendTestPush sends a notification to one person's iPhones only. It isn't
+// logged, so they still get their weekly one.
+func (r *Runner) SendTestPush(ctx context.Context, userID pgtype.UUID) (PushTestResult, error) {
+	result := PushTestResult{Errors: []string{}}
+	devices, err := r.Queries.ListDeviceTokens(ctx, userID)
+	if err != nil {
+		return result, err
+	}
+	result.Devices = len(devices)
+	msg := PushMessage{Title: "Test from 919events", Body: "Tap to see this week's events near you.", Open: "week"}
+	for _, device := range devices {
+		if err := r.Push.Send(ctx, device, msg); err != nil {
+			result.Errors = append(result.Errors, err.Error())
+		} else {
+			result.Sent++
+		}
+	}
+	return result, nil
+}
+
 func digestPush(events []store.Event) PushMessage {
 	count := fmt.Sprint(len(events))
 	if len(events) >= int(digestLimitDetailed) {

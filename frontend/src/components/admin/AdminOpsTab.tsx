@@ -114,6 +114,58 @@ function DigestTrigger() {
 	);
 }
 
+function PushTest() {
+	const test = useMutation({
+		mutationFn: () =>
+			apiClient<{ devices: number; sent: number; errors: string[] }>(
+				"/api/admin/push/test",
+				{ method: "POST" },
+			),
+	});
+	const result = test.data;
+
+	return (
+		<div className="rounded-lg border border-(--line) bg-(--surface-strong) p-4">
+			<div className="flex items-center justify-between">
+				<div>
+					<h3 className="font-semibold text-(--sea-ink)">Test Push</h3>
+					<p className="text-sm text-(--sea-ink-soft)">
+						Send a notification to your own iPhone only.
+					</p>
+				</div>
+				<button
+					type="button"
+					onClick={() => test.mutate()}
+					disabled={test.isPending}
+					className="cursor-pointer rounded-md bg-(--lagoon-deep) px-4 py-2 text-sm font-semibold text-white hover:bg-(--lagoon) disabled:opacity-50"
+				>
+					{test.isPending ? "Sending..." : "Send Test Push"}
+				</button>
+			</div>
+			{result?.devices === 0 && (
+				<p className="mt-2 text-sm text-(--sea-ink-soft)">
+					No iPhone is registered to your account. In the app, sign in with this
+					account and turn on notifications in Profile &gt; Weekly digest.
+				</p>
+			)}
+			{!!result?.sent && (
+				<p className="mt-2 text-sm text-green-600">
+					Apple accepted it for {result.sent} of {result.devices}{" "}
+					{result.devices === 1 ? "iPhone" : "iPhones"}.
+				</p>
+			)}
+			{result?.errors.length ? (
+				<p className="mt-2 text-sm text-red-600">{result.errors.join("; ")}</p>
+			) : null}
+			{test.isError && (
+				<p className="mt-2 text-sm text-red-600">
+					Failed: {(test.error as Error).message}
+				</p>
+			)}
+		</div>
+	);
+}
+
 function ymd(d: Date): string {
 	const tzOffset = d.getTimezoneOffset() * 60000;
 	return new Date(d.getTime() - tzOffset).toISOString().slice(0, 10);
@@ -463,6 +515,7 @@ export function AdminOpsTab() {
 				/>
 			)}
 			<DigestTrigger />
+			<PushTest />
 			<CardBackgrounds />
 			<SocialCardGenerator />
 		</div>
