@@ -11,7 +11,7 @@ struct RootView: View {
         } else {
             TabView {
                 Tab("Discover", systemImage: "sparkles") { DiscoverView(api: app.api) }
-                Tab("Map", systemImage: "map") { MapView() }
+                Tab("Map", systemImage: "map") { MapView(api: app.api) }
                 Tab("Saved", systemImage: "bookmark") { SavedView() }
                 Tab("Profile", systemImage: "person.crop.circle") { ProfileView() }
             }

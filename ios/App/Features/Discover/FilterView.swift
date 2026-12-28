@@ -4,12 +4,15 @@ import SwiftUI
 /// Edits a copy of the search, which is applied with "Show events".
 struct FilterView: View {
     @Binding var query: EventQuery
+    /// The map sets its own area and has no order, so it hides those.
+    private let isForMap: Bool
     @State private var draft: EventQuery
     @State private var firstDay: Date
     @State private var lastDay: Date
     @Environment(\.dismiss) private var dismiss
 
-    init(query: Binding<EventQuery>) {
+    init(query: Binding<EventQuery>, isForMap: Bool = false) {
+        self.isForMap = isForMap
         _query = query
         _draft = State(initialValue: query.wrappedValue)
         var days = (first: Date.now, last: Date.now)
@@ -30,12 +33,14 @@ struct FilterView: View {
                         DatePicker("From", selection: $firstDay, in: today..., displayedComponents: .date)
                         DatePicker("To", selection: $lastDay, in: max(firstDay, today)..., displayedComponents: .date)
                     }
-                    Picker("Within", selection: $draft.area.radiusMiles) {
-                        ForEach(radii, id: \.self) { Text("\(Int($0)) miles").tag($0) }
-                    }
-                    Picker("Sort by", selection: $draft.sort) {
-                        Text("Date").tag(EventQuery.Sort?.none)
-                        ForEach(EventQuery.Sort.allCases, id: \.self) { Text($0.name).tag(Optional($0)) }
+                    if !isForMap {
+                        Picker("Within", selection: $draft.area.radiusMiles) {
+                            ForEach(radii, id: \.self) { Text("\(Int($0)) miles").tag($0) }
+                        }
+                        Picker("Sort by", selection: $draft.sort) {
+                            Text("Date").tag(EventQuery.Sort?.none)
+                            ForEach(EventQuery.Sort.allCases, id: \.self) { Text($0.name).tag(Optional($0)) }
+                        }
                     }
                 }
                 Section("Categories") {
@@ -97,7 +102,7 @@ struct FilterView: View {
 }
 
 extension DateFilter {
-    fileprivate var name: String {
+    var name: String {
         switch self {
         case .any: "Any time"
         case .today: "Today"

@@ -54,6 +54,7 @@ targets:
         UILaunchScreen:
           UIColorName: LaunchBackground
         UISupportedInterfaceOrientations: [UIInterfaceOrientationPortrait]
+        NSLocationWhenInUseUsageDescription: Shows events near you on the map.
         UIAppFonts:
           - SpaceGrotesk-Regular.ttf
           - SpaceGrotesk-Medium.ttf

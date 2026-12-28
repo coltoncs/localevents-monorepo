@@ -1,0 +1,81 @@
+import Foundation
+import Testing
+#if canImport(FoundationNetworking)
+import FoundationNetworking
+#endif
+@testable import EventsCore
+
+struct MapViewportTests {
+    private let raleigh = Triangle.cities[0].center
+
+    /// A phone-shaped screen, `miles` wide and twice as tall.
+    private func viewport(_ center: Coordinate, miles: Double) -> MapViewport {
+        MapViewport(center: center, latitudeDelta: miles * 2 / 69, longitudeDelta: miles / 56)
+    }
+
+    @Test func searchReachesTheCorners() {
+        // Half of 10 by 20 miles: the corner is about 11.2 miles away.
+        #expect(abs(viewport(raleigh, miles: 10).searchArea.radiusMiles - 11.2) < 0.2)
+        #expect(viewport(raleigh, miles: 500).searchArea.radiusMiles == 50)
+        #expect(viewport(raleigh, miles: 0.01).searchArea.radiusMiles == 1)
+    }
+
+    @Test func offersSearchOnlyWhenUseful() {
+        let everywhere = Triangle.everywhere
+        // The starting view, and zooming in within it.
+        #expect(!viewport(everywhere.center, miles: 50).needsSearch(after: everywhere, isCapped: false))
+        #expect(!viewport(raleigh, miles: 5).needsSearch(after: everywhere, isCapped: false))
+        #expect(viewport(raleigh, miles: 5).needsSearch(after: everywhere, isCapped: true))
+
+        let raleighOnly = viewport(raleigh, miles: 5).searchArea
+        #expect(!viewport(raleigh, miles: 5).needsSearch(after: raleighOnly, isCapped: true))
+        #expect(viewport(Triangle.cities[1].center, miles: 5).needsSearch(after: raleighOnly, isCapped: false))
+        #expect(viewport(raleigh, miles: 60).needsSearch(after: raleighOnly, isCapped: false))
+    }
+
+    @Test func farAwayIsStillSearchableAtTheLargestSize() {
+        let first = viewport(raleigh, miles: 200)
+        let second = viewport(.init(latitude: 40, longitude: -78), miles: 200)
+        #expect(second.needsSearch(after: first.searchArea, isCapped: false))
+        // Already as wide as a search goes, so repeating it finds nothing new.
+        #expect(!first.needsSearch(after: first.searchArea, isCapped: false))
+    }
+}
+
+@MainActor
+struct MapFeedTests {
+    private func body(_ changes: [[String: Any]]) throws -> Data {
+        let events = try changes.enumerated().map { index, change in
+            var json = try JSONSerialization.jsonObject(with: fixture("event_full")) as! [String: Any]
+            json["ID"] = "e\(index)"
+            return json.merging(change) { $1 }
+        }
+        return try JSONSerialization.data(withJSONObject: ["events": events])
+    }
+
+    @Test func leavesOutPastAndUnlocatedEvents() async throws {
+        let server = StubServer(body: try body([
+            ["StartTime": "2099-06-12T23:45:00Z"],
+            [:],
+            ["StartTime": "2020-01-01T00:00:00Z", "EndTime": "2020-01-01T01:00:00Z"],
+            ["Latitude": 0, "Longitude": 0],
+        ]))
+        let feed = MapFeed(api: server.client())
+        await feed.show(EventQuery(area: Triangle.everywhere))
+        #expect(feed.phase == .loaded && !feed.isCapped)
+        #expect(feed.events.map(\.id) == ["e1", "e0"])
+    }
+
+    @Test func noticesTheServersLimit() async throws {
+        let server = StubServer(body: try body(Array(repeating: [:], count: 500)))
+        let feed = MapFeed(api: server.client())
+        await feed.show(EventQuery(area: Triangle.everywhere))
+        #expect(feed.isCapped)
+    }
+
+    @Test func failure() async {
+        let feed = MapFeed(api: StubServer(status: 500).client())
+        await feed.show(EventQuery(area: Triangle.everywhere))
+        #expect(feed.phase == .failed("Something went wrong. Try again in a moment."))
+    }
+}

@@ -14,6 +14,7 @@ final class SmokeTests: XCTestCase {
         let responses = [
             "/api/app-config": try body("app_config"),
             "/api/events": try body("events"),
+            "/api/events/map": try body("events_map"),
             "/api/events/featured": try body("events_featured"),
             event: try body("event_full"),
             "/api/events/series/00000000-0000-4000-8000-000000000003": try body("event_series"),
@@ -57,6 +58,23 @@ final class SmokeTests: XCTestCase {
         app.buttons["Contract Hall"].firstMatch.tap()
         XCTAssertTrue(app.staticTexts["Upcoming events"].waitForExistence(timeout: 10))
         keepScreenshot(of: app, "Venue")
+    }
+
+    func testMap() throws {
+        let app = try launch()
+        app.tabBars.buttons["Map"].tap()
+        let list = app.buttons["List 2 events"]
+        XCTAssertTrue(list.waitForExistence(timeout: 15))
+        XCTAssertTrue(app.buttons["Today"].isSelected)
+        XCTAssertFalse(app.buttons["Search this area"].exists)
+        keepScreenshot(of: app, "Map with pins")
+
+        list.tap()
+        let card = app.buttons.matching(NSPredicate(format: "label CONTAINS 'Full Event'")).firstMatch
+        XCTAssertTrue(card.waitForExistence(timeout: 10))
+        card.tap()
+        XCTAssertTrue(app.buttons["Add to calendar"].waitForExistence(timeout: 10))
+        keepScreenshot(of: app, "Event from the map")
     }
 
     func testSearch() throws {
