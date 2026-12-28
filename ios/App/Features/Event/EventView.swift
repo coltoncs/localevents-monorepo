@@ -34,6 +34,7 @@ struct EventView: View {
                 ToolbarItemGroup(placement: .topBarTrailing) {
                     Button("Add to calendar", systemImage: "calendar.badge.plus") { isAddingToCalendar = true }
                         .disabled(event.isPast())
+                    SaveButton(event: event)
                     ShareLink(item: event.webURL, subject: Text(event.title))
                 }
             }
@@ -145,7 +146,7 @@ struct EventView: View {
             otherDates = series.filter { $0.id != event.id && !$0.isPast() }
         }
         // Feeds recommendations.
-        if case .signedIn = app.account { try? await api.recordView(eventID: event.id) }
+        if app.user != nil { try? await api.recordView(eventID: event.id) }
     }
 }
 

@@ -111,6 +111,16 @@ public struct User: Codable, Hashable, Identifiable, Sendable {
     }
 }
 
+extension User {
+    /// Where they chose to look for events, if they have.
+    public var homeArea: SearchArea? {
+        guard let defaultLatitude, let defaultLongitude else { return nil }
+        return SearchArea(
+            name: "My area", center: .init(latitude: defaultLatitude, longitude: defaultLongitude),
+            radiusMiles: Double(defaultRadiusMiles ?? 25))
+    }
+}
+
 /// The server replaces all three fields on every update and nulls any that
 /// are missing, so none of them is optional here.
 public struct LocationSettings: Encodable, Sendable {

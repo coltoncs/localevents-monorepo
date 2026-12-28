@@ -3,7 +3,7 @@ import XCTest
 /// Runs against the server's contract files instead of the live API.
 @MainActor
 final class SmokeTests: XCTestCase {
-    private func launch() throws -> XCUIApplication {
+    private func launch(signedInAs user: String? = nil, saved: String = "saved_empty") throws -> XCUIApplication {
         continueAfterFailure = false
         var root = URL(filePath: #filePath)
         for _ in 0..<3 { root.deleteLastPathComponent() }
@@ -11,7 +11,7 @@ final class SmokeTests: XCTestCase {
             try String(contentsOf: root.appending(path: "contracts/api/\(name).json"), encoding: .utf8)
         }
         let event = "/api/events/00000000-0000-4000-8000-000000000004"
-        let responses = [
+        var responses = [
             "/api/app-config": try body("app_config"),
             "/api/events": try body("events"),
             "/api/events/map": try body("events_map"),
@@ -21,6 +21,13 @@ final class SmokeTests: XCTestCase {
             "/api/venues/00000000-0000-4000-8000-000000000002": try body("venue"),
         ]
         let app = XCUIApplication()
+        if let user {
+            responses["/api/me"] = try body(user)
+            responses["/api/me/saved"] = try body(saved)
+            responses["/api/me/saved/00000000-0000-4000-8000-000000000004"] = try body("save")
+            responses["/api/me/notifications"] = try body("notifications_default")
+            app.launchEnvironment["STUB_USER"] = "user_contract"
+        }
         app.launchEnvironment["STUB_API"] = String(decoding: try JSONEncoder().encode(responses), as: UTF8.self)
         app.launch()
         return app
@@ -75,6 +82,46 @@ final class SmokeTests: XCTestCase {
         card.tap()
         XCTAssertTrue(app.buttons["Add to calendar"].waitForExistence(timeout: 10))
         keepScreenshot(of: app, "Event from the map")
+    }
+
+    func testSaveAnEvent() throws {
+        let app = try launch(signedInAs: "me_updated")
+        let card = app.buttons.matching(NSPredicate(format: "label CONTAINS 'Full Event'")).firstMatch
+        XCTAssertTrue(card.waitForExistence(timeout: 15))
+        card.tap()
+        let save = app.navigationBars.buttons["Save"]
+        XCTAssertTrue(save.waitForExistence(timeout: 10))
+        save.tap()
+        XCTAssertTrue(app.navigationBars.buttons["Saved"].waitForExistence(timeout: 10))
+    }
+
+    func testSavedEvents() throws {
+        let app = try launch(signedInAs: "me_updated", saved: "saved")
+        app.tabBars.buttons["Saved"].tap()
+        let card = app.buttons.matching(NSPredicate(format: "label CONTAINS 'Full Event'")).firstMatch
+        XCTAssertTrue(card.waitForExistence(timeout: 15))
+        XCTAssertTrue(app.buttons["Saved"].firstMatch.exists)
+        keepScreenshot(of: app, "Saved events")
+    }
+
+    func testSetup() throws {
+        let app = try launch(signedInAs: "me_new")
+        let choose = app.buttons["Choose area"]
+        XCTAssertTrue(choose.waitForExistence(timeout: 15))
+        choose.tap()
+        let save = app.navigationBars.buttons["Save"]
+        XCTAssertTrue(save.waitForExistence(timeout: 10))
+        XCTAssertFalse(save.isEnabled)
+        app.buttons["Durham"].firstMatch.tap()
+        keepScreenshot(of: app, "Your area")
+        save.tap()
+        XCTAssertTrue(app.navigationBars["Weekly digest"].waitForExistence(timeout: 10))
+        keepScreenshot(of: app, "Weekly digest")
+        app.buttons["Skip"].tap()
+        XCTAssertTrue(app.tabBars.buttons["Profile"].waitForExistence(timeout: 10))
+        app.tabBars.buttons["Profile"].tap()
+        XCTAssertTrue(app.buttons["Delete account"].waitForExistence(timeout: 10))
+        keepScreenshot(of: app, "Profile signed in")
     }
 
     func testSearch() throws {

@@ -28,8 +28,7 @@ struct MapSelectionView: View {
             ScrollView {
                 LazyVStack(spacing: 14) {
                     ForEach(events) { event in
-                        NavigationLink(value: Route.event(event)) { EventCard(event: event, imageHeight: 130) }
-                            .buttonStyle(.plain)
+                        EventLink(event: event, imageHeight: 130)
                     }
                 }
                 .padding()

@@ -1,68 +1,106 @@
 import ClerkKit
-import ClerkKitUI
+import EventsCore
 import SwiftUI
 
 struct ProfileView: View {
+    private enum Page: Hashable {
+        case area, digest
+    }
+
     @Environment(AppModel.self) private var app
     /// Missing when the build has no Clerk key.
     @Environment(Clerk.self) private var clerk: Clerk?
-    @State private var isSigningIn = false
-    @State private var signOutFailed = false
+    @AppStorage(Appearance.key) private var appearance = Appearance.system
+    @State private var path: [Page] = []
+    @State private var isConfirmingDeletion = false
+    @State private var isDeleting = false
+    @State private var deletionProblem: String?
 
     var body: some View {
-        NavigationStack {
-            content.navigationTitle("Profile")
-        }
-        .sheet(isPresented: $isSigningIn) { AuthView() }
-        .alert("Couldn't sign out", isPresented: $signOutFailed) {} message: {
-            Text("Check your connection and try again.")
-        }
-    }
-
-    @ViewBuilder private var content: some View {
-        if clerk == nil {
-            ContentUnavailableView(
-                "Sign-in isn't available", systemImage: "person.crop.circle.badge.xmark",
-                description: Text("This build has no Clerk key. See ios/README.md."))
-        } else {
-            switch app.account {
-            case .signedOut:
-                ContentUnavailableView {
-                    Label("You're signed out", systemImage: "person.crop.circle")
-                } description: {
-                    Text("Sign in to save events and sync them with 919events.com.")
-                } actions: {
-                    Button("Sign in") { isSigningIn = true }
-                        .buttonStyle(.primary)
-                }
-            case .loading:
-                ProgressView()
-            case .signedIn(let user):
-                List {
-                    Section("Account") {
-                        if let username = user.username { LabeledContent("Username", value: username) }
-                        if let email = user.email { LabeledContent("Email", value: email) }
+        NavigationStack(path: $path) {
+            List {
+                account
+                Section("App") {
+                    Picker("Appearance", selection: $appearance) {
+                        ForEach(Appearance.allCases, id: \.self) { Text($0.name).tag($0) }
                     }
-                    signOutButton
+                    Link("Privacy policy", destination: URL(string: "https://919events.com/privacy")!)
+                    Link("Terms", destination: URL(string: "https://919events.com/terms")!)
+                    LabeledContent("Version", value: AppEnvironment.version)
                 }
-                .font(.brand(.body))
-            case .failed(let message):
-                VStack {
-                    RetryView(title: "Couldn't load your account", message: message) {
-                        await app.syncAccount(isSignedIn: clerk?.user != nil)
-                    }
-                    // A rejected session can only be fixed by signing in again.
-                    signOutButton.padding()
+                if app.isSignedIn { leaving }
+            }
+            .font(.brand(.body))
+            .navigationTitle("Profile")
+            .navigationDestination(for: Page.self) { page in
+                switch page {
+                case .area: LocationSettingsView(area: app.user?.homeArea) { path = [] }
+                case .digest: DigestSettingsView { path = [] }
                 }
             }
         }
     }
 
-    private var signOutButton: some View {
-        Button("Sign out", role: .destructive) {
-            Task {
-                do { try await clerk?.auth.signOut() } catch { signOutFailed = true }
+    @ViewBuilder private var account: some View {
+        switch app.account {
+        case .signedOut:
+            SignInPrompt(title: "You're signed out", icon: "person.crop.circle")
+        case .loading:
+            ProgressView().frame(maxWidth: .infinity)
+        case .signedIn(let user):
+            Section("Account") {
+                if let username = user.username { LabeledContent("Username", value: username) }
+                if let email = user.email { LabeledContent("Email", value: email) }
             }
+            Section("Events for you") {
+                NavigationLink(value: Page.area) {
+                    LabeledContent("Your area", value: areaSummary(user.homeArea))
+                }
+                NavigationLink("Weekly digest", value: Page.digest)
+            }
+        case .failed(let message):
+            RetryView(title: "Couldn't load your account", message: message) { await app.retryAccount() }
+        }
+    }
+
+    private func areaSummary(_ area: SearchArea?) -> String {
+        guard let area else { return "Not set" }
+        let city = Triangle.cities.first { $0.center.miles(to: area.center) < 0.5 }
+        return "\(city?.name ?? "Custom"), \(Int(area.radiusMiles)) miles"
+    }
+
+    private var leaving: some View {
+        Section {
+            Button("Sign out") { Task { await signOut() } }
+            Button("Delete account", role: .destructive) { isConfirmingDeletion = true }
+                .disabled(isDeleting)
+                .confirmationDialog(
+                    "Delete your account?", isPresented: $isConfirmingDeletion, titleVisibility: .visible
+                ) {
+                    Button("Delete account", role: .destructive) { Task { await deleteAccount() } }
+                } message: {
+                    Text("This permanently deletes your account, saved events and settings, here and on 919events.com. Events you posted stay up without your name.")
+                }
+                .alert("Couldn't delete your account", isPresented: .constant(deletionProblem != nil)) {
+                    Button("OK") { deletionProblem = nil }
+                } message: { Text(deletionProblem ?? "") }
+        }
+    }
+
+    /// Clerk ends the session on the phone even if it can't reach its server.
+    private func signOut() async {
+        try? await clerk?.auth.signOut()
+        app.forgetAccount()
+    }
+
+    private func deleteAccount() async {
+        isDeleting = true
+        defer { isDeleting = false }
+        do {
+            try await app.deleteAccount()
+            try? await clerk?.auth.signOut()
+        } catch {
+            deletionProblem = error.userMessage
         }
     }
 }

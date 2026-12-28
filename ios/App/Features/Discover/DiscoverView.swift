@@ -6,6 +6,7 @@ struct DiscoverView: View {
     @State private var query = EventQuery(area: Triangle.everywhere)
     @State private var searchText = ""
     @State private var isFiltering = false
+    @State private var hasChosenArea = false
     @State private var feed: EventFeed
     @State private var featured: [Event] = []
     @State private var recommendations: Recommendations?
@@ -22,7 +23,10 @@ struct DiscoverView: View {
             ScrollView {
                 LazyVStack(alignment: .leading, spacing: 14) {
                     areaPicker
-                    if isBrowsing { highlights }
+                    if isBrowsing {
+                        SetupCard()
+                        highlights
+                    }
                     results
                 }
                 .padding(.vertical)
@@ -40,6 +44,7 @@ struct DiscoverView: View {
             .eventDestinations(api: api)
         }
         .sheet(isPresented: $isFiltering) { FilterView(query: $query) }
+        .onChange(of: homeArea, initial: true) { old, _ in followHomeArea(from: old) }
         .task(id: query) { await feed.show(query) }
         .task(id: highlightsKey) { await loadHighlights() }
         .task(id: searchText) {
@@ -70,12 +75,29 @@ struct DiscoverView: View {
         }
     }
 
+    private var homeArea: SearchArea? { app.user?.homeArea }
+
+    private var areas: [SearchArea] {
+        [homeArea, Triangle.everywhere].compactMap { $0 } + Triangle.cities
+    }
+
+    /// Starts in the person's own area, and follows changes to it, unless
+    /// they have picked another one.
+    private func followHomeArea(from old: SearchArea?) {
+        let isShowingHome = old != nil && query.area.name == old?.name
+        guard isShowingHome || !hasChosenArea else { return }
+        query.area = homeArea ?? Triangle.everywhere
+    }
+
     private var areaPicker: some View {
         ScrollView(.horizontal, showsIndicators: false) {
             HStack(spacing: 8) {
-                ForEach([Triangle.everywhere] + Triangle.cities, id: \.name) { area in
+                ForEach(areas, id: \.name) { area in
                     let isSelected = query.area.name == area.name
-                    Button { query.area = area } label: { Pill(text: area.name, isSelected: isSelected) }
+                    Button {
+                        query.area = area
+                        hasChosenArea = true
+                    } label: { Pill(text: area.name, isSelected: isSelected) }
                         .buttonStyle(.plain)
                         .accessibilityAddTraits(isSelected ? .isSelected : [])
                 }
@@ -133,9 +155,7 @@ struct DiscoverView: View {
     }
 
     private var highlightsKey: HighlightsKey {
-        var userID: String?
-        if case .signedIn(let user) = app.account { userID = user.id }
-        return HighlightsKey(area: query.area, userID: userID)
+        HighlightsKey(area: query.area, userID: app.user?.id)
     }
 
     /// Extras: if they fail to load, the rows are left out.
@@ -160,10 +180,7 @@ struct EventRow: View {
         ScrollView(.horizontal, showsIndicators: false) {
             LazyHStack(alignment: .top, spacing: 12) {
                 ForEach(events) { event in
-                    NavigationLink(value: Route.event(event)) {
-                        EventCard(event: event, imageHeight: 130).frame(width: 260)
-                    }
-                    .buttonStyle(.plain)
+                    EventLink(event: event, imageHeight: 130).frame(width: 260)
                 }
             }
             .padding(.horizontal)

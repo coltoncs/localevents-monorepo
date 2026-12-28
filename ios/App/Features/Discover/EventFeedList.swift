@@ -8,8 +8,7 @@ struct EventFeedList: View {
 
     var body: some View {
         ForEach(feed.events) { event in
-            NavigationLink(value: Route.event(event)) { EventCard(event: event) }
-                .buttonStyle(.plain)
+            EventLink(event: event)
         }
         if let error = feed.nextPageError {
             VStack(spacing: 10) {

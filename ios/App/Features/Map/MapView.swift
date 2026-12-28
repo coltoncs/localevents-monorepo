@@ -12,7 +12,7 @@ struct MapView: View {
     @State private var isFiltering = false
     @State private var isLocating = false
     @State private var showsUserLocation = false
-    @State private var locationProblem: LocationProblem?
+    @State private var locationProblem: UserLocation.Failure?
 
     private let api: APIClient
 
@@ -144,37 +144,12 @@ struct MapView: View {
 
     // MARK: Location
 
-    private enum LocationProblem {
-        case denied, unavailable, outsideTheTriangle
-
-        var title: String {
-            switch self {
-            case .denied: "Location is off"
-            case .unavailable: "Couldn't find your location"
-            case .outsideTheTriangle: "You're outside the Triangle"
-            }
-        }
-
-        var message: String {
-            switch self {
-            case .denied: "To see events near you, allow location for 919events in Settings."
-            case .unavailable: "Try again in a moment."
-            case .outsideTheTriangle: "919events covers the Raleigh, Durham and Chapel Hill area."
-            }
-        }
-    }
-
     private func locate() async {
         guard !isLocating else { return }
         isLocating = true
         defer { isLocating = false }
         do {
             let place = try await UserLocation.current()
-            guard Triangle.everywhere.center.miles(to: place) <= 50 else {
-                locationProblem = .outsideTheTriangle
-                target = .init(area: Triangle.everywhere)
-                return
-            }
             showsUserLocation = true
             let nearby = SearchArea(name: "Near you", center: place, radiusMiles: 5)
             target = .init(area: nearby)
@@ -183,10 +158,9 @@ struct MapView: View {
             if feed.isCapped || reach > query.area.radiusMiles {
                 query.area = SearchArea(name: nearby.name, center: place, radiusMiles: 15)
             }
-        } catch .denied {
-            locationProblem = .denied
         } catch {
-            locationProblem = .unavailable
+            locationProblem = error
+            if error == .outsideTheTriangle { target = .init(area: Triangle.everywhere) }
         }
     }
 }

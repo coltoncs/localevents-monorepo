@@ -7,6 +7,11 @@ enum AppEnvironment {
     static let version = string("CFBundleShortVersionString") ?? "0"
     static let clerkPublishableKey = string("ClerkPublishableKey")
 
+    /// Where saved events are kept for reading offline.
+    static var savedFile: URL? {
+        stubUserID == nil ? .applicationSupportDirectory.appending(path: "saved.json") : nil
+    }
+
     static var apiClient: APIClient {
         #if DEBUG
         if let stub = stubbedClient { return stub }
@@ -16,6 +21,15 @@ enum AppEnvironment {
         }
         guard clerkPublishableKey != nil else { return APIClient(baseURL: url) }
         return APIClient(baseURL: url, token: { @MainActor in try await Clerk.shared.auth.getToken() })
+    }
+
+    /// UI tests can't sign in through Clerk, so they pass a user instead.
+    static var stubUserID: String? {
+        #if DEBUG
+        ProcessInfo.processInfo.environment["STUB_USER"]
+        #else
+        nil
+        #endif
     }
 
     #if DEBUG
