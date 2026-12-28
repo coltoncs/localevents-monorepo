@@ -59,6 +59,15 @@ final class SmokeTests: XCTestCase {
         keepScreenshot(of: app, "Venue")
     }
 
+    func testSearch() throws {
+        let app = try launch()
+        let field = app.searchFields.firstMatch
+        XCTAssertTrue(field.waitForExistence(timeout: 15))
+        field.tap()
+        field.typeText("full")
+        XCTAssertTrue(app.staticTexts["2 events"].waitForExistence(timeout: 10))
+    }
+
     func testFilters() throws {
         let app = try launch()
         let filters = app.buttons["Filters"]

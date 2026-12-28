@@ -94,6 +94,7 @@ struct EventView: View {
                         VStack(alignment: .leading, spacing: 12) {
                             ForEach(otherDates) { other in
                                 NavigationLink(other.shortDate(), value: Route.event(other))
+                                    .foregroundStyle(Theme.link)
                             }
                         }
                         .frame(maxWidth: .infinity, alignment: .leading)
@@ -106,7 +107,7 @@ struct EventView: View {
                 Fact(icon: "mappin.and.ellipse") {
                     if let name = event.venueName, !name.isEmpty {
                         if let id = event.venueID {
-                            NavigationLink(name, value: Route.venue(id: id)).tint(Theme.link)
+                            NavigationLink(name, value: Route.venue(id: id)).foregroundStyle(Theme.link)
                         } else {
                             Text(name)
                         }
@@ -163,5 +164,6 @@ private struct Fact<Content: View>: View {
         }
         .font(.brand(.body, .medium))
         .foregroundStyle(Theme.ink)
+        .multilineTextAlignment(.leading)
     }
 }

@@ -9,6 +9,7 @@ import FoundationNetworking
 private actor PagedServer {
     var ids: [String]
     var isDown = false
+    private var pastIDs: Set<String> = []
     private(set) var requestCount = 0
 
     init(count: Int) {
@@ -16,6 +17,7 @@ private actor PagedServer {
     }
 
     func insertAtFront(_ id: String) { ids.insert(id, at: 0) }
+    func setPast(_ ids: Set<String>) { pastIDs = ids }
     func setDown(_ down: Bool) { isDown = down }
 
     func respond(to request: URLRequest) async throws -> (Data, URLResponse) {
@@ -30,6 +32,7 @@ private actor PagedServer {
             var json = try JSONSerialization.jsonObject(with: fixture("event_minimal")) as! [String: Any]
             json["ID"] = id
             json["Title"] = value("search") ?? "event"
+            if pastIDs.contains(id) { json["StartTime"] = "2020-01-01T00:00:00Z" }
             return json
         }
         let body = try JSONSerialization.data(withJSONObject: ["events": events, "total": ids.count])
@@ -60,6 +63,17 @@ struct EventFeedTests {
 
         await feed.loadMore()
         #expect(await server.requestCount == 3)
+    }
+
+    @Test func finishedEventsAreHidden() async {
+        let server = PagedServer(count: 25)
+        await server.setPast(Set((1...20).map { "e\($0)" }))
+        let feed = EventFeed(api: server.api)
+        await feed.show(query)
+        #expect(feed.events.isEmpty && feed.hasMore)
+
+        await feed.loadMore()
+        #expect(feed.events.map(\.id) == (21...25).map { "e\($0)" })
     }
 
     @Test func returningToTheScreenKeepsResults() async {

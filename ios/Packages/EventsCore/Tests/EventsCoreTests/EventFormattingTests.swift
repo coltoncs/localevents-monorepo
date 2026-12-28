@@ -63,7 +63,8 @@ struct EventFormattingTests {
         #expect(try event().isPast(now: at("2099-06-13T03:00:00Z")))
 
         let noEnd = try event(["EndTime": nil])
-        #expect(noEnd.isPast(now: at("2099-06-12T23:31:00Z")))
+        #expect(!noEnd.isPast(now: at("2099-06-13T01:29:00Z")))
+        #expect(noEnd.isPast(now: at("2099-06-13T01:31:00Z")))
 
         // Noon to 2 AM, stored with both on the same date.
         let overnight = try event(["StartTime": "2099-06-12T16:00:00Z", "EndTime": "2099-06-12T06:00:00Z"])

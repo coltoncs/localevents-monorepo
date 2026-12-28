@@ -14,12 +14,13 @@ public final class EventFeed {
     public private(set) var events: [Event] = []
     public private(set) var total = 0
     public private(set) var hasMore = false
+    /// The last page loaded.
+    public private(set) var page = 1
     /// Set when the next page failed. The events already shown stay.
     public private(set) var nextPageError: String?
 
     private let api: APIClient
     private var query: EventQuery?
-    private var page = 1
     private var isLoadingMore = false
     /// Identifies the newest load, so a slow older response can't replace it.
     private var generation = 0
@@ -72,9 +73,10 @@ public final class EventFeed {
     }
 
     private func append(_ result: EventPage, page: Int) {
-        // New events can shift the pages, which repeats some.
+        // New events can shift the pages, which repeats some. The server also
+        // includes everything from earlier today.
         let known = Set(events.map(\.id))
-        events += result.events.filter { !known.contains($0.id) }
+        events += result.events.filter { !known.contains($0.id) && !$0.isPast() }
         total = result.total
         self.page = page
         hasMore = !result.events.isEmpty && page * APIClient.pageSize < result.total

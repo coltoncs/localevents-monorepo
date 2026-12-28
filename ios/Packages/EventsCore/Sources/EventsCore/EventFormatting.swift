@@ -22,9 +22,10 @@ extension Event {
     }
 
     /// When the event is over. Some overnight events are stored with an end
-    /// earlier than the start (12 PM to 2 AM), meaning the next day.
+    /// earlier than the start (12 PM to 2 AM), meaning the next day. Without an
+    /// end, assumes two hours, so a show isn't "over" the minute it starts.
     public var effectiveEnd: Date {
-        guard let endTime else { return startTime }
+        guard let endTime else { return startTime.addingTimeInterval(2 * 60 * 60) }
         return endTime < startTime ? endTime.addingTimeInterval(24 * 60 * 60) : endTime
     }
 
@@ -60,16 +61,15 @@ extension Event {
             : "\(start) – \(day(effectiveEnd)) · \(time(effectiveEnd))"
     }
 
-    /// Start and end for a calendar entry. Assumes two hours when the end is
-    /// unknown, like the web. All-day entries have no time zone, so their day
-    /// is given in `calendar`, the phone's own.
+    /// Start and end for a calendar entry. All-day entries have no time zone,
+    /// so their day is given in `calendar`, the phone's own.
     public func calendarDates(calendar: Calendar = .current) -> (start: Date, end: Date) {
         if isAllDay {
             let day = Calendar.eastern.dateComponents([.year, .month, .day], from: startTime)
             let start = calendar.date(from: day) ?? startTime
             return (start, start)
         }
-        return (startTime, endTime == nil ? startTime.addingTimeInterval(2 * 60 * 60) : effectiveEnd)
+        return (startTime, effectiveEnd)
     }
 
     public var webURL: URL {

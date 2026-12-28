@@ -26,7 +26,7 @@ struct EventFeedList: View {
                 .task { await feed.loadMore() }
                 // A new identity after each page, so the task runs again even
                 // if the spinner never left the screen.
-                .id(feed.events.count)
+                .id(feed.page)
         }
     }
 }

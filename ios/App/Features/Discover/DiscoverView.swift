@@ -99,7 +99,7 @@ struct DiscoverView: View {
             ProgressView().frame(maxWidth: .infinity).padding(.vertical, 60)
         case .failed(let message):
             RetryView(title: "Couldn't load events", message: message) { await feed.reload() }
-        case .loaded where feed.events.isEmpty:
+        case .loaded where feed.events.isEmpty && !feed.hasMore:
             ContentUnavailableView {
                 Label("No events found", systemImage: "calendar")
             } description: {

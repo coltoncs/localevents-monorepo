@@ -34,7 +34,7 @@ struct DirectionsLink: View {
         if let url {
             Link("Directions", destination: url)
                 .font(.brand(.subheadline, .medium))
-                .tint(Theme.link)
+                .foregroundStyle(Theme.link)
         }
     }
 

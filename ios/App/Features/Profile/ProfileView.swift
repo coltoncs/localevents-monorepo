@@ -45,6 +45,7 @@ struct ProfileView: View {
                     }
                     signOutButton
                 }
+                .font(.brand(.body))
             case .failed(let message):
                 VStack {
                     RetryView(title: "Couldn't load your account", message: message) {
