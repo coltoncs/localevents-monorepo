@@ -90,8 +90,8 @@ and contests are none: bingo and trivia nights are listed, not played in the app
 > has a "Report this event" link. The test account below is an author, so you can
 > try posting; please delete what you post (Manage event > Delete).
 
-Add a test account's sign-in details in App Store Connect, not here. Make it an
-author first: apply from it in the app, then approve that on the website.
+Add a test account's sign-in details in App Store Connect, not here. The
+checklist below says how to make the account.
 
 ## Launch checklist
 
@@ -122,11 +122,18 @@ holder's legal name. It can be converted to an organization later.
 
 ### 3. Reviewer's account
 
-- [ ] Create an account with an email and password
-- [ ] Apply to post events from it, then approve that on the website
-- [ ] Sign in to it on a device that has never used it. It must not ask for an
-      emailed code, because the reviewer can't read that inbox
-- [ ] Put its details in App Store Connect > App Review Information, never here
+Make it in Clerk's production dashboard, not in the app:
+
+- [ ] Users > Create user, with an email address you control, a username and a
+      long random password
+- [ ] The user's Settings tab: turn on "App review account", so Clerk never asks
+      for an emailed code (needs the Native API, which is on)
+- [ ] Public metadata: `{"role": "author"}`
+- [ ] Sign in on a phone or simulator that has never used the account. Only a
+      password should be asked for, and Profile should offer author tools
+- [ ] Test account deletion with a different, throwaway account
+- [ ] Keep the account after approval: Apple reviews every update. If a reviewer
+      deletes it, make it again before the next one
 
 ### 4. App Store Connect
 
