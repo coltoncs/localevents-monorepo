@@ -47,7 +47,8 @@ final class SmokeTests: XCTestCase {
     }
 
     private func keepScreenshot(of app: XCUIApplication, _ name: String) {
-        let screenshot = XCTAttachment(screenshot: app.screenshot())
+        // An app's own screenshot is cut off when an iPad is on its side.
+        let screenshot = XCTAttachment(screenshot: isPad ? XCUIScreen.main.screenshot() : app.screenshot())
         screenshot.name = name
         screenshot.lifetime = .keepAlways
         add(screenshot)
@@ -321,6 +322,7 @@ final class SmokeTests: XCTestCase {
             NSPredicate(format: "placeholderValue == 'Name of the event'")).firstMatch
         title.tap()
         title.typeText("New Show")
+        sleep(1)  // On iPad the form moves when the keyboard appears.
         app.buttons["Find the place"].firstMatch.tap()
         let search = placeSearch(app)
         XCTAssertTrue(search.waitForExistence(timeout: 10))
@@ -372,6 +374,7 @@ final class SmokeTests: XCTestCase {
         post.tap()
         fillIn(app, "Name of the event", "New Show")
         XCTAssertTrue(app.buttons["Choose a photo"].exists)
+        sleep(1)  // On iPad the form moves when the keyboard appears.
         app.buttons["Find the place"].firstMatch.tap()
         let search = placeSearch(app)
         XCTAssertTrue(search.waitForExistence(timeout: 10))
@@ -488,8 +491,10 @@ final class SmokeTests: XCTestCase {
         XCTAssertTrue(search.waitForNonExistence(timeout: 10))
 
         // Pins aren't elements, so this is where the first event's is drawn.
+        // The circle, and so the distance, grows with the screen: see MapViewport.
+        let scale = max(366, min(screen.frame.width, screen.frame.height) * 0.82) / 366
         screen.coordinate(withNormalizedOffset: CGVector(dx: 0.5, dy: 0.5))
-            .withOffset(CGVector(dx: -20, dy: -57)).tap()
+            .withOffset(CGVector(dx: -20 * scale, dy: -57 * scale)).tap()
         XCTAssertTrue(app.buttons["Add to calendar"].waitForExistence(timeout: 10))
         XCTAssertTrue(app.staticTexts["Full Event"].firstMatch.exists)
         keepScreenshot(of: app, "Tapped pin")
