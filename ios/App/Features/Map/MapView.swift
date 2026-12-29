@@ -31,7 +31,7 @@ struct MapView: View {
     var body: some View {
         EventMap(
             events: feed.events, searched: query.area, target: target, showsUserLocation: showsUserLocation,
-            attributionInset: isTextHuge ? 80 : 20,
+            attributionInset: 20,
             onMove: { viewport = $0 },
             onSelect: { selection = Selection(events: $0) }
         )
@@ -117,11 +117,11 @@ struct MapView: View {
 
     private var bottomControls: some View {
         HStack(alignment: .bottom, spacing: 0) {
-            // Leaves room for Mapbox's logo and button, or, when those are
-            // higher up, balances the location button.
+            // Leaves room for Mapbox's logo and button. Huge text goes above
+            // them instead, and this balances the location button.
             Color.clear.frame(width: isTextHuge ? 48 : 114, height: 48)
             Spacer(minLength: 8)
-            summary
+            summary.padding(.bottom, isTextHuge ? 56 : 0)
             Spacer(minLength: 8)
             VStack(spacing: 8) {
                 RoundButton(label: "Recenter map", icon: "scope") { show(Triangle.everywhere) }

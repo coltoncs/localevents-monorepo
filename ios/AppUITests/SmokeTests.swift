@@ -107,6 +107,7 @@ final class SmokeTests: XCTestCase {
         app.tabBars.buttons["Map"].tap()
         XCTAssertTrue(app.buttons["List 2 events"].waitForExistence(timeout: 15))
         keepScreenshot(of: app, "Largest text: Map")
+        XCTAssertFalse(app.buttons["About this map"].frame.intersects(app.buttons["List 2 events"].frame))
 
         // The rows need an account.
         let signedIn = try launch(signedInAs: "me_updated", textSize: largest)
@@ -236,10 +237,14 @@ final class SmokeTests: XCTestCase {
         hall.tap()
         let send = app.navigationBars.buttons["Post"]
         XCTAssertTrue(send.waitForExistence(timeout: 10))
+        // The place picker is still sliding away until then.
+        XCTAssertTrue(search.waitForNonExistence(timeout: 10))
         let anotherDate = app.buttons["Add another date"]
-        if !anotherDate.exists { app.swipeUp(velocity: .slow) }
+        for _ in 0..<3 where !anotherDate.exists || !anotherDate.isHittable { app.swipeUp(velocity: .slow) }
         anotherDate.tap()
-        XCTAssertTrue(app.staticTexts["Swipe left on a date to remove it."].waitForExistence(timeout: 10))
+        let addedDate = app.descendants(matching: .any).matching(
+            NSPredicate(format: "label BEGINSWITH 'Also on'")).firstMatch
+        XCTAssertTrue(addedDate.waitForExistence(timeout: 10))
         keepScreenshot(of: app, "Post an event")
         XCTAssertTrue(send.isEnabled)
         send.tap()
