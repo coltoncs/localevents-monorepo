@@ -88,6 +88,7 @@ final class SmokeTests: XCTestCase {
             if issue.auditType == .contrast, element?.identifier == "pill" { return true }
             // The system draws the search field.
             if issue.auditType == .textClipped, element?.elementType == .searchField { return true }
+            keepScreenshot(of: app, "Audit failed: \(screen)")
             XCTFail("\(screen): \(issue.compactDescription) \(issue.element?.debugDescription.prefix(200) ?? "")")
             return true  // Already reported, with the screen's name.
         }
@@ -239,12 +240,17 @@ final class SmokeTests: XCTestCase {
         XCTAssertTrue(send.waitForExistence(timeout: 10))
         // The place picker is still sliding away until then.
         XCTAssertTrue(app.searchFields["Name or address"].waitForNonExistence(timeout: 10))
-        // Out from behind the keyboard, but not as far as a swipe would go.
+        // Mid-screen, clear of the title bar and the keyboard, which only
+        // some versions of iOS bring back here.
         let anotherDate = app.buttons["Add another date"]
         let middle = app.windows.firstMatch.coordinate(withNormalizedOffset: CGVector(dx: 0.1, dy: 0.5))
-        middle.press(
-            forDuration: 0.05, thenDragTo: middle.withOffset(CGVector(dx: 0, dy: -160)),
-            withVelocity: .slow, thenHoldForDuration: 0.5)
+        for _ in 0..<4 {
+            let y = anotherDate.exists ? anotherDate.frame.midY : 600
+            if (180...480).contains(y) { break }
+            middle.press(
+                forDuration: 0.05, thenDragTo: middle.withOffset(CGVector(dx: 0, dy: min(max(330 - y, -200), 200))),
+                withVelocity: .slow, thenHoldForDuration: 0.5)
+        }
         anotherDate.tap()
         let addedDate = app.descendants(matching: .any).matching(
             NSPredicate(format: "label BEGINSWITH 'Also on'")).firstMatch
