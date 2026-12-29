@@ -94,11 +94,11 @@ holder's legal name. It can be converted to an organization later.
 - [x] Privacy policy and support pages live
 - [x] Account deletion in the app, Sign in with Apple, "Report this event"
 - [x] Encryption question answered in the build (`ITSAppUsesNonExemptEncryption`)
-- [x] Build 3 uploaded
+- [x] Build 3 uploaded, replaced by build 4 (better layout on iPhone Duo)
 
-### 2. Test build 3 through TestFlight, on a real iPhone
+### 2. Test build 4 through TestFlight, on a real iPhone
 
-- [ ] The map shows the date bar with arrows, so the build has the latest changes
+- [ ] The map shows the date bar with arrows
 - [ ] Sign in with email, and with Apple
 - [ ] Profile > Edit account
 - [ ] Post, edit and delete an event with a photo
