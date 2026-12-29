@@ -59,7 +59,8 @@ struct AppModelTests {
             UIColor.red.setFill()
             $0.fill(CGRect(x: 0, y: 0, width: 3000, height: 1500))
         }
-        let jpeg = try #require(await PhotoField.prepare(#require(image.pngData())))
+        let png = try #require(image.pngData())
+        let jpeg = try #require(await PhotoField.prepare(png))
         #expect(jpeg.prefix(3) == Data([0xFF, 0xD8, 0xFF]))
         #expect(UIImage(data: jpeg)?.size == CGSize(width: 2000, height: 1000))
         #expect(await PhotoField.prepare(Data("text".utf8)) == nil)

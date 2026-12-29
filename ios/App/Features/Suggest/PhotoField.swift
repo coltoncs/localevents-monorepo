@@ -25,8 +25,9 @@ struct PhotoField: View {
                 .frame(height: 180)
                 .clipShape(.rect(cornerRadius: 12))
         }
+        let label = url == nil ? "Choose a photo" : "Change the photo"
         PhotosPicker(selection: $item, matching: .images, preferredItemEncoding: .current) {
-            Label(url == nil ? "Choose a photo" : "Change the photo", systemImage: "photo")
+            Label(label, systemImage: "photo")
         }
         .disabled(isUploading)
         // Not a task of the row's, which would stop when it's scrolled away.
