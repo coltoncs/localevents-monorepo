@@ -23,7 +23,7 @@ and push design do not.
 | Area | Choice | Why |
 | --- | --- | --- |
 | Language and UI | Swift 6, SwiftUI, Observation, async/await | Fully native, with UIKit only where SwiftUI falls short |
-| Minimum OS | iOS 18, iPhone only | Modern SwiftUI APIs without cutting off older phones. iPad can follow |
+| Minimum OS | iOS 18, iPhone. iPad from 1.1 | Modern SwiftUI APIs without cutting off older phones |
 | Map | Mapbox | Matches the web map. Place search for suggestions and directions still use Apple Maps |
 | Auth | Clerk's iOS SDK | Same accounts as web, and the API already accepts Clerk bearer tokens |
 | Push | Go server talks directly to APNs | Removes Expo's relay from the design |
@@ -186,6 +186,44 @@ tests the app on every push.
 
 Widgets and Live Activities, AI chat, photos on suggestions, reusing
 earlier uploads in the photo picker, searching for a
-city, iPad layout, paid featuring, then Android.
+city, paid featuring, then Android. iPad and Apple Watch are in section 11.
 
 Author tools and applying to be an author moved into v1.
+
+## 11. Version 1.1: iPad and Apple Watch
+
+Status: **iPad built, watch proposed** · 2026-12-29
+
+### iPad
+
+The same app, with the tabs along the top, cards in columns, and event and
+settings pages kept to a readable width. All four orientations and any window
+size. It needs its own App Store screenshots (13-inch iPad).
+
+### Apple Watch
+
+A companion to the iPhone app, in the same App Store listing. The watch is for
+quick looks at what you've already chosen, not for browsing.
+
+| Part | What it does |
+| --- | --- |
+| Saved | Your saved events, soonest first, kept on the watch for when it's offline |
+| Tonight | Today's events in your area |
+| Event | Date, place, price and description. Save or remove it, get directions |
+| Watch face | The next saved event and its time |
+
+Left out: the map, search, posting, suggesting, and account settings.
+
+- **Sign-in:** none on the watch. Clerk's Watch Connectivity support carries it
+  over from the iPhone (`watchConnectivityEnabled` in both apps).
+- **Code:** `EventsCore` is reused as it is, with watchOS added to its
+  platforms. Mapbox doesn't support watchOS, so directions open Apple Maps.
+- **Reminders and the weekly notification:** no work. The watch already shows
+  the iPhone's notifications.
+- **Project:** a watch app target (`com.919events.app.watchkitapp`), then a
+  widget extension for the watch face, which shares saved events with the watch
+  app through an app group.
+- **Server:** no changes.
+
+Order: the watch app with Saved and Event, then Tonight, then the watch face.
+Sign-in sync and the watch face need checking on a real iPhone and watch.
