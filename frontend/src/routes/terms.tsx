@@ -23,7 +23,7 @@ function TermsPage() {
           Terms of Service
         </h1>
         <p className="mb-4 text-sm text-(--sea-ink-soft)">
-          Last updated: March 23, 2026
+          Last updated: December 29, 2026
         </p>
 
         <div className="space-y-6 text-(--sea-ink-soft) leading-7">
@@ -50,6 +50,26 @@ function TermsPage() {
               If you submit events to 919Events, you represent that the information is accurate
               to the best of your knowledge. We reserve the right to remove any content that is
               misleading, inappropriate, or violates these terms.
+            </p>
+          </div>
+
+          <div>
+            <h2 className="mb-2 text-lg font-semibold text-(--sea-ink)">Image License</h2>
+            <p>
+              You keep ownership of the images you submit. By submitting an image, you give
+              919Events a non-exclusive, worldwide, royalty-free license to host, copy, display,
+              distribute, and edit it, both to run 919Events and to market and advertise it. This
+              includes our listings and screenshots on the Apple App Store and Google Play, our
+              website, social media, emails, and paid ads. We may let the services we use for
+              these purposes, such as app stores and ad platforms, do the same on our behalf.
+            </p>
+            <p className="mt-2">
+              You confirm that you own each image or have permission to grant this license,
+              including from any recognizable people in it where that is required.
+            </p>
+            <p className="mt-2">
+              If you delete an image or your account, the license ends for new uses. Marketing
+              materials we made with the image before then may stay in use.
             </p>
           </div>
 
