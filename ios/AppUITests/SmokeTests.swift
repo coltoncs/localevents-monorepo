@@ -524,6 +524,9 @@ final class SmokeTests: XCTestCase {
     func testSearch() throws {
         let app = try launch()
         let field = app.searchFields.firstMatch
+        if hasBarsAtTheSide, tab(app, "Discover").exists, !field.exists {
+            app.swipeDown()  // Hidden at first on its short outer screen.
+        }
         XCTAssertTrue(field.waitForExistence(timeout: 15))
         field.tap()
         field.typeText("full")
