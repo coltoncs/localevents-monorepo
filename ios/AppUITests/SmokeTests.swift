@@ -88,7 +88,7 @@ final class SmokeTests: XCTestCase {
             if issue.auditType == .contrast, element?.identifier == "pill" { return true }
             // The system draws the search field.
             if issue.auditType == .textClipped, element?.elementType == .searchField { return true }
-            keepScreenshot(of: app, "Audit failed: \(screen)")
+            self.keepScreenshot(of: app, "Audit failed: \(screen)")
             XCTFail("\(screen): \(issue.compactDescription) \(issue.element?.debugDescription.prefix(200) ?? "")")
             return true  // Already reported, with the screen's name.
         }
