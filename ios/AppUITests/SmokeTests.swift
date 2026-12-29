@@ -239,10 +239,12 @@ final class SmokeTests: XCTestCase {
         XCTAssertTrue(send.waitForExistence(timeout: 10))
         // The place picker is still sliding away until then.
         XCTAssertTrue(app.searchFields["Name or address"].waitForNonExistence(timeout: 10))
-        // Out from behind the keyboard.
-        app.swipeUp(velocity: .slow)
+        // Out from behind the keyboard, but not as far as a swipe would go.
         let anotherDate = app.buttons["Add another date"]
-        for _ in 0..<3 where !anotherDate.isHittable { app.swipeDown(velocity: .slow) }
+        let middle = app.windows.firstMatch.coordinate(withNormalizedOffset: CGVector(dx: 0.1, dy: 0.5))
+        middle.press(
+            forDuration: 0.05, thenDragTo: middle.withOffset(CGVector(dx: 0, dy: -160)),
+            withVelocity: .slow, thenHoldForDuration: 0.5)
         anotherDate.tap()
         let addedDate = app.descendants(matching: .any).matching(
             NSPredicate(format: "label BEGINSWITH 'Also on'")).firstMatch
