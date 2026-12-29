@@ -61,11 +61,11 @@ struct MyEventsView: View {
                 }
                 if !upcoming.isEmpty {
                     SectionTitle("Upcoming")
-                    ForEach(upcoming) { EventLink(event: $0) }.padding(.horizontal)
+                    EventCards(events: upcoming).padding(.horizontal)
                 }
                 if !past.isEmpty {
                     SectionTitle("Past")
-                    ForEach(past.reversed()) { EventLink(event: $0) }.padding(.horizontal)
+                    EventCards(events: past.reversed()).padding(.horizontal)
                 }
             }
             .padding(.vertical)

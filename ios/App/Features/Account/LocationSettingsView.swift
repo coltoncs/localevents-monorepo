@@ -42,6 +42,7 @@ struct LocationSettingsView: View {
             }
         }
         .font(.brand(.body))
+        .readableWidth()
         .navigationTitle("Your area")
         .navigationBarTitleDisplayMode(.inline)
         .toolbar {

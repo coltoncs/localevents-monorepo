@@ -59,6 +59,7 @@ struct ApplicationView: View {
             Section("Bio") { TextField("Optional", text: $form.bio, axis: .vertical).lineLimit(3...) }
         }
         .font(.brand(.body))
+        .readableWidth()
         .disabled(isSending)
         .scrollDismissesKeyboard(.interactively)
         .toolbar {

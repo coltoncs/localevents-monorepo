@@ -72,7 +72,7 @@ struct VenueView: View {
         }
         .font(.brand(.body))
         .foregroundStyle(Theme.inkSoft)
-        .frame(maxWidth: .infinity, alignment: .leading)
+        .frame(maxWidth: 700, alignment: .leading)
     }
 
     @ViewBuilder private var events: some View {

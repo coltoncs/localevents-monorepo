@@ -79,6 +79,7 @@ struct DigestSettingsView: View {
             }
         }
         .font(.brand(.body))
+        .readableWidth()
     }
 
     // The server refuses to turn the digest on without these.

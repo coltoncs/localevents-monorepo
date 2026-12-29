@@ -23,7 +23,7 @@ struct SavedView: View {
             LazyVStack(alignment: .leading, spacing: 14) {
                 if !saved.events.isEmpty {
                     if case .failed = saved.phase {
-                        Label("Showing the copy on your phone", systemImage: "wifi.slash")
+                        Label("Showing the copy on this device", systemImage: "wifi.slash")
                             .font(.brand(.subheadline))
                             .foregroundStyle(Theme.inkSoft)
                             .padding(.horizontal)

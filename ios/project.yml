@@ -45,9 +45,7 @@ targets:
     settings:
       base:
         PRODUCT_BUNDLE_IDENTIFIER: com.919events.app
-        # iPhone only. Must be set here: XcodeGen gives each target its own
-        # value, iPhone and iPad, which wins over the project's.
-        TARGETED_DEVICE_FAMILY: "1"
+        TARGETED_DEVICE_FAMILY: "1,2"  # iPhone and iPad
         ASSETCATALOG_COMPILER_APPICON_NAME: AppIcon
         # Colors are defined in Theme.swift.
         ASSETCATALOG_COMPILER_GLOBAL_ACCENT_COLOR_NAME: ""
@@ -60,6 +58,12 @@ targets:
         UILaunchScreen:
           UIColorName: LaunchBackground
         UISupportedInterfaceOrientations: [UIInterfaceOrientationPortrait]
+        # Apple requires all four on iPad, where windows can be any size.
+        UISupportedInterfaceOrientations~ipad:
+          - UIInterfaceOrientationPortrait
+          - UIInterfaceOrientationPortraitUpsideDown
+          - UIInterfaceOrientationLandscapeLeft
+          - UIInterfaceOrientationLandscapeRight
         NSLocationWhenInUseUsageDescription: Shows events near you on the map.
         UIAppFonts:
           - SpaceGrotesk-Regular.ttf

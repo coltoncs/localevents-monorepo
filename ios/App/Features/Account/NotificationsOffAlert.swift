@@ -18,7 +18,7 @@ private struct NotificationsOffAlert: ViewModifier {
             }
             Button("Cancel", role: .cancel) {}
         } message: {
-            Text("Turn on notifications for 919events in your iPhone's Settings, then try again.")
+            Text("Turn on notifications for 919events in the Settings app, then try again.")
         }
     }
 }

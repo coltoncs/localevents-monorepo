@@ -4,6 +4,7 @@ import SwiftUI
 struct EventView: View {
     @Environment(AppModel.self) private var app
     @Environment(\.dismiss) private var dismiss
+    @Environment(\.horizontalSizeClass) private var width
     @State private var event: Event
     @State private var otherDates: [Event] = []
     @State private var isGone = false
@@ -33,7 +34,7 @@ struct EventView: View {
             if isGone {
                 EventGoneView()
             } else {
-                ScrollView { details }
+                ScrollView { details }.readableWidth()
             }
         }
         .frame(maxWidth: .infinity, maxHeight: .infinity)
@@ -66,8 +67,8 @@ struct EventView: View {
     private var details: some View {
         VStack(alignment: .leading, spacing: 20) {
             if let url = event.imageURL.flatMap(URL.init(string:)) {
-                EventImage(url: url, width: 440)
-                    .frame(height: 240)
+                EventImage(url: url, width: 700)
+                    .frame(height: width == .regular ? 340 : 240)
                     .clipShape(.rect(cornerRadius: 16))
             }
             VStack(alignment: .leading, spacing: 8) {

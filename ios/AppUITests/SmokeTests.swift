@@ -207,6 +207,42 @@ final class SmokeTests: XCTestCase {
     }
     #endif
 
+    func testIPad() throws {
+        guard UIDevice.current.userInterfaceIdiom == .pad else { throw XCTSkip("Not an iPad") }
+        defer { XCUIDevice.shared.orientation = .portrait }
+        for (orientation, name) in [(UIDeviceOrientation.landscapeLeft, "Landscape"), (.portrait, "Portrait")] {
+            XCUIDevice.shared.orientation = orientation
+            let app = try launch(signedInAs: "me_updated", saved: "saved")
+            let card = app.buttons.matching(NSPredicate(format: "label CONTAINS 'Full Event'")).firstMatch
+            XCTAssertTrue(card.waitForExistence(timeout: 15))
+            let screen = app.windows.firstMatch.frame
+            XCTAssertEqual(screen.width > screen.height, name == "Landscape")
+            keepScreenshot(of: app, "iPad \(name) Discover")
+            tab(app, "Map").tap()
+            XCTAssertTrue(app.buttons["List 2 events"].waitForExistence(timeout: 15))
+            XCTAssertFalse(app.buttons["Search this area"].exists)
+            XCTAssertEqual(app.buttons["List 2 events"].frame.midX, screen.midX, accuracy: 1)
+            keepScreenshot(of: app, "iPad \(name) Map")
+            tab(app, "Profile").tap()
+            let username = app.staticTexts["Username"]
+            XCTAssertTrue(username.waitForExistence(timeout: 10))
+            keepScreenshot(of: app, "iPad \(name) Profile")
+            tab(app, "Discover").tap()
+            card.tap()
+            XCTAssertTrue(app.buttons["Add to calendar"].waitForExistence(timeout: 10))
+            sleep(1)
+            keepScreenshot(of: app, "iPad \(name) Event")
+            // A readable column in the middle.
+            let tickets = app.descendants(matching: .any).matching(
+                NSPredicate(format: "label == 'Get tickets'")).firstMatch.frame
+            XCTAssertLessThanOrEqual(tickets.width, 701)
+            XCTAssertEqual(tickets.midX, screen.midX, accuracy: 1)
+            app.buttons["Contract Hall"].firstMatch.tap()
+            XCTAssertTrue(app.staticTexts["Upcoming events"].waitForExistence(timeout: 10))
+            keepScreenshot(of: app, "iPad \(name) Venue")
+        }
+    }
+
     func testFindAnEventAndItsVenue() throws {
         let app = try launch()
         let card = app.buttons.matching(NSPredicate(format: "label CONTAINS 'Full Event'")).firstMatch

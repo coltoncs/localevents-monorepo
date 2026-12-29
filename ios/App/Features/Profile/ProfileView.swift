@@ -35,6 +35,7 @@ struct ProfileView: View {
                 if app.isSignedIn { leaving }
             }
             .font(.brand(.body))
+            .readableWidth()
             .navigationTitle("Profile")
             .eventDestinations(api: app.api)
             .navigationDestination(for: Page.self) { page in
