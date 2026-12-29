@@ -63,7 +63,18 @@ final class SmokeTests: XCTestCase {
         #endif
     }
 
+    private var isPad: Bool { UIDevice.current.userInterfaceIdiom == .pad }
+
     private func tab(_ app: XCUIApplication, _ name: String) -> XCUIElement {
+        if isPad {
+            // The tabs are in the middle of the top edge, but not a tab bar.
+            let matches = app.buttons.matching(NSPredicate(format: "label == %@", name))
+            _ = matches.firstMatch.waitForExistence(timeout: 15)
+            let middle = app.windows.firstMatch.frame.midX
+            return matches.allElementsBoundByIndex.first {
+                $0.frame.midY < 70 && abs($0.frame.midX - middle) < 180
+            } ?? matches.firstMatch
+        }
         guard hasBarsAtTheSide else { return app.tabBars.buttons[name] }
         // The tabs come after everything else, such as an event's "Saved" button.
         _ = app.buttons[name].firstMatch.waitForExistence(timeout: 15)
@@ -74,6 +85,12 @@ final class SmokeTests: XCTestCase {
     private func barButton(_ app: XCUIApplication, _ name: String, in bar: String? = nil) -> XCUIElement {
         if hasBarsAtTheSide { return app.buttons[name].firstMatch }
         return bar.map { app.navigationBars[$0].buttons[name] } ?? app.navigationBars.buttons[name]
+    }
+
+    /// The one for places. Discover's own can stay on screen behind the form.
+    private func placeSearch(_ app: XCUIApplication) -> XCUIElement {
+        app.searchFields.matching(
+            NSPredicate(format: "placeholderValue != 'Search events and venues'")).firstMatch
     }
 
     /// Apple's own checks: labels, contrast, tap sizes and text that's cut off.
@@ -96,7 +113,7 @@ final class SmokeTests: XCTestCase {
     }
 
     private func audit(_ app: XCUIApplication, _ screen: String) throws {
-        let tabBar = hasBarsAtTheSide ? tab(app, "Discover").frame : app.tabBars.firstMatch.frame
+        let tabBar = hasBarsAtTheSide || isPad ? tab(app, "Discover").frame : app.tabBars.firstMatch.frame
         // It reports text that does resize, and different text each run.
         // testLargestText measures it instead.
         try app.performAccessibilityAudit(for: .all.subtracting(.dynamicType)) { issue in
@@ -105,7 +122,8 @@ final class SmokeTests: XCTestCase {
             // shades what's just above it. The audit names no element for some
             // of that text. ThemeTests checks the real colors.
             let isBehindTabBar = element.map {
-                self.hasBarsAtTheSide ? $0.frame.maxX > tabBar.minX - 40 : $0.frame.maxY > tabBar.minY - 40
+                if self.isPad { return $0.frame.minY < tabBar.maxY + 40 }
+                return self.hasBarsAtTheSide ? $0.frame.maxX > tabBar.minX - 40 : $0.frame.maxY > tabBar.minY - 40
             } ?? true
             // Apple's own gray for section headers, which is just under the limit.
             let isSystemGray = issue.compactDescription == "Contrast nearly passed"
@@ -304,7 +322,7 @@ final class SmokeTests: XCTestCase {
         title.tap()
         title.typeText("New Show")
         app.buttons["Find the place"].firstMatch.tap()
-        let search = app.searchFields.firstMatch
+        let search = placeSearch(app)
         XCTAssertTrue(search.waitForExistence(timeout: 10))
         search.tap()
         search.typeText("contract")
@@ -355,7 +373,7 @@ final class SmokeTests: XCTestCase {
         fillIn(app, "Name of the event", "New Show")
         XCTAssertTrue(app.buttons["Choose a photo"].exists)
         app.buttons["Find the place"].firstMatch.tap()
-        let search = app.searchFields.firstMatch
+        let search = placeSearch(app)
         XCTAssertTrue(search.waitForExistence(timeout: 10))
         search.tap()
         search.typeText("contract")
