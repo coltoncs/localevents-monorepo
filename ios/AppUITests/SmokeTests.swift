@@ -145,7 +145,6 @@ final class SmokeTests: XCTestCase {
             continueAfterFailure = true
             let card = app.buttons.matching(NSPredicate(format: "label CONTAINS 'Full Event'")).firstMatch
             XCTAssertTrue(card.waitForExistence(timeout: 15))
-            print("FOLD", name, app.windows.firstMatch.frame)
             keepScreenshot(of: app, "\(name) Discover")
             for tab in ["Map", "Saved", "Profile"] {
                 app.buttons[tab].firstMatch.tap()
@@ -153,7 +152,6 @@ final class SmokeTests: XCTestCase {
                 sleep(1)
                 keepScreenshot(of: app, "\(name) \(tab)")
                 if tab == "Map" {
-                    print("FOLDTREE", app.debugDescription)
                     app.buttons["List 2 events"].tap()
                     sleep(1)
                     keepScreenshot(of: app, "\(name) Map list")
