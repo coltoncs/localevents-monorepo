@@ -65,9 +65,10 @@ final class SmokeTests: XCTestCase {
 
     private func tab(_ app: XCUIApplication, _ name: String) -> XCUIElement {
         guard hasBarsAtTheSide else { return app.tabBars.buttons[name] }
-        let icons = ["Discover": "sparkles", "Map": "map", "Saved": "bookmark", "Profile": "person.crop.circle"]
-        return app.buttons.matching(
-            NSPredicate(format: "label == %@ AND identifier BEGINSWITH %@", name, icons[name]!)).firstMatch
+        // The tabs come after everything else, such as an event's "Saved" button.
+        _ = app.buttons[name].firstMatch.waitForExistence(timeout: 15)
+        let matches = app.buttons.matching(NSPredicate(format: "label == %@", name))
+        return matches.element(boundBy: max(matches.count - 1, 0))
     }
 
     private func barButton(_ app: XCUIApplication, _ name: String) -> XCUIElement {
@@ -94,7 +95,7 @@ final class SmokeTests: XCTestCase {
     }
 
     private func audit(_ app: XCUIApplication, _ screen: String) throws {
-        let tabBar = app.tabBars.firstMatch.frame
+        let tabBar = hasBarsAtTheSide ? tab(app, "Discover").frame : app.tabBars.firstMatch.frame
         // It reports text that does resize, and different text each run.
         // testLargestText measures it instead.
         try app.performAccessibilityAudit(for: .all.subtracting(.dynamicType)) { issue in
@@ -102,7 +103,9 @@ final class SmokeTests: XCTestCase {
             // Scrolled content shows faintly through the tab bar, which also
             // shades what's just above it. The audit names no element for some
             // of that text. ThemeTests checks the real colors.
-            let isBehindTabBar = element.map { $0.frame.maxY > tabBar.minY - 40 } ?? true
+            let isBehindTabBar = element.map {
+                self.hasBarsAtTheSide ? $0.frame.maxX > tabBar.minX - 40 : $0.frame.maxY > tabBar.minY - 40
+            } ?? true
             // Apple's own gray for section headers, which is just under the limit.
             let isSystemGray = issue.compactDescription == "Contrast nearly passed"
             if issue.auditType == .contrast, isBehindTabBar || isSystemGray { return true }
