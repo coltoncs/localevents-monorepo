@@ -199,8 +199,14 @@ final class SmokeTests: XCTestCase {
         XCTAssertFalse(about.frame.intersects(list.frame))
         XCTAssertFalse(about.frame.intersects(app.buttons["Show my location"].frame))
 
-        // Pins aren't elements, so this is where the first event's is drawn.
         let screen = app.windows.firstMatch
+        screen.swipeLeft()
+        let search = app.buttons["Search this area"]
+        XCTAssertTrue(search.waitForExistence(timeout: 10))
+        app.buttons["Recenter map"].tap()
+        XCTAssertTrue(search.waitForNonExistence(timeout: 10))
+
+        // Pins aren't elements, so this is where the first event's is drawn.
         screen.coordinate(withNormalizedOffset: CGVector(dx: 0.5, dy: 0.5))
             .withOffset(CGVector(dx: -21, dy: -61)).tap()
         XCTAssertTrue(app.buttons["Add to calendar"].waitForExistence(timeout: 10))

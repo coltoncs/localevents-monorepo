@@ -41,8 +41,6 @@ final class PinMap {
                 mapStyle: nil,
                 mapOptions: Self.options,
                 cameraOptions: CameraOptions(center: CLLocationCoordinate2D(center), zoom: zoom)))
-        view.gestures.options.pitchEnabled = false
-        view.gestures.options.rotateEnabled = false
         view.ornaments.options.scaleBar.visibility = .hidden
         view.ornaments.options.compass.visibility = .hidden
         // Side by side. Mapbox requires both, and the button is where people
@@ -76,6 +74,8 @@ final class PinMap {
         didSet {
             view.gestures.options.panEnabled = !isStill
             view.gestures.options.pinchEnabled = !isStill
+            view.gestures.options.rotateEnabled = !isStill
+            view.gestures.options.pitchEnabled = !isStill
             view.gestures.options.doubleTapToZoomInEnabled = !isStill
             view.gestures.options.doubleTouchToZoomOutEnabled = !isStill
             view.gestures.options.quickZoomEnabled = !isStill
@@ -101,8 +101,10 @@ final class PinMap {
         }
     }
 
+    /// Also levels the map and turns north up.
     func move(to center: EventsCore.Coordinate, zoom: Double) {
-        view.camera.fly(to: CameraOptions(center: CLLocationCoordinate2D(center), zoom: zoom), duration: 1)
+        let camera = CameraOptions(center: CLLocationCoordinate2D(center), zoom: zoom, bearing: 0, pitch: 0)
+        view.camera.fly(to: camera, duration: 1)
     }
 
     // MARK: Private
@@ -232,8 +234,11 @@ final class PinMap {
         settling = Task { [weak self] in
             try? await Task.sleep(for: .milliseconds(200))
             guard !Task.isCancelled, let self, !view.bounds.isEmpty else { return }
-            let bounds = view.mapboxMap.coordinateBounds(for: view.bounds)
-            let center = view.mapboxMap.cameraState.center
+            let camera = view.mapboxMap.cameraState
+            let center = camera.center
+            // As if level, because a tilted map reaches far into the distance.
+            let bounds = view.mapboxMap.coordinateBounds(
+                for: CameraOptions(center: center, zoom: camera.zoom, bearing: 0, pitch: 0))
             onMove(MapViewport(
                 center: .init(latitude: center.latitude, longitude: center.longitude),
                 latitudeDelta: bounds.northeast.latitude - bounds.southwest.latitude,

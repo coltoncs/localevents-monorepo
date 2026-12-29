@@ -103,8 +103,11 @@ struct MapView: View {
             Spacer()
             summary
             Spacer()
-            RoundButton(label: "Show my location", icon: "location", isBusy: isLocating) {
-                Task { await locate() }
+            VStack(spacing: 8) {
+                RoundButton(label: "Recenter map", icon: "scope", action: recenter)
+                RoundButton(label: "Show my location", icon: "location", isBusy: isLocating) {
+                    Task { await locate() }
+                }
             }
         }
         .padding()
@@ -138,6 +141,12 @@ struct MapView: View {
                 }
             }
         }
+    }
+
+    /// Back to the starting view. The day and other filters stay.
+    private func recenter() {
+        target = .init(area: Triangle.everywhere)
+        query.area = Triangle.everywhere
     }
 
     // MARK: Location
