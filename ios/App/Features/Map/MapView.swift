@@ -96,6 +96,11 @@ struct MapView: View {
                 ) { isFiltering = true }
                 .padding(.trailing)
             }
+            if let day = query.dates.singleDay() {
+                DayStepper(
+                    day: day, previous: query.dates.moved(byDays: -1), next: query.dates.moved(byDays: 1)
+                ) { query.dates = $0 }
+            }
             if let viewport, viewport.needsSearch(after: query.area, isCapped: feed.isCapped) {
                 Button("Search this area") { query.area = viewport.searchArea }
                     .buttonStyle(.primary)
@@ -106,9 +111,10 @@ struct MapView: View {
         .padding(.vertical, 8)
     }
 
-    /// Filters that the date buttons don't already show.
+    /// Filters that the date controls don't already show.
     private var hasOtherFilters: Bool {
-        !query.categories.isEmpty || !DateFilter.presets.contains(query.dates)
+        !query.categories.isEmpty
+            || (!DateFilter.presets.contains(query.dates) && query.dates.singleDay() == nil)
     }
 
     private var bottomControls: some View {
@@ -192,6 +198,48 @@ struct MapView: View {
             locationProblem = error
             if error == .outsideTheTriangle { target = .init(area: Triangle.everywhere) }
         }
+    }
+}
+
+/// Goes a day back or forward, like the web's map.
+private struct DayStepper: View {
+    let day: Date
+    let previous: DateFilter?
+    let next: DateFilter?
+    let onChange: (DateFilter) -> Void
+    /// Fits the longest day, so the buttons stay put while tapping.
+    @ScaledMetric(relativeTo: .subheadline) private var dayWidth = 92
+
+    var body: some View {
+        HStack(spacing: 0) {
+            button("Previous day", icon: "chevron.left", to: previous)
+            Text(day.formatted(style))
+                .font(.brand(.subheadline, .medium))
+                .foregroundStyle(Theme.ink)
+                .frame(minWidth: dayWidth)
+            button("Next day", icon: "chevron.right", to: next)
+        }
+        .background(Theme.surface, in: .capsule)
+        .overlay { Capsule().strokeBorder(Theme.line) }
+    }
+
+    private var style: Date.FormatStyle {
+        Date.FormatStyle(calendar: .eastern, timeZone: Calendar.eastern.timeZone)
+            .weekday(.abbreviated).month(.abbreviated).day()
+    }
+
+    private func button(_ label: String, icon: String, to dates: DateFilter?) -> some View {
+        Button { if let dates { onChange(dates) } } label: {
+            Image(systemName: icon)
+                .font(.subheadline.weight(.semibold))
+                .dynamicTypeSize(...DynamicTypeSize.xxxLarge)
+                .foregroundStyle(dates == nil ? Theme.inkSoft.opacity(0.4) : Theme.link)
+                .frame(width: 48, height: 44)
+                .contentShape(.rect)
+        }
+        .buttonStyle(.plain)
+        .disabled(dates == nil)
+        .accessibilityLabel(label)
     }
 }
 

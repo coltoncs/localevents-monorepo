@@ -37,4 +37,28 @@ public enum DateFilter: Hashable, Sendable {
             return (min(first, last), max(first, last))
         }
     }
+
+    /// The day shown, if it's only one.
+    public func singleDay(now: Date = .now) -> Date? {
+        guard let days = days(now: now), Calendar.eastern.isDate(days.first, inSameDayAs: days.last) else {
+            return nil
+        }
+        return days.first
+    }
+
+    /// The day before or after the one shown. Nil for days that are over, and
+    /// when more than one day is shown.
+    public func moved(byDays count: Int, now: Date = .now) -> DateFilter? {
+        let calendar = Calendar.eastern
+        guard let day = singleDay(now: now).map(calendar.startOfDay),
+              let next = calendar.date(byAdding: .day, value: count, to: day)
+        else { return nil }
+        let daysAhead = calendar.dateComponents([.day], from: calendar.startOfDay(for: now), to: next).day ?? 0
+        return switch daysAhead {
+        case ..<0: nil
+        case 0: .today
+        case 1: .tomorrow
+        default: .range(next, next)
+        }
+    }
 }

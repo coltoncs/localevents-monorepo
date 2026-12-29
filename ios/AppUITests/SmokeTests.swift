@@ -335,6 +335,24 @@ final class SmokeTests: XCTestCase {
         // In line with the other controls.
         XCTAssertEqual(about.frame.midY, location.frame.midY, accuracy: 6)
 
+        // The day before today is over.
+        let previousDay = app.buttons["Previous day"], nextDay = app.buttons["Next day"]
+        XCTAssertFalse(previousDay.isEnabled)
+        nextDay.tap()
+        XCTAssertTrue(app.buttons["Tomorrow"].isSelected)
+        nextDay.tap()
+        XCTAssertFalse(app.buttons["Tomorrow"].isSelected)
+        XCTAssertTrue(list.waitForExistence(timeout: 10))
+        keepScreenshot(of: app, "Two days ahead")
+        previousDay.tap()
+        previousDay.tap()
+        XCTAssertTrue(app.buttons["Today"].isSelected)
+        XCTAssertFalse(previousDay.isEnabled)
+        app.buttons["Any time"].tap()
+        XCTAssertTrue(nextDay.waitForNonExistence(timeout: 10))
+        app.buttons["Today"].tap()
+        XCTAssertTrue(list.waitForExistence(timeout: 10))
+
         let screen = app.windows.firstMatch
         screen.swipeLeft()
         let search = app.buttons["Search this area"]

@@ -29,6 +29,23 @@ struct DateFilterTests {
         #expect(try days(.weekend, on: today) == expected)
     }
 
+    @Test func movesOneDayAtATime() throws {
+        // Daylight saving time starts on March 14, 2027.
+        let now = try #require(JSON.parseDate("2027-03-12T21:00:00-05:00"))
+        var filter = DateFilter.today
+        for expected in ["2027-03-13", "2027-03-14", "2027-03-15", "2027-03-16"] {
+            filter = try #require(filter.moved(byDays: 1, now: now))
+            #expect(EventQuery.day(try #require(filter.singleDay(now: now))) == expected)
+        }
+        for _ in 0..<3 { filter = try #require(filter.moved(byDays: -1, now: now)) }
+        #expect(filter == .tomorrow)
+        #expect(filter.moved(byDays: -1, now: now) == .today)
+        #expect(DateFilter.today.moved(byDays: -1, now: now) == nil)
+        for several in [DateFilter.any, .weekend, .nextSevenDays] {
+            #expect(several.moved(byDays: 1, now: now) == nil)
+        }
+    }
+
     @Test func rangeInEitherOrder() throws {
         let first = Date(timeIntervalSince1970: 0), last = Date(timeIntervalSince1970: 1_000_000)
         #expect(try #require(DateFilter.range(last, first).days()) == (first, last))
