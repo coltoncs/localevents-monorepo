@@ -214,6 +214,11 @@ func (h *ImageHandler) Delete(w http.ResponseWriter, r *http.Request) {
 		http.Error(w, `{"error":"image not found"}`, http.StatusNotFound)
 		return
 	}
+	// Before the file goes: the query below only protects the row.
+	if image.UserID != user.ID {
+		http.Error(w, `{"error":"image not found"}`, http.StatusNotFound)
+		return
+	}
 
 	// Delete from R2
 	_, _ = h.r2.Client().DeleteObject(context.Background(), &s3.DeleteObjectInput{

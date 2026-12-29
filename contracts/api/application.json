@@ -1,0 +1,13 @@
+{
+  "Bio": "",
+  "ClerkID": "user_contract",
+  "Email": "pat@example.com",
+  "Experience": "I book shows at Contract Hall.",
+  "FullName": "Pat Lee",
+  "ID": "ffffffff-ffff-4fff-8fff-ffffffffffff",
+  "ReviewNotes": null,
+  "ReviewedAt": null,
+  "ReviewedBy": null,
+  "Status": "pending",
+  "SubmittedAt": "2026-01-02T03:04:05.678901Z"
+}

@@ -27,6 +27,14 @@ func NewUserHandler(q *store.Queries) *UserHandler {
 	return &UserHandler{queries: q}
 }
 
+// meResponse adds the role, which only Clerk stores, so that the iOS app knows
+// whether to offer posting events. It's just for display: every request that
+// needs a role checks it again.
+type meResponse struct {
+	store.User
+	Role middleware.Role
+}
+
 func (h *UserHandler) GetMe(w http.ResponseWriter, r *http.Request) {
 	clerkID := middleware.GetClerkUserID(r.Context())
 	if clerkID == "" {
@@ -38,6 +46,7 @@ func (h *UserHandler) GetMe(w http.ResponseWriter, r *http.Request) {
 	// Clerk profile UI are reflected in our denormalized columns on next load.
 	var email pgtype.Text
 	var username pgtype.Text
+	role := middleware.RoleUser
 	cu, err := clerkuser.Get(r.Context(), clerkID)
 	if account.IsClerkNotFound(err) {
 		// The account was deleted but this session token hasn't expired yet.
@@ -46,6 +55,7 @@ func (h *UserHandler) GetMe(w http.ResponseWriter, r *http.Request) {
 		return
 	}
 	if err == nil {
+		role = middleware.RoleOf(cu)
 		if cu.PrimaryEmailAddressID != nil {
 			for _, ea := range cu.EmailAddresses {
 				if ea.ID == *cu.PrimaryEmailAddressID {
@@ -70,7 +80,7 @@ func (h *UserHandler) GetMe(w http.ResponseWriter, r *http.Request) {
 	}
 
 	w.Header().Set("Content-Type", "application/json")
-	json.NewEncoder(w).Encode(user)
+	json.NewEncoder(w).Encode(meResponse{User: user, Role: role})
 }
 
 // clerkDisplayName derives a display name from a Clerk user, preferring the
@@ -141,8 +151,11 @@ func (h *UserHandler) UpdateMe(w http.ResponseWriter, r *http.Request) {
 		return
 	}
 
+	// The settings are saved, so a failed lookup only means a plain user.
+	role, _ := middleware.GetUserRole(r.Context(), clerkID)
+
 	w.Header().Set("Content-Type", "application/json")
-	json.NewEncoder(w).Encode(updated)
+	json.NewEncoder(w).Encode(meResponse{User: updated, Role: role})
 }
 
 func (h *UserHandler) ListMyEvents(w http.ResponseWriter, r *http.Request) {

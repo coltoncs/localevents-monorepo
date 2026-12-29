@@ -42,8 +42,9 @@ func (h *ApplicationHandler) Submit(w http.ResponseWriter, r *http.Request) {
 		return
 	}
 
-	if req.FullName == "" || req.Email == "" || req.Bio == "" || req.Experience == "" {
-		http.Error(w, `{"error":"all fields are required"}`, http.StatusBadRequest)
+	// The bio is optional.
+	if req.FullName == "" || req.Email == "" || req.Experience == "" {
+		http.Error(w, `{"error":"name, email and experience are required"}`, http.StatusBadRequest)
 		return
 	}
 

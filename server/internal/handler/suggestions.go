@@ -29,7 +29,7 @@ var allowedEventFields = map[string]bool{
 	"address": true, "city": true, "state": true, "zip": true,
 	"latitude": true, "longitude": true,
 	"start_time": true, "end_time": true, "categories": true,
-	"genre": true,
+	"genre":     true,
 	"image_url": true, "ticket_url": true,
 	"price_min": true, "price_max": true, "is_free": true,
 }
@@ -528,6 +528,7 @@ func (h *SuggestionHandler) applyEventChanges(r *http.Request, targetID pgtype.U
 		StartTime:   event.StartTime,
 		EndTime:     event.EndTime,
 		Categories:  event.Categories,
+		Genre:       event.Genre,
 		ImageUrl:    event.ImageUrl,
 		TicketUrl:   event.TicketUrl,
 		PriceMin:    event.PriceMin,

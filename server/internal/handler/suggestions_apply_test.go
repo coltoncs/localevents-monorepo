@@ -21,7 +21,7 @@ func TestApplyEventChanges_Venue(t *testing.T) {
 		t.Fatal(err)
 	}
 	event, err := q.CreateEvent(ctx, store.CreateEventParams{
-		Source: "user", Title: "Show", VenueName: text("Old Hall"), VenueID: venue.ID, Latitude: 35.9, Longitude: -78.8,
+		Source: "user", Title: "Show", Genre: []string{"Rock"}, VenueName: text("Old Hall"), VenueID: venue.ID, Latitude: 35.9, Longitude: -78.8,
 		StartTime: pgtype.Timestamptz{Time: time.Now().Add(time.Hour), Valid: true},
 	})
 	if err != nil {
@@ -54,6 +54,9 @@ func TestApplyEventChanges_Venue(t *testing.T) {
 	}
 	if moved.Title != "Show" {
 		t.Errorf("title changed to %q", moved.Title)
+	}
+	if len(moved.Genre) != 1 || moved.Genre[0] != "Rock" {
+		t.Errorf("genre changed to %v", moved.Genre)
 	}
 }
 

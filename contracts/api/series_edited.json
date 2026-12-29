@@ -1,0 +1,38 @@
+[
+  {
+    "Address": "1 Main St",
+    "Categories": [
+      "Music"
+    ],
+    "City": "Durham",
+    "CreatedAt": "2026-01-02T03:04:05.678901Z",
+    "Description": "<p>Loud</p>",
+    "EndTime": "2099-06-13T02:30:00Z",
+    "ExternalID": null,
+    "FeaturedAt": "2026-01-02T03:04:05.678901Z",
+    "FeaturedBy": "00000000-0000-4000-8000-000000000001",
+    "Genre": [
+      "Rock"
+    ],
+    "ID": "00000000-0000-4000-8000-000000000004",
+    "ImageUrl": "https://img.test/b.jpg",
+    "IsFeatured": true,
+    "IsFree": false,
+    "Latitude": 35.994,
+    "Longitude": -78.8986,
+    "ManuallyEdited": true,
+    "PriceMax": 25.00,
+    "PriceMin": 19.99,
+    "SeriesID": "00000000-0000-4000-8000-000000000003",
+    "Source": "user",
+    "StartTime": "2099-06-12T23:30:00Z",
+    "State": "NC",
+    "SubmittedBy": "00000000-0000-4000-8000-000000000001",
+    "TicketUrl": "https://tickets.test/a",
+    "Title": "New Show",
+    "UpdatedAt": "2026-01-02T03:04:05.678901Z",
+    "VenueID": "00000000-0000-4000-8000-000000000002",
+    "VenueName": "Contract Hall",
+    "Zip": "27701"
+  }
+]

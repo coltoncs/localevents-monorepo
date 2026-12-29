@@ -42,8 +42,8 @@ var update = flag.Bool("update", false, "rewrite contracts/api from the current 
 const contractClerkID = "user_contract"
 
 // signIn stubs Clerk's API and returns a session token the real auth
-// middleware accepts.
-func signIn(t *testing.T) string {
+// middleware accepts. The account has whatever role is set at the time.
+func signIn(t *testing.T, role *string) string {
 	t.Helper()
 	key, err := rsa.GenerateKey(rand.Reader, 2048)
 	if err != nil {
@@ -58,7 +58,7 @@ func signIn(t *testing.T) string {
 				b64(key.N.Bytes()), b64(big.NewInt(int64(key.E)).Bytes()))
 			return
 		}
-		fmt.Fprintf(w, `{"id":%q,"object":"user","username":"raleigh_fan"}`, contractClerkID)
+		fmt.Fprintf(w, `{"id":%q,"object":"user","username":"raleigh_fan","public_metadata":{"role":%q}}`, contractClerkID, *role)
 	}))
 	prev := clerk.GetBackend()
 	clerk.SetBackend(clerk.NewBackend(&clerk.BackendConfig{
@@ -114,7 +114,8 @@ func normalize(v any, ids map[string]string) any {
 
 func TestAPIContract(t *testing.T) {
 	ctx, q := testutil.NewTx(t)
-	token := signIn(t)
+	role := "user"
+	token := signIn(t, &role)
 
 	must := func(err error) {
 		t.Helper()
@@ -158,13 +159,27 @@ func TestAPIContract(t *testing.T) {
 	})
 	must(err)
 
+	// Corrections waiting for the event's author.
+	suggest := func(changes string) store.EditSuggestion {
+		s, err := q.CreateEditSuggestion(ctx, store.CreateEditSuggestionParams{
+			TargetType: "event", TargetID: full.ID, Action: "edit", ProposedChanges: []byte(changes),
+		})
+		must(err)
+		return s
+	}
+	correction := suggest(`{"title":"Fuller Event","start_time":"2099-06-13T00:00:00Z","end_time":null,"categories":["Music"],
+		"price_min":19.99,"is_free":false,"latitude":35.8,"longitude":-78.7,"description":"<p>Louder</p>"}`)
+	mistake := suggest(`{"title":"Empty Event"}`)
+
 	str := func(id pgtype.UUID) string { return uuid.UUID(id.Bytes).String() }
 	ids := map[string]string{
-		str(user.ID):    "00000000-0000-4000-8000-000000000001",
-		str(venue.ID):   "00000000-0000-4000-8000-000000000002",
-		str(series):     "00000000-0000-4000-8000-000000000003",
-		str(full.ID):    "00000000-0000-4000-8000-000000000004",
-		str(minimal.ID): "00000000-0000-4000-8000-000000000005",
+		str(user.ID):       "00000000-0000-4000-8000-000000000001",
+		str(venue.ID):      "00000000-0000-4000-8000-000000000002",
+		str(series):        "00000000-0000-4000-8000-000000000003",
+		str(full.ID):       "00000000-0000-4000-8000-000000000004",
+		str(minimal.ID):    "00000000-0000-4000-8000-000000000005",
+		str(correction.ID): "00000000-0000-4000-8000-000000000006",
+		str(mistake.ID):    "00000000-0000-4000-8000-000000000007",
 	}
 
 	api := router.New(q, nil, &config.Config{IOSMinVersion: "1.0.0"}, &notifier.Runner{}, nil, nil, nil, nil, nil)
@@ -172,11 +187,17 @@ func TestAPIContract(t *testing.T) {
 	const near = "lat=35.9&lng=-78.8&radius=25"
 	const day = "&date=2099-06-12"
 	deviceToken := strings.Repeat("ab", 32)
+	newEvent := `{"title":"New Show","venue_name":"Contract Hall","venue_id":"` + str(venue.ID) + `",
+		"address":"1 Main St","city":"Durham","state":"NC","zip":"27701","latitude":35.994,"longitude":-78.8986,
+		"start_time":"2099-06-12T23:30:00Z","end_time":"2099-06-13T02:30:00Z","categories":["Music"],"genre":["Rock"],
+		"description":"<p>Loud</p>","image_url":"https://img.test/b.jpg","ticket_url":"https://tickets.test/a",
+		"is_free":false,"price_min":19.99,"price_max":25}`
 	// Requests run in order and share state.
 	for _, c := range []struct {
 		name, method, path, body string
 		public                   bool
 		status                   int
+		role                     string
 	}{
 		{name: "app_config", path: "/api/app-config", public: true},
 		{name: "events", path: "/api/events?" + near + day, public: true},
@@ -220,6 +241,29 @@ func TestAPIContract(t *testing.T) {
 		// No body to pin, but the app relies on the status.
 		{name: "", method: "POST", path: "/api/me/event-views/" + str(full.ID), status: 204},
 		{name: "", method: "DELETE", path: "/api/me/saved/" + str(full.ID), status: 204},
+
+		{name: "application_none", path: "/api/me/application", status: 404},
+		{name: "", method: "POST", path: "/api/author-applications", status: 400, body: `{"full_name":"Pat","email":"pat@example.com"}`},
+		{name: "application", method: "POST", path: "/api/author-applications", status: 201,
+			body: `{"full_name":"Pat Lee","email":"pat@example.com","bio":"","experience":"I book shows at Contract Hall."}`},
+		{name: "application", path: "/api/me/application"},
+		{name: "", method: "POST", path: "/api/events", body: newEvent, status: 403},
+
+		{name: "me_author", path: "/api/me", role: "author"},
+		{name: "event_created", method: "POST", path: "/api/events", body: newEvent, status: 201, role: "author"},
+		{name: "my_events", path: "/api/me/events", role: "author"},
+		{name: "my_suggestions", path: "/api/me/suggestions", role: "author"},
+		{name: "", method: "POST", path: "/api/suggestions/" + str(correction.ID) + "/approve", body: `{}`, role: "author"},
+		{name: "", method: "POST", path: "/api/suggestions/" + str(mistake.ID) + "/reject", body: `{"review_notes":"No"}`, role: "author"},
+		{name: "event_edited", method: "PUT", path: "/api/events/" + str(full.ID), body: newEvent, role: "author"},
+		{name: "series_edited", method: "PUT", path: "/api/events/series/" + str(series), body: newEvent, role: "author"},
+		// Someone else's.
+		{name: "", method: "PUT", path: "/api/events/" + str(minimal.ID), body: newEvent, status: 403, role: "author"},
+		{name: "", method: "DELETE", path: "/api/events/" + str(full.ID), status: 204, role: "author"},
+		{name: "venue_edited", method: "PUT", path: "/api/venues/" + str(venue.ID), role: "admin",
+			body: `{"name":"New Hall","address":"2 Main St","city":"Cary","state":"NC","zip":"27511","latitude":35.994,"longitude":-78.8986,
+				"hours":"Daily","description":"<p>Big</p>"}`},
+
 		{name: "", method: "DELETE", path: "/api/me", status: 204},
 	} {
 		if c.method == "" {
@@ -228,11 +272,15 @@ func TestAPIContract(t *testing.T) {
 		if c.status == 0 {
 			c.status = 200
 		}
+		if c.role == "" {
+			c.role = "user"
+		}
 		label := c.name
 		if label == "" {
 			label = c.method + " " + strings.SplitN(c.path, "/0", 2)[0]
 		}
 		t.Run(label, func(t *testing.T) {
+			role = c.role
 			req := httptest.NewRequest(c.method, c.path, strings.NewReader(c.body))
 			if !c.public {
 				req.Header.Set("Authorization", "Bearer "+token)

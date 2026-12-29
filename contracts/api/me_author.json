@@ -1,0 +1,13 @@
+{
+  "ClerkID": "user_contract",
+  "CreatedAt": "2026-01-02T03:04:05.678901Z",
+  "DefaultLatitude": 35.7796,
+  "DefaultLongitude": -78.6382,
+  "DefaultRadiusMiles": 15,
+  "Email": "user_contract@example.com",
+  "ID": "00000000-0000-4000-8000-000000000001",
+  "PhoneNumber": null,
+  "Role": "author",
+  "UpdatedAt": "2026-01-02T03:04:05.678901Z",
+  "Username": "raleigh_fan"
+}

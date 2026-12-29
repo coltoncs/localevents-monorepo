@@ -5,6 +5,7 @@ import (
 	"encoding/json"
 	"net/http"
 
+	"github.com/clerk/clerk-sdk-go/v2"
 	clerkuser "github.com/clerk/clerk-sdk-go/v2/user"
 	"github.com/coltonsweeney/localevents/server/internal/metrics"
 )
@@ -38,22 +39,20 @@ func GetUserRole(ctx context.Context, clerkUserID string) (Role, error) {
 		return RoleUser, err
 	}
 
-	if u.PublicMetadata == nil {
-		return RoleUser, nil
-	}
+	return RoleOf(u), nil
+}
 
+// RoleOf reads the role from a Clerk user that's already been fetched.
+func RoleOf(u *clerk.User) Role {
 	var meta publicMetadata
-	if err := json.Unmarshal(u.PublicMetadata, &meta); err != nil {
-		return RoleUser, nil
+	if u == nil || u.PublicMetadata == nil || json.Unmarshal(u.PublicMetadata, &meta) != nil {
+		return RoleUser
 	}
-
-	switch Role(meta.Role) {
-	case RoleAuthor:
-		return RoleAuthor, nil
-	case RoleAdmin:
-		return RoleAdmin, nil
+	switch role := Role(meta.Role); role {
+	case RoleAuthor, RoleAdmin:
+		return role
 	default:
-		return RoleUser, nil
+		return RoleUser
 	}
 }
 

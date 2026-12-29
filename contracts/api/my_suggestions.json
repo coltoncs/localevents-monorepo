@@ -1,0 +1,38 @@
+[
+  {
+    "Action": "edit",
+    "CreatedAt": "2026-01-02T03:04:05.678901Z",
+    "ID": "00000000-0000-4000-8000-000000000006",
+    "ProposedChanges": {
+      "categories": [
+        "Music"
+      ],
+      "description": "<p>Louder</p>",
+      "end_time": null,
+      "is_free": false,
+      "latitude": 35.8,
+      "longitude": -78.7,
+      "price_min": 19.99,
+      "start_time": "2099-06-13T00:00:00Z",
+      "title": "Fuller Event"
+    },
+    "Status": "pending",
+    "SubmittedBy": "",
+    "TargetID": "00000000-0000-4000-8000-000000000004",
+    "TargetName": "Full Event",
+    "TargetType": "event"
+  },
+  {
+    "Action": "edit",
+    "CreatedAt": "2026-01-02T03:04:05.678901Z",
+    "ID": "00000000-0000-4000-8000-000000000007",
+    "ProposedChanges": {
+      "title": "Empty Event"
+    },
+    "Status": "pending",
+    "SubmittedBy": "",
+    "TargetID": "00000000-0000-4000-8000-000000000004",
+    "TargetName": "Full Event",
+    "TargetType": "event"
+  }
+]
