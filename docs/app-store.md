@@ -34,8 +34,10 @@ concerts and festivals to markets and family days.
 >
 > No account is needed to browse. Sign in to save events and get reminders.
 
-**Screenshots:** 6.9-inch iPhone, portrait: Discover, Map, an event, Saved,
-Suggest an event. Use events whose photos you have the right to show.
+**Screenshots:** portrait, 1206 × 2622 or 1179 × 2556 (the 6.3-inch iPhone size
+Apple requires), 1 to 10 of them, PNG or JPEG with no transparency: Discover,
+Map, an event, Saved, Suggest an event. Use events whose photos you have the
+right to show.
 
 ## App privacy
 
@@ -64,6 +66,10 @@ ticket sites.
 
 ## Notes for App Review
 
+> 919events covers the Triangle area of North Carolina (Raleigh, Durham, Chapel
+> Hill). If you're elsewhere, choose Raleigh to see events; there's no need to
+> share your location.
+>
 > Browsing needs no account. To try saving, reminders and account deletion
 > (Profile > Delete account), sign in with the test account below. Events come
 > from public sources and approved local authors. Suggestions made in the app are
@@ -76,16 +82,75 @@ ticket sites.
 Add a test account's sign-in details in App Store Connect, not here. Make it an
 author first: apply from it in the app, then approve that on the website.
 
-## Before submitting
+## Launch checklist
 
-1. Create the app record for `com.919events.app` in App Store Connect.
-2. Put the production Clerk key and the app's Mapbox token in `ios/Config/Local.xcconfig`.
-3. In Xcode, Product > Archive, then Distribute App > App Store Connect. Raise
-   `CURRENT_PROJECT_VERSION` in `ios/project.yml` for each upload.
-4. On a real iPhone, through TestFlight, check: sign-in (email and Apple), a
-   saved event's reminder, a push, a link from an email, an approved suggestion,
-   posting, editing and deleting an event with a photo,
-   and deleting a test account.
+Launching from an individual account, so the seller shown is the account
+holder's legal name. It can be converted to an organization later.
+
+### 1. Done
+
+- [x] App record for `com.919events.app`
+- [x] App privacy answers
+- [x] Privacy policy and support pages live
+- [x] Account deletion in the app, Sign in with Apple, "Report this event"
+- [x] Encryption question answered in the build (`ITSAppUsesNonExemptEncryption`)
+- [x] Build 3 uploaded
+
+### 2. Test build 3 through TestFlight, on a real iPhone
+
+- [ ] The map shows the date bar with arrows, so the build has the latest changes
+- [ ] Sign in with email, and with Apple
+- [ ] Profile > Edit account
+- [ ] Post, edit and delete an event with a photo
+- [ ] A saved event's reminder arrives
+- [ ] An event link from Messages opens the app
+- [ ] The weekly push arrives (Fridays, 9 AM Eastern)
+- [ ] An approved suggestion appears
+- [ ] Delete a throwaway account
+- [ ] The app works on an iPad, where reviewers may open iPhone apps
+
+### 3. Reviewer's account
+
+- [ ] Create an account with an email and password
+- [ ] Apply to post events from it, then approve that on the website
+- [ ] Sign in to it on a device that has never used it. It must not ask for an
+      emailed code, because the reviewer can't read that inbox
+- [ ] Put its details in App Store Connect > App Review Information, never here
+
+### 4. App Store Connect
+
+- [ ] Name, subtitle, promotional text, description, keywords (above)
+- [ ] Categories, support URL, privacy policy URL
+- [ ] Copyright: the year and the account holder's name
+- [ ] Screenshots
+- [ ] Age rating questions (above)
+- [ ] Content rights: the app shows third-party content. Before confirming the
+      rights to it, check each event source's terms
+- [ ] Price: free
+- [ ] Availability: United States only
+- [ ] EU trader status, if asked
+- [ ] App Review contact name, phone and email
+- [ ] Notes for App Review (above)
+
+### 5. Submit
+
+- [ ] Choose the tested build
+- [ ] Choose "Manually release this version"
+- [ ] Add for Review, then Submit to App Review
+- [ ] Until it's approved, keep the server up and the reviewer's account working,
+      and watch for Apple's messages in App Store Connect
+
+If it's rejected, reply there. Text and answers can be fixed without a new
+build. For a code change, raise `CURRENT_PROJECT_VERSION` in `ios/project.yml`,
+then Product > Archive and Distribute App in Xcode. Uploads always warn about
+missing Mapbox dSYMs, which is harmless.
+
+### 6. Release
+
+- [ ] Press Release This Version
+- [ ] Install it from the App Store and sign in
+- [ ] Add the App Store link to the website
+- [ ] Watch crashes, reviews and support@919events.com for the first week
 
 Crashes show up in Xcode's Organizer for people who share data with developers,
 so version 1 doesn't include a crash reporter.

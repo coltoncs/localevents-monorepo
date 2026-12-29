@@ -173,12 +173,11 @@ iOS 17 and Xcode 26, and provides the sign-in screen.
 
 ## 9. Open questions
 
-Decided: the bundle ID is `com.919events.app`, and GitHub Actions builds and
+Decided: the bundle ID is `com.919events.app`, it launches from an individual
+Apple account (the seller shown is the holder's own name), and GitHub Actions builds and
 tests the app on every push.
 
-1. **Apple account:** individual or organisation? This sets the seller name
-   shown in the App Store.
-2. **Analytics:** Firebase continues your GA4 reporting but adds a large SDK
+1. **Analytics:** Firebase continues your GA4 reporting but adds a large SDK
    and privacy disclosures. Recommended: launch with only what Apple provides,
    which is App Store analytics and crash reports in Xcode, and add Sentry if
    those aren't enough.
