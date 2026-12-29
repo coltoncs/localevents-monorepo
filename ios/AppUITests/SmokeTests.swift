@@ -134,6 +134,49 @@ final class SmokeTests: XCTestCase {
         }
     }
 
+    #if compiler(>=6.4)  // Older versions of Xcode can't fold a device.
+    /// iPhone Duo puts the tabs at the side, so they aren't in a tab bar.
+    func testFolding() throws {
+        guard let hinge = XCUIDevice.shared.hinge else { throw XCTSkip("Not a folding iPhone") }
+        defer { hinge.angle = 0 }
+        for (angle, name) in [(0, "Closed"), (CGFloat.pi, "Open")] {
+            hinge.angle = angle
+            let app = try launch(signedInAs: "me_updated", saved: "saved")
+            continueAfterFailure = true
+            let card = app.buttons.matching(NSPredicate(format: "label CONTAINS 'Full Event'")).firstMatch
+            XCTAssertTrue(card.waitForExistence(timeout: 15))
+            print("FOLD", name, app.windows.firstMatch.frame)
+            keepScreenshot(of: app, "\(name) Discover")
+            for tab in ["Map", "Saved", "Profile"] {
+                app.buttons[tab].firstMatch.tap()
+                if tab == "Map" { XCTAssertTrue(app.buttons["List 2 events"].waitForExistence(timeout: 15)) }
+                sleep(1)
+                keepScreenshot(of: app, "\(name) \(tab)")
+                if tab == "Map" {
+                    print("FOLDTREE", app.debugDescription)
+                    app.buttons["List 2 events"].tap()
+                    sleep(1)
+                    keepScreenshot(of: app, "\(name) Map list")
+                    app.buttons["Close"].firstMatch.tap()
+                    app.buttons["Filters"].firstMatch.tap()
+                    sleep(1)
+                    keepScreenshot(of: app, "\(name) Filters")
+                    app.buttons["Cancel"].firstMatch.tap()
+                }
+            }
+            app.buttons["Discover"].firstMatch.tap()
+            card.tap()
+            XCTAssertTrue(app.buttons["Add to calendar"].waitForExistence(timeout: 10))
+            keepScreenshot(of: app, "\(name) Event")
+            // Folding keeps the event on screen.
+            hinge.angle = angle == 0 ? .pi : 0
+            sleep(2)
+            XCTAssertTrue(app.buttons["Add to calendar"].waitForExistence(timeout: 10))
+            keepScreenshot(of: app, "\(name) Event, then folded")
+        }
+    }
+    #endif
+
     func testFindAnEventAndItsVenue() throws {
         let app = try launch()
         let card = app.buttons.matching(NSPredicate(format: "label CONTAINS 'Full Event'")).firstMatch
