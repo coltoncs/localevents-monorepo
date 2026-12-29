@@ -88,6 +88,12 @@ final class SmokeTests: XCTestCase {
         return bar.map { app.navigationBars[$0].buttons[name] } ?? app.navigationBars.buttons[name]
     }
 
+    private func findThePlace(_ app: XCUIApplication) {
+        // On iPad the form moves up when the keyboard appears, which can take seconds.
+        if isPad, app.keyboards.firstMatch.waitForExistence(timeout: 5) { sleep(2) }
+        app.buttons["Find the place"].firstMatch.tap()
+    }
+
     /// The one for places. Discover's own can stay on screen behind the form.
     private func placeSearch(_ app: XCUIApplication) -> XCUIElement {
         app.searchFields.matching(
@@ -322,8 +328,7 @@ final class SmokeTests: XCTestCase {
             NSPredicate(format: "placeholderValue == 'Name of the event'")).firstMatch
         title.tap()
         title.typeText("New Show")
-        sleep(1)  // On iPad the form moves when the keyboard appears.
-        app.buttons["Find the place"].firstMatch.tap()
+        findThePlace(app)
         let search = placeSearch(app)
         XCTAssertTrue(search.waitForExistence(timeout: 10))
         search.tap()
@@ -374,8 +379,7 @@ final class SmokeTests: XCTestCase {
         post.tap()
         fillIn(app, "Name of the event", "New Show")
         XCTAssertTrue(app.buttons["Choose a photo"].exists)
-        sleep(1)  // On iPad the form moves when the keyboard appears.
-        app.buttons["Find the place"].firstMatch.tap()
+        findThePlace(app)
         let search = placeSearch(app)
         XCTAssertTrue(search.waitForExistence(timeout: 10))
         search.tap()
