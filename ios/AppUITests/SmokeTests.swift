@@ -238,9 +238,11 @@ final class SmokeTests: XCTestCase {
         let send = app.navigationBars.buttons["Post"]
         XCTAssertTrue(send.waitForExistence(timeout: 10))
         // The place picker is still sliding away until then.
-        XCTAssertTrue(search.waitForNonExistence(timeout: 10))
+        XCTAssertTrue(app.searchFields["Name or address"].waitForNonExistence(timeout: 10))
+        // Out from behind the keyboard.
+        app.swipeUp(velocity: .slow)
         let anotherDate = app.buttons["Add another date"]
-        for _ in 0..<3 where !anotherDate.exists || !anotherDate.isHittable { app.swipeUp(velocity: .slow) }
+        for _ in 0..<3 where !anotherDate.isHittable { app.swipeDown(velocity: .slow) }
         anotherDate.tap()
         let addedDate = app.descendants(matching: .any).matching(
             NSPredicate(format: "label BEGINSWITH 'Also on'")).firstMatch
