@@ -341,6 +341,7 @@ final class SmokeTests: XCTestCase {
         search.tap()
         XCTAssertTrue(raleigh.waitForExistence(timeout: 10))
         keepScreenshot(of: app, "Empty search nearby")
+        XCTAssertFalse(app.buttons["About this map"].frame.intersects(empty.frame))
         raleigh.tap()
         XCTAssertTrue(raleigh.waitForNonExistence(timeout: 10))
         XCTAssertTrue(search.waitForNonExistence(timeout: 10))
@@ -351,6 +352,7 @@ final class SmokeTests: XCTestCase {
         search.tap()
         XCTAssertTrue(app.staticTexts["No events there. Showing Raleigh instead."].waitForExistence(timeout: 10))
         keepScreenshot(of: app, "Empty search far away")
+        XCTAssertTrue(app.buttons["About this map"].isHittable)
         XCTAssertTrue(empty.exists)
         XCTAssertFalse(raleigh.exists)
     }

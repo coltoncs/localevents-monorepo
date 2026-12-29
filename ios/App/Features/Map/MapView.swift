@@ -99,6 +99,8 @@ struct MapView: View {
             if let viewport, viewport.needsSearch(after: query.area, isCapped: feed.isCapped) {
                 Button("Search this area") { query.area = viewport.searchArea }
                     .buttonStyle(.primary)
+            } else if fallback != nil {
+                Pill(text: Self.fallbackText).multilineTextAlignment(.center).padding(.horizontal)
             }
         }
         .padding(.vertical, 8)
@@ -114,10 +116,7 @@ struct MapView: View {
             // Balances the location button, so the summary is centered.
             Color.clear.frame(width: 48, height: 48)
             Spacer()
-            VStack(spacing: 8) {
-                if fallback != nil { Pill(text: Self.fallbackText).multilineTextAlignment(.center) }
-                summary
-            }
+            summary
             Spacer()
             VStack(spacing: 8) {
                 RoundButton(label: "Recenter map", icon: "scope") { show(Triangle.everywhere) }
