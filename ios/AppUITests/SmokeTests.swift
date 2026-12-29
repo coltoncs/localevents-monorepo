@@ -56,7 +56,9 @@ final class SmokeTests: XCTestCase {
             try audit(app, name)
         }
         app.tabBars.buttons["Discover"].tap()
-        app.buttons.matching(NSPredicate(format: "label CONTAINS 'Full Event'")).firstMatch.tap()
+        let card = app.buttons.matching(NSPredicate(format: "label CONTAINS 'Full Event'")).firstMatch
+        XCTAssertTrue(card.waitForExistence(timeout: 10))
+        card.tap()
         XCTAssertTrue(app.buttons["Add to calendar"].waitForExistence(timeout: 10))
         try audit(app, "Event")
     }
