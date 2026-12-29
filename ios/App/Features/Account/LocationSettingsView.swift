@@ -69,7 +69,7 @@ struct LocationSettingsView: View {
         center.flatMap { center in Triangle.cities.first { $0.center.miles(to: center) < 0.5 } }
     }
 
-    private var radii: [Int] { Array(Set([5, 10, 15, 20, 25, radiusMiles])).sorted() }
+    private var radii: [Int] { SearchArea.radiusChoices(including: Double(radiusMiles)).map { Int($0) } }
 
     private func locate() async {
         isLocating = true

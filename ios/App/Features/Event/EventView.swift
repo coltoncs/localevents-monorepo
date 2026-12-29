@@ -69,6 +69,7 @@ struct EventView: View {
                     .clipShape(.rect(cornerRadius: 16))
             }
             VStack(alignment: .leading, spacing: 8) {
+                if event.isFeatured { FeaturedBadge() }
                 if !tags.isEmpty {
                     Text(tags.joined(separator: " · "))
                         .font(.brand(.subheadline, .medium))

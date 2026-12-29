@@ -30,9 +30,15 @@ public struct SearchArea: Codable, Hashable, Sendable {
         self.center = center
         self.radiusMiles = radiusMiles
     }
+
+    /// The distances to choose from, always with the current one among them.
+    public static func radiusChoices(including current: Double) -> [Double] {
+        Set([5, 10, 15, 20, 25, 50, 100, current]).sorted()
+    }
 }
 
-/// The app covers the Triangle only. Cities match the web's landingCities.ts.
+/// The app covers the Triangle only. The cities are the ones the web offers,
+/// in LocationSearch.tsx.
 public enum Triangle {
     public static let raleigh = SearchArea(
         name: "Raleigh", center: .init(latitude: 35.7796, longitude: -78.6382), radiusMiles: 20)
@@ -42,11 +48,13 @@ public enum Triangle {
         SearchArea(name: "Durham", center: .init(latitude: 35.994, longitude: -78.8986), radiusMiles: 20),
         SearchArea(name: "Cary", center: .init(latitude: 35.7915, longitude: -78.7811), radiusMiles: 15),
         SearchArea(name: "Chapel Hill", center: .init(latitude: 35.9132, longitude: -79.0558), radiusMiles: 15),
+        SearchArea(name: "Wake Forest", center: .init(latitude: 35.9757, longitude: -78.5132), radiusMiles: 15),
+        SearchArea(name: "Clayton", center: .init(latitude: 35.6507, longitude: -78.4564), radiusMiles: 15),
     ]
 
-    /// Covers all four cities.
+    /// Covers all the cities.
     public static let everywhere = SearchArea(
-        name: "The Triangle", center: .init(latitude: 35.88, longitude: -78.85), radiusMiles: 25)
+        name: "The Triangle", center: .init(latitude: 35.88, longitude: -78.85), radiusMiles: 30)
 
     /// Whether a place is in or near the Triangle.
     public static func covers(_ place: Coordinate) -> Bool {

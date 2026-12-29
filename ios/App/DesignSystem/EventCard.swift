@@ -12,6 +12,7 @@ struct EventCard: View {
                 EventImage(url: url, width: 400).frame(height: imageHeight)
             }
             VStack(alignment: .leading, spacing: 6) {
+                if event.isFeatured { FeaturedBadge() }
                 Text(event.shortDate())
                     .font(.brand(.footnote, .medium))
                     .foregroundStyle(Theme.link)

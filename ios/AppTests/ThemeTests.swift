@@ -16,6 +16,7 @@ struct ThemeTests {
             ("link on background", Theme.link, Theme.background),
             ("onLink on link", Theme.onLink, Theme.link),
             ("onPin on pin", Theme.onPin, Theme.pin),
+            ("onFeatured on featured", Theme.onFeatured, Theme.featured),
         ]
         for (name, text, background) in pairs {
             let levels = [luminance(text, style), luminance(background, style)].sorted()

@@ -16,6 +16,9 @@ enum Theme {
     static let pinStroke = Color(light: 0xFFFFFF, dark: 0x032026).opacity(0.8)
     /// The circle around the area being searched, also from `mapUtils.ts`.
     static let searchArea = Color(light: 0x4F46E5, dark: 0x60D7CF)
+    /// The web's label for events someone paid to feature.
+    static let featured = Color(light: 0xFEF3C6, dark: 0xFEF3C6)
+    static let onFeatured = Color(light: 0x973C00, dark: 0x973C00)
     static let line = Color(light: 0x07070C, dark: 0x00F0FF).opacity(0.16)
 }
 

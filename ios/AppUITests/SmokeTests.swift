@@ -136,11 +136,13 @@ final class SmokeTests: XCTestCase {
         let app = try launch()
         let card = app.buttons.matching(NSPredicate(format: "label CONTAINS 'Full Event'")).firstMatch
         XCTAssertTrue(card.waitForExistence(timeout: 15))
+        XCTAssertTrue(card.label.contains("Featured"))
         card.tap()
 
         XCTAssertTrue(app.links["Get tickets"].waitForExistence(timeout: 10)
             || app.buttons["Get tickets"].exists)
         XCTAssertTrue(app.buttons["Add to calendar"].exists)
+        XCTAssertTrue(app.staticTexts["Featured"].exists)
         XCTAssertTrue(app.staticTexts["Saved by 3 people"].waitForExistence(timeout: 10))
         keepScreenshot(of: app, "Event")
 
@@ -436,6 +438,11 @@ final class SmokeTests: XCTestCase {
         filters.tap()
         XCTAssertTrue(app.buttons["Show events"].waitForExistence(timeout: 10))
         keepScreenshot(of: app, "Filters")
+        app.descendants(matching: .any).matching(
+            NSPredicate(format: "label BEGINSWITH 'Within'")).firstMatch.tap()
+        XCTAssertTrue(app.buttons["100 miles"].waitForExistence(timeout: 10))
+        keepScreenshot(of: app, "Distances")
+        app.buttons["100 miles"].tap()
         app.buttons["Show events"].tap()
         XCTAssertTrue(app.staticTexts["Upcoming events"].waitForExistence(timeout: 10))
     }

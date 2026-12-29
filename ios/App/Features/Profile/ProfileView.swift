@@ -1,4 +1,5 @@
 import ClerkKit
+import ClerkKitUI
 import EventsCore
 import SwiftUI
 
@@ -12,6 +13,7 @@ struct ProfileView: View {
     @Environment(Clerk.self) private var clerk: Clerk?
     @AppStorage(Appearance.key) private var appearance = Appearance.system
     @State private var path = NavigationPath()
+    @State private var isEditingAccount = false
     @State private var isConfirmingDeletion = false
     @State private var isDeleting = false
     @State private var deletionProblem: String?
@@ -44,6 +46,8 @@ struct ProfileView: View {
                 }
             }
         }
+        .sheet(isPresented: $isEditingAccount, onDismiss: finishEditing) { UserProfileView() }
+        .closesForLinks($isEditingAccount)
     }
 
     @ViewBuilder private var account: some View {
@@ -56,6 +60,7 @@ struct ProfileView: View {
             Section("Account") {
                 if let username = user.username { LabeledContent("Username", value: username) }
                 if let email = user.email { LabeledContent("Email", value: email) }
+                if clerk != nil { Button("Edit account") { isEditingAccount = true } }
             }
             Section("Events for you") {
                 NavigationLink(value: Page.area) {
@@ -96,6 +101,16 @@ struct ProfileView: View {
                 .alert("Couldn't delete your account", isPresented: .constant(deletionProblem != nil)) {
                     Button("OK") { deletionProblem = nil }
                 } message: { Text(deletionProblem ?? "") }
+        }
+    }
+
+    /// Clerk's screens can change the account, sign out of it, or delete it.
+    private func finishEditing() {
+        if clerk?.user == nil {
+            app.forgetAccount()
+        } else {
+            // The old details stay until the next launch if this fails.
+            Task { try? await app.refreshUser() }
         }
     }
 

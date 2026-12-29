@@ -35,7 +35,7 @@ struct FilterView: View {
                     }
                     if !isForMap {
                         Picker("Within", selection: $draft.area.radiusMiles) {
-                            ForEach(radii, id: \.self) { Text("\(Int($0)) miles").tag($0) }
+                            ForEach(SearchArea.radiusChoices(including: draft.area.radiusMiles), id: \.self) { Text("\(Int($0)) miles").tag($0) }
                         }
                         Picker("Sort by", selection: $draft.sort) {
                             Text("Date").tag(EventQuery.Sort?.none)
@@ -86,11 +86,6 @@ struct FilterView: View {
     }
 
     private var today: Date { Calendar.eastern.startOfDay(for: .now) }
-
-    /// Includes the area's own radius, so the picker always has a selection.
-    private var radii: [Double] {
-        Array(Set([5, 10, 15, 20, 25, draft.area.radiusMiles])).sorted()
-    }
 
     private func isOn(_ category: String) -> Binding<Bool> {
         Binding {
