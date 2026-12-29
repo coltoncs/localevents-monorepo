@@ -71,8 +71,9 @@ final class SmokeTests: XCTestCase {
         return matches.element(boundBy: max(matches.count - 1, 0))
     }
 
-    private func barButton(_ app: XCUIApplication, _ name: String) -> XCUIElement {
-        hasBarsAtTheSide ? app.buttons[name].firstMatch : app.navigationBars.buttons[name]
+    private func barButton(_ app: XCUIApplication, _ name: String, in bar: String? = nil) -> XCUIElement {
+        if hasBarsAtTheSide { return app.buttons[name].firstMatch }
+        return bar.map { app.navigationBars[$0].buttons[name] } ?? app.navigationBars.buttons[name]
     }
 
     /// Apple's own checks: labels, contrast, tap sizes and text that's cut off.
@@ -372,12 +373,12 @@ final class SmokeTests: XCTestCase {
         app.buttons["Edit"].tap()
         XCTAssertTrue(app.navigationBars["Edit event"].waitForExistence(timeout: 10))
         XCTAssertTrue(app.switches["Change every date"].exists)
-        XCTAssertFalse(barButton(app, "Save").isEnabled)
+        XCTAssertFalse(barButton(app, "Save", in: "Edit event").isEnabled)
         let title = app.descendants(matching: .any).matching(NSPredicate(format: "value == 'Full Event'")).firstMatch
         title.tap()
         title.typeText(" Two")
         keepScreenshot(of: app, "Edit an event")
-        barButton(app, "Save").tap()
+        barButton(app, "Save", in: "Edit event").tap()
         XCTAssertTrue(app.navigationBars["Edit event"].waitForNonExistence(timeout: 10))
     }
 
