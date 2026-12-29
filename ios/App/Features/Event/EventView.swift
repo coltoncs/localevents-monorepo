@@ -55,13 +55,6 @@ struct EventView: View {
             EventForm(form.draft, postsDirectly: form.postsDirectly, api: api) { await load() }
         }
         .closesForLinks($form)
-        .confirmationDialog("Delete this event?", isPresented: $isConfirmingDeletion, titleVisibility: .visible) {
-            Button("Delete event", role: .destructive) { Task { await delete() } }
-        } message: {
-            Text(otherDates.isEmpty
-                ? "It will be removed from 919events for everyone."
-                : "This date will be removed from 919events for everyone. The other dates stay.")
-        }
         .alert("Couldn't delete the event", isPresented: .constant(deletionProblem != nil)) {
             Button("OK") { deletionProblem = nil }
         } message: { Text(deletionProblem ?? "") }
@@ -146,6 +139,13 @@ struct EventView: View {
                 .overlay { Capsule().strokeBorder(Theme.line) }
         }
         .disabled(isDeleting)
+        .confirmationDialog("Delete this event?", isPresented: $isConfirmingDeletion, titleVisibility: .visible) {
+            Button("Delete event", role: .destructive) { Task { await delete() } }
+        } message: {
+            Text(otherDates.isEmpty
+                ? "It will be removed from 919events for everyone."
+                : "This date will be removed from 919events for everyone. The other dates stay.")
+        }
     }
 
     private func delete() async {

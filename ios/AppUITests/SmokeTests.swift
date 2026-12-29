@@ -276,7 +276,9 @@ final class SmokeTests: XCTestCase {
         XCTAssertTrue(app.navigationBars["Edit event"].waitForExistence(timeout: 10))
         XCTAssertTrue(app.switches["Change every date"].exists)
         XCTAssertFalse(app.navigationBars["Edit event"].buttons["Save"].isEnabled)
-        fillIn(app, "Name of the event", " Two")
+        let title = app.descendants(matching: .any).matching(NSPredicate(format: "value == 'Full Event'")).firstMatch
+        title.tap()
+        title.typeText(" Two")
         keepScreenshot(of: app, "Edit an event")
         app.navigationBars["Edit event"].buttons["Save"].tap()
         XCTAssertTrue(app.navigationBars["Edit event"].waitForNonExistence(timeout: 10))
