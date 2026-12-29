@@ -4,6 +4,7 @@ import SwiftUI
 struct MapView: View {
     @Environment(\.scenePhase) private var scenePhase
     @Environment(\.openURL) private var openURL
+    @Environment(\.horizontalSizeClass) private var width
     @State private var query: EventQuery
     @State private var feed: MapFeed
     @State private var target = EventMap.Target(area: Triangle.everywhere)
@@ -15,6 +16,9 @@ struct MapView: View {
     /// Set for a moment after falling back to Raleigh, to say so.
     @State private var fallback: UUID?
     @State private var locationProblem: UserLocation.Failure?
+    /// How far the middle of the screen is from the middle of the space beside
+    /// the bars, which iPhone Duo has on one side.
+    @State private var middleOffset = 0.0
 
     private let api: APIClient
 
@@ -100,16 +104,27 @@ struct MapView: View {
                 DayStepper(
                     day: day, previous: query.dates.moved(byDays: -1), next: query.dates.moved(byDays: 1)
                 ) { query.dates = $0 }
+                .offset(x: centering)
             }
             if let viewport, viewport.needsSearch(after: query.area, isCapped: feed.isCapped) {
                 Button("Search this area") { query.area = viewport.searchArea }
                     .buttonStyle(.primary)
+                    .offset(x: centering)
             } else if fallback != nil {
                 Pill(text: Self.fallbackText).multilineTextAlignment(.center).padding(.horizontal)
+                    .offset(x: centering)
             }
         }
         .padding(.vertical, 8)
+        .frame(maxWidth: .infinity)
+        .onGeometryChange(for: Double.self) {
+            ($0.safeAreaInsets.trailing - $0.safeAreaInsets.leading) / 2
+        } action: { middleOffset = $0 }
     }
+
+    /// Lines controls up with the middle of an open iPhone Duo. Closed, there
+    /// isn't room beside the bars.
+    private var centering: Double { width == .regular ? middleOffset : 0 }
 
     /// Filters that the date controls don't already show.
     private var hasOtherFilters: Bool {
@@ -122,7 +137,9 @@ struct MapView: View {
             // Balances the buttons, to center the summary.
             Color.clear.frame(width: 48, height: 48)
             Spacer(minLength: 8)
-            summary.padding(.bottom, 56)  // Above Mapbox's logo and button.
+            summary
+                .padding(.bottom, 56)  // Above Mapbox's logo and button.
+                .offset(x: centering)
             Spacer(minLength: 8)
             VStack(spacing: 8) {
                 RoundButton(label: "Recenter map", icon: "scope") { show(Triangle.everywhere) }

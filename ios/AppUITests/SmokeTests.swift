@@ -177,6 +177,13 @@ final class SmokeTests: XCTestCase {
                 keepScreenshot(of: app, "\(name) \(tab)")
                 if tab == "Map" {
                     XCTAssertFalse(app.buttons["Search this area"].exists, name)
+                    if name == "Open" {
+                        // Centered on the screen, not on the space beside the bars.
+                        let middle = app.windows.firstMatch.frame.midX
+                        let day = app.buttons["Previous day"].frame.union(app.buttons["Next day"].frame)
+                        XCTAssertEqual(day.midX, middle, accuracy: 1)
+                        XCTAssertEqual(app.buttons["List 2 events"].frame.midX, middle, accuracy: 1)
+                    }
                     app.buttons["List 2 events"].tap()
                     sleep(1)
                     keepScreenshot(of: app, "\(name) Map list")
