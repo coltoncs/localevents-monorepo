@@ -21,6 +21,13 @@ public final class MapFeed {
         self.api = api
     }
 
+    /// Whether to show Raleigh instead: the search found nothing, and is too far
+    /// from the Triangle for a change of day or filters to be likely to help.
+    public var shouldFallBack: Bool {
+        guard let query else { return false }
+        return phase == .loaded && events.isEmpty && !Triangle.covers(query.area.center)
+    }
+
     /// Loads a search, unless it is already showing from today. The previous events stay
     /// until the new ones arrive, so the map doesn't flash empty.
     public func show(_ query: EventQuery) async {

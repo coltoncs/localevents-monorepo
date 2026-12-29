@@ -86,6 +86,26 @@ struct MapFeedTests {
         #expect(feed.isCapped)
     }
 
+    @Test func fallsBackOnlyWhenEmptyAndFarAway() async throws {
+        let durham = EventQuery(area: Triangle.cities[1])
+        let charlotte = EventQuery(area: SearchArea(
+            name: "Map area", center: .init(latitude: 35.227, longitude: -80.843), radiusMiles: 20))
+        let empty = MapFeed(api: StubServer(body: try body([])).client())
+        #expect(!empty.shouldFallBack)
+        await empty.show(charlotte)
+        #expect(empty.shouldFallBack)
+        await empty.show(durham)
+        #expect(!empty.shouldFallBack)
+
+        let found = MapFeed(api: StubServer(body: try body([[:]])).client())
+        await found.show(charlotte)
+        #expect(!found.shouldFallBack)
+        let offline = MapFeed(api: StubServer(status: 500).client())
+        await offline.show(charlotte)
+        #expect(!offline.shouldFallBack)
+        #expect(Triangle.covers(Triangle.raleigh.center))
+    }
+
     @Test func failure() async {
         let feed = MapFeed(api: StubServer(status: 500).client())
         await feed.show(EventQuery(area: Triangle.everywhere))

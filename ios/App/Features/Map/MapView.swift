@@ -12,6 +12,8 @@ struct MapView: View {
     @State private var isFiltering = false
     @State private var isLocating = false
     @State private var showsUserLocation = false
+    /// Set for a moment after falling back to Raleigh, to say so.
+    @State private var fallback: UUID?
     @State private var locationProblem: UserLocation.Failure?
 
     private let api: APIClient
@@ -52,7 +54,17 @@ struct MapView: View {
         } message: { Text($0.message) }
         .task(id: LoadKey(query: query, isActive: scenePhase == .active)) {
             // Also runs on returning to the app, when "today" may have changed.
-            if scenePhase == .active { await feed.show(query) }
+            guard scenePhase == .active else { return }
+            await feed.show(query)
+            if !Task.isCancelled, feed.shouldFallBack {
+                fallback = UUID()
+                show(Triangle.raleigh)
+                AccessibilityNotification.Announcement(Self.fallbackText).post()
+            }
+        }
+        .task(id: fallback) {
+            guard fallback != nil, (try? await Task.sleep(for: .seconds(6))) != nil else { return }
+            fallback = nil
         }
     }
 
@@ -102,10 +114,13 @@ struct MapView: View {
             // Balances the location button, so the summary is centered.
             Color.clear.frame(width: 48, height: 48)
             Spacer()
-            summary
+            VStack(spacing: 8) {
+                if fallback != nil { Pill(text: Self.fallbackText).multilineTextAlignment(.center) }
+                summary
+            }
             Spacer()
             VStack(spacing: 8) {
-                RoundButton(label: "Recenter map", icon: "scope", action: recenter)
+                RoundButton(label: "Recenter map", icon: "scope") { show(Triangle.everywhere) }
                 RoundButton(label: "Show my location", icon: "location", isBusy: isLocating) {
                     Task { await locate() }
                 }
@@ -133,7 +148,13 @@ struct MapView: View {
             .padding(14)
             .background(Theme.surface, in: .rect(cornerRadius: 16))
         case .loaded where feed.events.isEmpty:
-            Pill(text: "No events here")
+            VStack(spacing: 8) {
+                Pill(text: "No events here")
+                // Pointless after searching all of the Triangle, or Raleigh itself.
+                if query.area != Triangle.everywhere, query.area != Triangle.raleigh {
+                    PillButton(text: "Go to Raleigh") { show(Triangle.raleigh) }
+                }
+            }
         case .loaded:
             VStack(spacing: 8) {
                 if feed.isCapped { Pill(text: "Zoom in or pick fewer days to see all") }
@@ -144,10 +165,12 @@ struct MapView: View {
         }
     }
 
-    /// Back to the starting view. The day and other filters stay.
-    private func recenter() {
-        target = .init(area: Triangle.everywhere)
-        query.area = Triangle.everywhere
+    private static let fallbackText = "No events there. Showing Raleigh instead."
+
+    /// Moves the map and searches there. The day and other filters stay.
+    private func show(_ area: SearchArea) {
+        target = .init(area: area)
+        query.area = area
     }
 
     // MARK: Location

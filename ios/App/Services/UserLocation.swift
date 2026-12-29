@@ -33,7 +33,7 @@ enum UserLocation {
         defer { timeout.cancel() }
         do {
             let place = try await search.value
-            guard Triangle.everywhere.center.miles(to: place) <= 50 else { throw Failure.outsideTheTriangle }
+            guard Triangle.covers(place) else { throw Failure.outsideTheTriangle }
             return place
         } catch let failure as Failure {
             throw failure

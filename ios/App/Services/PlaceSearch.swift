@@ -22,7 +22,7 @@ enum PlaceSearch {
         let mark = item.placemark
         let coordinate = Coordinate(latitude: mark.coordinate.latitude, longitude: mark.coordinate.longitude)
         // Apple still returns far-off matches if they're better.
-        guard Triangle.everywhere.center.miles(to: coordinate) <= 50 else { return nil }
+        guard Triangle.covers(coordinate) else { return nil }
         let address = [mark.subThoroughfare, mark.thoroughfare].compactMap { $0 }.joined(separator: " ")
         // A bare address comes back named after its street.
         let name = item.pointOfInterestCategory == nil && item.name == address ? "" : item.name ?? ""

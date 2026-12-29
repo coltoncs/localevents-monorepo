@@ -3,7 +3,7 @@ import XCTest
 /// Runs against the server's contract files instead of the live API.
 @MainActor
 final class SmokeTests: XCTestCase {
-    private func launch(signedInAs user: String? = nil, saved: String = "saved_empty", textSize: String? = nil) throws -> XCUIApplication {
+    private func launch(signedInAs user: String? = nil, saved: String = "saved_empty", map: String = "events_map", textSize: String? = nil) throws -> XCUIApplication {
         continueAfterFailure = false
         var root = URL(filePath: #filePath)
         for _ in 0..<3 { root.deleteLastPathComponent() }
@@ -14,7 +14,7 @@ final class SmokeTests: XCTestCase {
         var responses = [
             "/api/app-config": try body("app_config"),
             "/api/events": try body("events"),
-            "/api/events/map": try body("events_map"),
+            "/api/events/map": try body(map),
             "/api/events/featured": try body("events_featured"),
             event: try body("event_full"),
             "/api/events/series/00000000-0000-4000-8000-000000000003": try body("event_series"),
@@ -321,6 +321,38 @@ final class SmokeTests: XCTestCase {
         card.tap()
         XCTAssertTrue(app.buttons["Add to calendar"].waitForExistence(timeout: 10))
         keepScreenshot(of: app, "Event from the map")
+    }
+
+    func testEmptyMapSearches() throws {
+        let app = try launch(map: "events_empty")
+        app.tabBars.buttons["Map"].tap()
+        let empty = app.staticTexts["No events here"]
+        let search = app.buttons["Search this area"]
+        let raleigh = app.buttons["Go to Raleigh"]
+        let screen = app.windows.firstMatch
+        XCTAssertTrue(empty.waitForExistence(timeout: 15))
+        XCTAssertFalse(raleigh.exists)
+
+        // Nearby, it's only offered.
+        screen.coordinate(withNormalizedOffset: CGVector(dx: 0.75, dy: 0.5))
+            .press(forDuration: 0.1, thenDragTo: screen.coordinate(withNormalizedOffset: CGVector(dx: 0.35, dy: 0.5)),
+                   withVelocity: .slow, thenHoldForDuration: 0.5)
+        XCTAssertTrue(search.waitForExistence(timeout: 10))
+        search.tap()
+        XCTAssertTrue(raleigh.waitForExistence(timeout: 10))
+        keepScreenshot(of: app, "Empty search nearby")
+        raleigh.tap()
+        XCTAssertTrue(raleigh.waitForNonExistence(timeout: 10))
+        XCTAssertTrue(search.waitForNonExistence(timeout: 10))
+
+        // Far away, it happens by itself.
+        for _ in 0..<4 { screen.swipeLeft(velocity: .fast) }
+        XCTAssertTrue(search.waitForExistence(timeout: 10))
+        search.tap()
+        XCTAssertTrue(app.staticTexts["No events there. Showing Raleigh instead."].waitForExistence(timeout: 10))
+        keepScreenshot(of: app, "Empty search far away")
+        XCTAssertTrue(empty.exists)
+        XCTAssertFalse(raleigh.exists)
     }
 
     func testSaveAnEvent() throws {

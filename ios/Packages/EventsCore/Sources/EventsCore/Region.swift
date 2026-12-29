@@ -34,8 +34,11 @@ public struct SearchArea: Codable, Hashable, Sendable {
 
 /// The app covers the Triangle only. Cities match the web's landingCities.ts.
 public enum Triangle {
+    public static let raleigh = SearchArea(
+        name: "Raleigh", center: .init(latitude: 35.7796, longitude: -78.6382), radiusMiles: 20)
+
     public static let cities = [
-        SearchArea(name: "Raleigh", center: .init(latitude: 35.7796, longitude: -78.6382), radiusMiles: 20),
+        raleigh,
         SearchArea(name: "Durham", center: .init(latitude: 35.994, longitude: -78.8986), radiusMiles: 20),
         SearchArea(name: "Cary", center: .init(latitude: 35.7915, longitude: -78.7811), radiusMiles: 15),
         SearchArea(name: "Chapel Hill", center: .init(latitude: 35.9132, longitude: -79.0558), radiusMiles: 15),
@@ -44,6 +47,11 @@ public enum Triangle {
     /// Covers all four cities.
     public static let everywhere = SearchArea(
         name: "The Triangle", center: .init(latitude: 35.88, longitude: -78.85), radiusMiles: 25)
+
+    /// Whether a place is in or near the Triangle.
+    public static func covers(_ place: Coordinate) -> Bool {
+        everywhere.center.miles(to: place) <= 50
+    }
 
     /// Where to search for someone at `location`: around them, or the whole
     /// Triangle if they are outside it or haven't shared their location.
