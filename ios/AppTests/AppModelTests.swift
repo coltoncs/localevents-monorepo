@@ -33,6 +33,38 @@ struct AppModelTests {
         #expect(app.account == .signedOut)
     }
 
+    @Test func approvalArrivesWithoutSigningInAgain() async throws {
+        actor Role {
+            var name = "user"
+            func approve() { name = "author" }
+        }
+        let role = Role()
+        let app = AppModel(api: APIClient(baseURL: URL(string: "https://api.test")!, transport: { request in
+            let response = HTTPURLResponse(url: request.url!, statusCode: 200, httpVersion: nil, headerFields: nil)!
+            let body = request.url!.path() == "/api/me" ? #"{"ID": "u1", "Role": "\#(await role.name)"}"# : "[]"
+            return (Data(body.utf8), response)
+        }))
+        await app.syncAccount(userID: "clerk1")
+        #expect(app.user?.canPostEvents == false)
+        await role.approve()
+        try await app.refreshUser()
+        #expect(app.user?.canPostEvents == true)
+    }
+
+    /// Browsers can't show the iPhone's own photo format.
+    @Test func photosBecomeSmallerJPEGs() async throws {
+        let format = UIGraphicsImageRendererFormat()
+        format.scale = 1
+        let image = UIGraphicsImageRenderer(size: CGSize(width: 3000, height: 1500), format: format).image {
+            UIColor.red.setFill()
+            $0.fill(CGRect(x: 0, y: 0, width: 3000, height: 1500))
+        }
+        let jpeg = try #require(await PhotoField.prepare(#require(image.pngData())))
+        #expect(jpeg.prefix(3) == Data([0xFF, 0xD8, 0xFF]))
+        #expect(UIImage(data: jpeg)?.size == CGSize(width: 2000, height: 1000))
+        #expect(await PhotoField.prepare(Data("text".utf8)) == nil)
+    }
+
     @Test func rejectedSession() async {
         let app = AppModel(api: api(status: 401, #"{"error": "unauthorized"}"#))
         await app.syncAccount(userID: "clerk1")

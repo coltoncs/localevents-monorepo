@@ -11,6 +11,8 @@ struct EventMap: UIViewRepresentable {
     }
 
     let events: [Event]
+    /// Drawn as a circle.
+    let searched: SearchArea
     let target: Target
     let showsUserLocation: Bool
     /// Height of the controls over the bottom of the map.
@@ -57,6 +59,7 @@ struct EventMap: UIViewRepresentable {
         map.show(
             coordinator.places.map { .init(coordinate: $0[0].coordinate, count: $0.count) },
             isDark: context.environment.colorScheme == .dark)
+        map.show(searched)
         if coordinator.showsUserLocation != showsUserLocation {
             coordinator.showsUserLocation = showsUserLocation
             map.showsUserLocation = showsUserLocation

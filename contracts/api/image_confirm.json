@@ -1,0 +1,10 @@
+{
+  "ContentType": "image/jpeg",
+  "CreatedAt": "2026-01-02T03:04:05.678901Z",
+  "Filename": "photo.jpg",
+  "ID": "ffffffff-ffff-4fff-8fff-ffffffffffff",
+  "R2Key": "users/user_contract/photo.jpg",
+  "SizeBytes": 3,
+  "Url": "https://img.test/users/user_contract/photo.jpg",
+  "UserID": "ffffffff-ffff-4fff-8fff-ffffffffffff"
+}

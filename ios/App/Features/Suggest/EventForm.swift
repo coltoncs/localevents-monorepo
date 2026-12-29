@@ -1,28 +1,42 @@
 import EventsCore
 import SwiftUI
 
-/// Suggests a new event, or changes to an existing one.
-struct SuggestEventView: View {
+/// A new event, or changes to an existing one. People who may post events
+/// change the site directly, and everyone else sends a suggestion.
+struct EventForm: View {
     let api: APIClient
     @State private var draft: EventDraft
+    @State private var isUploading = false
+    @State private var changesWholeSeries = false
     private let blank: EventDraft
+    private let postsDirectly: Bool
+    private let onSaved: () async -> Void
 
-    init(editing event: Event? = nil, api: APIClient) {
+    init(
+        _ draft: EventDraft = EventDraft(), postsDirectly: Bool, api: APIClient,
+        onSaved: @escaping () async -> Void = {}
+    ) {
         self.api = api
-        blank = event.map(EventDraft.init(editing:)) ?? EventDraft()
-        _draft = State(initialValue: blank)
+        self.postsDirectly = postsDirectly
+        self.onSaved = onSaved
+        blank = draft
+        _draft = State(initialValue: draft)
     }
 
     private var isNew: Bool { draft.original == nil }
 
     var body: some View {
-        SuggestionSheet(
-            title: isNew ? "Suggest an event" : "Suggest a change",
-            canSend: draft.problem() == nil, hasChanges: draft != blank, hint: hint,
-            send: { try await api.send(draft.suggestion) }
+        DraftSheet(
+            title: title, purpose: purpose, canSend: draft.problem() == nil && !isUploading,
+            hasChanges: draft != blank, hint: hint, send: send
         ) {
             Section("Title") { TextField("Name of the event", text: $draft.title, axis: .vertical) }
-            when
+            if postsDirectly {
+                Section("Photo") { PhotoField(url: $draft.imageURL, isUploading: $isUploading, api: api) }
+                if draft.original?.seriesID != nil { series }
+            }
+            if !changesWholeSeries { when }
+            if postsDirectly, isNew { moreDates }
             place
             price
             Section("Description") {
@@ -35,7 +49,59 @@ struct SuggestEventView: View {
                 }
             }
             tags("Categories", EventCategory.all, $draft.categories)
-            if isNew, draft.categories.contains("Music") { tags("Music genres", EventDraft.genres, $draft.genres) }
+            if isNew || postsDirectly, draft.categories.contains("Music") { tags("Music genres", EventDraft.genres, $draft.genres) }
+        }
+    }
+
+    private var title: String {
+        if postsDirectly { isNew ? "New event" : "Edit event" } else { isNew ? "Suggest an event" : "Suggest a change" }
+    }
+
+    private var purpose: DraftPurpose {
+        if postsDirectly { isNew ? .post : .save } else { .suggest }
+    }
+
+    private func send() async throws {
+        if !postsDirectly {
+            try await api.send(draft.suggestion)
+        } else if isNew {
+            try await api.post(draft)
+            await onSaved()
+        } else {
+            try await api.saveChanges(draft, wholeSeries: changesWholeSeries)
+            await onSaved()
+        }
+    }
+
+    private var series: some View {
+        Section {
+            Toggle("Change every date", isOn: $changesWholeSeries)
+        } footer: {
+            Text(changesWholeSeries
+                ? "Each date in this series gets these details and keeps its own time."
+                : "This event is on several dates. Only this one will change.")
+        }
+        .onChange(of: changesWholeSeries) {
+            // Hidden, so changes to them wouldn't be noticed.
+            draft.start = blank.start
+            draft.end = blank.end
+        }
+    }
+
+    private var moreDates: some View {
+        Section {
+            ForEach(draft.moreStarts.indices, id: \.self) { index in
+                DatePicker("Also on", selection: Binding {
+                    // Rows outlive a deletion for a moment.
+                    draft.moreStarts.indices.contains(index) ? draft.moreStarts[index] : draft.start
+                } set: { date in
+                    if draft.moreStarts.indices.contains(index) { draft.moreStarts[index] = date }
+                })
+            }
+            .onDelete { draft.moreStarts.remove(atOffsets: $0) }
+            Button("Add another date", systemImage: "plus") { draft.addDate() }
+        } footer: {
+            if !draft.moreStarts.isEmpty { Text("Swipe left on a date to remove it.") }
         }
     }
 
@@ -98,7 +164,8 @@ struct SuggestEventView: View {
     private func tags(_ title: String, _ names: [String], _ selection: Binding<Set<String>>) -> some View {
         Section {
             DisclosureGroup {
-                ForEach(names, id: \.self) { name in
+                // The website allows others too.
+                ForEach(names + selection.wrappedValue.subtracting(names).sorted(), id: \.self) { name in
                     Toggle(name, isOn: Binding { selection.wrappedValue.contains(name) } set: { isOn in
                         if isOn { selection.wrappedValue.insert(name) } else { selection.wrappedValue.remove(name) }
                     })
@@ -111,9 +178,10 @@ struct SuggestEventView: View {
 
     private var hint: String? {
         switch draft.problem() {
-        case .title: "Add a title to send this."
-        case .place: "Add a place and its name to send this."
+        case .title: "Add a title to \(postsDirectly ? "post" : "send") this."
+        case .place: "Add a place and its name to \(postsDirectly ? "post" : "send") this."
         case .past: "The start has already passed."
+        case .repeatedDate: "Two of the dates are the same."
         case .endsBeforeStart: "The end must be after the start."
         case .ticketLink: "Check the ticket link. It should look like example.com/tickets."
         case .prices: "The highest price is below the lowest."

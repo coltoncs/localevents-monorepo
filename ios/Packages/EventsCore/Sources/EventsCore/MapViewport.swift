@@ -1,11 +1,24 @@
 import Foundation
 
 extension SearchArea {
-    /// The Mapbox zoom that fits the area across an iPhone, about 390 points wide.
+    /// The Mapbox zoom that fits the area's circle across an iPhone, about 390
+    /// points wide, with a little space on each side.
     public var mapZoom: Double {
         // At zoom 0 the world is 512 points wide.
         let metersPerPoint = 40_075_017 * cos(center.latitude * .pi / 180) / 512
-        return log2(metersPerPoint * 390 / (radiusMiles * 2 * 1609.34))
+        return log2(metersPerPoint * 366 / (radiusMiles * 2 * 1609.34))
+    }
+
+    /// The edge of the area, as a closed ring of points.
+    public func outline(points: Int = 64) -> [Coordinate] {
+        let degrees = radiusMiles / (3958.8 * .pi / 180)
+        let ring = (0..<points).map { index in
+            let angle = Double(index) / Double(points) * 2 * .pi
+            return Coordinate(
+                latitude: center.latitude + degrees * sin(angle),
+                longitude: center.longitude + degrees * cos(angle) / cos(center.latitude * .pi / 180))
+        }
+        return ring + ring.prefix(1)
     }
 }
 

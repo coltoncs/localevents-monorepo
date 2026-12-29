@@ -14,6 +14,8 @@ enum Theme {
     static let pin = Color(light: 0x4F46E5, dark: 0x00F0FF)
     static let onPin = Color(light: 0xFFFFFF, dark: 0x03242B)
     static let pinStroke = Color(light: 0xFFFFFF, dark: 0x032026).opacity(0.8)
+    /// The circle around the area being searched, also from `mapUtils.ts`.
+    static let searchArea = Color(light: 0x4F46E5, dark: 0x60D7CF)
     static let line = Color(light: 0x07070C, dark: 0x00F0FF).opacity(0.16)
 }
 

@@ -27,7 +27,8 @@ struct MapView: View {
 
     var body: some View {
         EventMap(
-            events: feed.events, target: target, showsUserLocation: showsUserLocation, bottomInset: 80,
+            events: feed.events, searched: query.area, target: target, showsUserLocation: showsUserLocation,
+            bottomInset: 80,
             onMove: { viewport = $0 },
             onSelect: { selection = Selection(events: $0) }
         )

@@ -185,5 +185,8 @@ tests the app on every push.
 
 ## 10. After v1
 
-Widgets and Live Activities, AI chat, photos on suggestions, author tools,
-iPad layout, paid featuring, then Android.
+Widgets and Live Activities, AI chat, photos on suggestions, reusing
+earlier uploads in the photo picker, wider search distances, searching for a
+city, account editing, iPad layout, paid featuring, then Android.
+
+Author tools and applying to be an author moved into v1.

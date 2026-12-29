@@ -4,14 +4,14 @@ import SwiftUI
 
 struct ProfileView: View {
     private enum Page: Hashable {
-        case area, digest
+        case area, digest, myEvents, application
     }
 
     @Environment(AppModel.self) private var app
     /// Missing when the build has no Clerk key.
     @Environment(Clerk.self) private var clerk: Clerk?
     @AppStorage(Appearance.key) private var appearance = Appearance.system
-    @State private var path: [Page] = []
+    @State private var path = NavigationPath()
     @State private var isConfirmingDeletion = false
     @State private var isDeleting = false
     @State private var deletionProblem: String?
@@ -34,10 +34,13 @@ struct ProfileView: View {
             }
             .font(.brand(.body))
             .navigationTitle("Profile")
+            .eventDestinations(api: app.api)
             .navigationDestination(for: Page.self) { page in
                 switch page {
-                case .area: LocationSettingsView(area: app.user?.homeArea) { path = [] }
-                case .digest: DigestSettingsView { path = [] }
+                case .area: LocationSettingsView(area: app.user?.homeArea) { path = .init() }
+                case .digest: DigestSettingsView { path = .init() }
+                case .myEvents: MyEventsView(api: app.api)
+                case .application: ApplicationView()
                 }
             }
         }
@@ -59,6 +62,13 @@ struct ProfileView: View {
                     LabeledContent("Your area", value: areaSummary(user.homeArea))
                 }
                 NavigationLink("Weekly digest", value: Page.digest)
+            }
+            Section("Your events") {
+                if user.canPostEvents {
+                    NavigationLink("My events", value: Page.myEvents)
+                } else {
+                    NavigationLink("Apply to post events", value: Page.application)
+                }
             }
         case .failed(let message):
             RetryView(title: "Couldn't load your account", message: message) { await app.retryAccount() }

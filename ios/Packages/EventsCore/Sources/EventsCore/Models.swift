@@ -25,6 +25,8 @@ public struct Event: Codable, Hashable, Identifiable, Sendable {
     public let isFeatured: Bool
     public let venueID: String?
     public let seriesID: String?
+    /// The user who posted it. Nil for events from other sites.
+    public let submittedBy: String?
     private let categoryList: [String]?
     private let genreList: [String]?
 
@@ -53,6 +55,7 @@ public struct Event: Codable, Hashable, Identifiable, Sendable {
         case isFeatured = "IsFeatured"
         case venueID = "VenueID"
         case seriesID = "SeriesID"
+        case submittedBy = "SubmittedBy"
         case categoryList = "Categories"
         case genreList = "Genre"
     }
@@ -100,6 +103,7 @@ public struct User: Codable, Hashable, Identifiable, Sendable {
     public let defaultLatitude: Double?
     public let defaultLongitude: Double?
     public let defaultRadiusMiles: Int?
+    private let role: String?
 
     enum CodingKeys: String, CodingKey {
         case id = "ID"
@@ -108,6 +112,17 @@ public struct User: Codable, Hashable, Identifiable, Sendable {
         case defaultLatitude = "DefaultLatitude"
         case defaultLongitude = "DefaultLongitude"
         case defaultRadiusMiles = "DefaultRadiusMiles"
+        case role = "Role"
+    }
+}
+
+/// What to offer. The server checks each request itself.
+extension User {
+    public var isAdmin: Bool { role == "admin" }
+    public var canPostEvents: Bool { isAdmin || role == "author" }
+
+    public func canEdit(_ event: Event) -> Bool {
+        isAdmin || canPostEvents && event.submittedBy == id
     }
 }
 

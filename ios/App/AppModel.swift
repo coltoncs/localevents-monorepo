@@ -89,6 +89,13 @@ final class AppModel {
         if case .failed = account { await syncAccount(userID: userID) }
     }
 
+    /// Picks up a change made elsewhere, such as being approved as an author.
+    func refreshUser() async throws {
+        let id = userID
+        let user = try await api.me()
+        if id != nil, id == userID { account = .signedIn(user) }
+    }
+
     func update(_ settings: LocationSettings) async throws {
         let user = try await api.update(settings)
         if isSignedIn { account = .signedIn(user) }

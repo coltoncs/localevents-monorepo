@@ -23,7 +23,7 @@ function PrivacyPage() {
           Privacy Policy
         </h1>
         <p className="mb-4 text-sm text-(--sea-ink-soft)">
-          Last updated: December 28, 2026
+          Last updated: December 29, 2026
         </p>
 
         <div className="space-y-6 text-(--sea-ink-soft) leading-7">
@@ -47,6 +47,10 @@ function PrivacyPage() {
                 Suggestions you send us. You can also send these without an account, and then
                 they aren&apos;t linked to you.
               </li>
+              <li>
+                If you apply to post events: your name, email address, bio and experience
+              </li>
+              <li>Events you post and the photos you add to them, which are public</li>
             </ul>
           </div>
 

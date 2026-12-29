@@ -30,6 +30,7 @@ concerts and festivals to markets and family days.
 > • Add events to your calendar and share them with friends
 > • Get a weekly round-up of what's coming up
 > • Suggest an event we've missed, or a correction
+> • Run events? Apply to post your own
 >
 > No account is needed to browse. Sign in to save events and get reminders.
 
@@ -43,11 +44,12 @@ No tracking and no advertising. Keep in step with
 
 | Data | Why |
 | --- | --- |
-| Name and email address | Account (Sign in with Apple can supply a name) |
+| Name and email address | Account (Sign in with Apple can supply a name), and applying to post events |
 | User ID | Account |
 | Device ID | Push notification token |
 | Precise location | Searching near you, and your saved area |
-| Other user content | Saved events and suggestions; recommendations |
+| Photos or videos | Photos that authors add to their events |
+| Other user content | Saved events, suggestions, posted events and author applications; recommendations |
 | Product interaction | Events viewed, for recommendations |
 
 Mapbox, which draws the maps, also collects data that is **not** linked to the
@@ -65,10 +67,14 @@ ticket sites.
 > Browsing needs no account. To try saving, reminders and account deletion
 > (Profile > Delete account), sign in with the test account below. Events come
 > from public sources and approved local authors. Suggestions made in the app are
-> reviewed by a person before anything is published, and every event has a
-> "Report this event" link.
+> reviewed by a person before anything is published. Only authors can post
+> directly: they apply in Profile > Apply to post events, and a person approves
+> each one. We can remove any event and an author's right to post, and every event
+> has a "Report this event" link. The test account below is an author, so you can
+> try posting; please delete what you post (Manage event > Delete).
 
-Add a test account's sign-in details in App Store Connect, not here.
+Add a test account's sign-in details in App Store Connect, not here. Make it an
+author first: apply from it in the app, then approve that on the website.
 
 ## Before submitting
 
@@ -78,6 +84,7 @@ Add a test account's sign-in details in App Store Connect, not here.
    `CURRENT_PROJECT_VERSION` in `ios/project.yml` for each upload.
 4. On a real iPhone, through TestFlight, check: sign-in (email and Apple), a
    saved event's reminder, a push, a link from an email, an approved suggestion,
+   posting, editing and deleting an event with a photo,
    and deleting a test account.
 
 Crashes show up in Xcode's Organizer for people who share data with developers,

@@ -1,0 +1,5 @@
+{
+  "key": "users/user_contract/photo.jpg",
+  "public_url": "https://img.test/users/user_contract/photo.jpg",
+  "upload_url": "https://storage.test/users/user_contract/photo.jpg?signed"
+}

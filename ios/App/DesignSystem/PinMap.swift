@@ -20,17 +20,21 @@ final class PinMap {
     var onMove: (MapViewport) -> Void = { _ in }
 
     private var pins: [Pin] = []
+    private var area: SearchArea?
     private var isDark: Bool
     private var settling: Task<Void, Never>?
     private var subscriptions = Set<AnyCancelable>()
 
     private enum ID {
         static let source = "events"
+        static let area = "search-area"
+        static let areaFill = "search-area-fill"
+        static let areaLine = "search-area-line"
         static let cluster = "clusters"
         static let clusterCount = "cluster-count"
         static let pin = "event-points"
         static let pinCount = "event-point-count"
-        static let layers = [cluster, clusterCount, pin, pinCount]
+        static let layers = [areaFill, areaLine, cluster, clusterCount, pin, pinCount]
     }
 
     init(center: EventsCore.Coordinate, zoom: Double, isDark: Bool) {
@@ -49,7 +53,7 @@ final class PinMap {
         setAttributionInset(0)
 
         let map = view.mapboxMap!
-        map.onStyleLoaded.observe { [weak self] _ in self?.drawPins() }.store(in: &subscriptions)
+        map.onStyleLoaded.observe { [weak self] _ in self?.draw() }.store(in: &subscriptions)
         map.onCameraChanged.observe { [weak self] _ in self?.settle() }.store(in: &subscriptions)
         map.addInteraction(TapInteraction(.layer(ID.cluster), radius: 8) { [weak self] cluster, _ in
             self?.zoom(into: cluster)
@@ -91,13 +95,26 @@ final class PinMap {
         if self.isDark != isDark {
             self.isDark = isDark
             map.mapStyle = Self.style(isDark: isDark)
-            if map.sourceExists(withId: ID.source) { drawPins() }
+            if map.sourceExists(withId: ID.source) { draw() }
         }
         guard self.pins != pins else { return }
         self.pins = pins
         // Otherwise they're drawn when the style has loaded.
         if map.sourceExists(withId: ID.source) {
             map.updateGeoJSONSource(withId: ID.source, geoJSON: .featureCollection(features))
+        }
+    }
+
+    /// Outlines the area being searched.
+    func show(_ area: SearchArea) {
+        guard self.area != area else { return }
+        self.area = area
+        let map = view.mapboxMap!
+        // Otherwise it's drawn when the style has loaded.
+        if map.sourceExists(withId: ID.area) {
+            map.updateGeoJSONSource(withId: ID.area, geoJSON: .geometry(.polygon(outline)))
+        } else if map.sourceExists(withId: ID.source) {
+            draw()
         }
     }
 
@@ -136,8 +153,12 @@ final class PinMap {
         })
     }
 
-    /// Adds the pins, or replaces them after a change of colors.
-    private func drawPins() {
+    private var outline: Polygon {
+        Polygon([(area?.outline() ?? []).map { CLLocationCoordinate2D($0) }])
+    }
+
+    /// Adds the pins and circle, or replaces them after a change of colors.
+    private func draw() {
         let map = view.mapboxMap!
         do {
             for id in ID.layers where map.layerExists(withId: id) { try map.removeLayer(withId: id) }
@@ -151,10 +172,41 @@ final class PinMap {
                 source.clusterProperties = ["eventCount": Exp(.sum) { Exp(.get) { "count" } }]
                 try map.addSource(source)
             }
+            if area != nil {
+                if !map.sourceExists(withId: ID.area) {
+                    var source = GeoJSONSource(id: ID.area)
+                    source.data = .geometry(.polygon(outline))
+                    try map.addSource(source)
+                }
+                for layer in areaLayers { try map.addLayer(layer) }
+            }
             for layer in layers { try map.addLayer(layer) }
         } catch {
-            assertionFailure("Couldn't draw the pins: \(error)")
+            assertionFailure("Couldn't draw on the map: \(error)")
         }
+    }
+
+    private var areaLayers: [any Layer] {
+        let traits = UITraitCollection(userInterfaceStyle: isDark ? .dark : .light)
+        let color = StyleColor(UIColor(Theme.searchArea).resolvedColor(with: traits))
+        // Under the map's labels. The plain test style has no such slot.
+        let slot: Slot? = AppEnvironment.isStubbed ? nil : .middle
+
+        var fill = FillLayer(id: ID.areaFill, source: ID.area)
+        fill.slot = slot
+        fill.fillColor = .constant(color)
+        fill.fillOpacity = .constant(isDark ? 0.08 : 0.06)
+        fill.fillEmissiveStrength = .constant(1)
+
+        var line = LineLayer(id: ID.areaLine, source: ID.area)
+        line.slot = slot
+        line.lineColor = .constant(color)
+        line.lineOpacity = .constant(isDark ? 0.35 : 0.3)
+        line.lineEmissiveStrength = .constant(1)
+        line.lineWidth = .constant(2)
+        line.lineDasharray = .constant([4, 3])
+
+        return [fill, line]
     }
 
     private var layers: [any Layer] {

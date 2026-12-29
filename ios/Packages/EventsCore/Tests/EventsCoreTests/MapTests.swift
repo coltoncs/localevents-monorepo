@@ -14,9 +14,16 @@ struct MapViewportTests {
     }
 
     @Test func zoomFitsTheArea() {
-        #expect(abs(Triangle.everywhere.mapZoom - 8.26) < 0.01)
+        #expect(abs(Triangle.everywhere.mapZoom - 8.17) < 0.01)
         let half = SearchArea(name: "", center: Triangle.everywhere.center, radiusMiles: 12.5)
         #expect(abs(half.mapZoom - Triangle.everywhere.mapZoom - 1) < 0.001)
+    }
+
+    @Test func outlineIsARingAtTheRadius() {
+        let area = Triangle.everywhere
+        let ring = area.outline()
+        #expect(ring.count == 65 && ring.first == ring.last)
+        #expect(ring.allSatisfy { abs(area.center.miles(to: $0) - 25) < 0.1 })
     }
 
     @Test func searchReachesTheCorners() {

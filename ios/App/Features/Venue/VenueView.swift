@@ -2,6 +2,7 @@ import EventsCore
 import SwiftUI
 
 struct VenueView: View {
+    @Environment(AppModel.self) private var app
     @State private var venue: Venue?
     @State private var error: String?
     @State private var feed: EventFeed
@@ -38,11 +39,17 @@ struct VenueView: View {
         .navigationTitle(venue?.name ?? "")
         .navigationBarTitleDisplayMode(.inline)
         .sheet(isPresented: $isSuggesting) {
-            if let venue { SuggestVenueView(editing: venue, api: api) }
+            if let venue {
+                VenueForm(editing: venue, savesDirectly: isAdmin, api: api) {
+                    if let updated = try? await api.venue(id) { self.venue = updated }
+                }
+            }
         }
         .closesForLinks($isSuggesting)
         .task { await load() }
     }
+
+    private var isAdmin: Bool { app.user?.isAdmin == true }
 
     private func header(_ venue: Venue) -> some View {
         let coordinate = Coordinate(latitude: venue.latitude, longitude: venue.longitude)
@@ -58,7 +65,7 @@ struct VenueView: View {
             if let description = venue.description, !description.isEmpty { DescriptionText(html: description) }
             LocationMap(coordinate: coordinate)
             Button { isSuggesting = true } label: {
-                Label("Suggest a change", systemImage: "pencil").frame(minHeight: 44)
+                Label(isAdmin ? "Edit venue" : "Suggest a change", systemImage: "pencil").frame(minHeight: 44)
             }
             .font(.brand(.subheadline, .medium))
             .foregroundStyle(Theme.link)

@@ -16,12 +16,27 @@ public struct Suggestion: Encodable, Sendable {
         case changes = "proposed_changes"
     }
 
-    enum Value: Encodable, Equatable, Sendable {
+    enum Value: Codable, Equatable, Sendable {
         case text(String), list([String]), price(Decimal), degrees(Double), flag(Bool), empty
 
         init(_ date: Date) { self = .text(date.formatted(.iso8601)) }
 
         init(_ price: Decimal?) { self = price.map(Value.price) ?? .empty }
+
+        init(from decoder: any Decoder) throws {
+            let container = try decoder.singleValueContainer()
+            if let value = try? container.decode(Bool.self) {
+                self = .flag(value)
+            } else if let value = try? container.decode(Decimal.self) {
+                self = .price(value)
+            } else if let value = try? container.decode(String.self) {
+                self = .text(value)
+            } else if let value = try? container.decode([String].self) {
+                self = .list(value)
+            } else {
+                self = .empty
+            }
+        }
 
         func encode(to encoder: any Encoder) throws {
             var container = encoder.singleValueContainer()
@@ -45,6 +60,12 @@ public struct Place: Hashable, Sendable {
     public let state: String
     public let zip: String
     public let coordinate: Coordinate
+    /// The site's page for it, and the name it has there.
+    private var venueID: String?
+    private var venueName: String?
+
+    /// Nil if it's been given another name, as then it's another venue.
+    var linkedVenueID: String? { name.trimmed == venueName?.trimmed ? venueID : nil }
 
     public init(name: String, address: String, city: String, state: String, zip: String, coordinate: Coordinate) {
         self.name = name
@@ -59,12 +80,16 @@ public struct Place: Hashable, Sendable {
         self.init(
             name: venue.name, address: venue.address, city: venue.city, state: venue.state, zip: venue.zip,
             coordinate: .init(latitude: venue.latitude, longitude: venue.longitude))
+        venueID = venue.id
+        venueName = venue.name
     }
 
     init(_ event: Event) {
         self.init(
             name: event.venueName ?? "", address: event.address ?? "", city: event.city ?? "",
             state: event.state ?? "", zip: event.zip ?? "", coordinate: event.coordinate)
+        venueID = event.venueID
+        venueName = event.venueName
     }
 
     /// "1 Main St, Durham"
@@ -73,10 +98,11 @@ public struct Place: Hashable, Sendable {
     }
 }
 
-/// The form for suggesting an event, or changes to one.
+/// The form for an event: a new one, or changes to one. It's either sent as a
+/// suggestion or, for people who may post events, straight to the site.
 public struct EventDraft: Equatable, Sendable {
     public enum Problem: Equatable, Sendable {
-        case title, place, past, endsBeforeStart, ticketLink, prices, nothingChanged
+        case title, place, past, endsBeforeStart, repeatedDate, ticketLink, prices, nothingChanged
     }
 
     /// Same names and order as the web's EventFilters.tsx.
@@ -89,14 +115,20 @@ public struct EventDraft: Equatable, Sendable {
     public var place: Place?
     public var start: Date
     public var end: Date?
+    /// Further dates for a new event, each lasting as long as the first.
+    /// Not for suggestions.
+    public var moreStarts: [Date] = []
     public var categories: Set<String> = []
-    /// Only for new events: the server can't change an existing event's.
+    /// Suggestions only send these for new events: the server can't change an
+    /// existing event's that way.
     public var genres: Set<String> = []
     public var description = DescriptionDraft(html: nil)
     public var ticketLink = ""
     public var isFree = false
     public var priceMin: Decimal?
     public var priceMax: Decimal?
+    /// Not for suggestions.
+    public var imageURL: String?
 
     /// The event being changed. Nil for a new one.
     public let original: Event?
@@ -111,11 +143,29 @@ public struct EventDraft: Equatable, Sendable {
 
     public init(editing event: Event) {
         original = event
-        title = event.title
-        place = Place(event)
         start = event.startTime
         end = event.endTime == nil ? nil : event.effectiveEnd
+        fill(from: event)
+    }
+
+    /// A new event like another one, at the same time tomorrow until changed.
+    public init(copying event: Event, now: Date = .now) {
+        self.init(now: now)
+        let calendar = Calendar.eastern
+        let time = calendar.dateComponents([.hour, .minute], from: event.startTime)
+        start = calendar.date(bySettingHour: time.hour!, minute: time.minute!, second: 0, of: start) ?? start
+        if event.endTime != nil {
+            end = start.addingTimeInterval(event.effectiveEnd.timeIntervalSince(event.startTime))
+        }
+        fill(from: event)
+    }
+
+    private mutating func fill(from event: Event) {
+        title = event.title
+        place = Place(event)
         categories = Set(event.categories)
+        genres = Set(event.genres)
+        imageURL = event.imageURL
         description = DescriptionDraft(html: event.description)
         ticketLink = event.ticketURL ?? ""
         isFree = event.isFree
@@ -129,10 +179,12 @@ public struct EventDraft: Equatable, Sendable {
         guard let place, original != nil || !place.name.trimmed.isEmpty else { return .place }
         // An event already under way can still be corrected.
         if start < now, start != original?.startTime { return .past }
+        if moreStarts.contains(where: { $0 < now }) { return .past }
+        if Set(moreStarts + [start]).count <= moreStarts.count { return .repeatedDate }
         if let end, end <= start { return .endsBeforeStart }
         if !ticketLink.trimmed.isEmpty, ticketURL == nil { return .ticketLink }
         if !isFree, let priceMin, let priceMax, priceMax < priceMin { return .prices }
-        if changes.isEmpty { return .nothingChanged }
+        if original != nil, self == EventDraft(editing: original!) { return .nothingChanged }
         return nil
     }
 
@@ -143,7 +195,7 @@ public struct EventDraft: Equatable, Sendable {
     }
 
     /// People often leave out "https://".
-    private var ticketURL: String? {
+    var ticketURL: String? {
         let text = ticketLink.trimmed
         let link = text.contains("://") ? text : "https://\(text)"
         guard let url = URL(string: link), ["http", "https"].contains(url.scheme?.lowercased()),
@@ -242,8 +294,10 @@ public struct DescriptionDraft: Equatable, Sendable {
     /// False when editing it as plain text would lose links or formatting.
     public let isEditable: Bool
     private let original: String
+    private let originalHTML: String
 
     init(html: String?) {
+        originalHTML = html ?? ""
         let blocks = TextBlock.parse(html: html ?? "")
         isEditable = blocks.allSatisfy { block in
             block.kind == .paragraph && block.runs.allSatisfy { !$0.isBold && !$0.isItalic && $0.link == nil }
@@ -251,6 +305,8 @@ public struct DescriptionDraft: Equatable, Sendable {
         original = blocks.map(\.text).joined(separator: "\n\n")
         text = original
     }
+
+    var html: String { changedHTML ?? originalHTML }
 
     /// Nil if it's the same as before.
     var changedHTML: String? {

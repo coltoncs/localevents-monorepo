@@ -12,6 +12,8 @@ extension Error {
             "We couldn't reach 919events. Try again in a moment."
         case APIError.status(401, _):
             "Your session has expired. Sign out, then sign in again."
+        case APIError.status(403, _):
+            "Your account isn't allowed to do that."
         case APIError.status(429, _):
             "That's a lot at once. Try again in an hour."
         default:

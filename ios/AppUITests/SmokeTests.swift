@@ -29,6 +29,15 @@ final class SmokeTests: XCTestCase {
             responses["/api/me/saved"] = try body(saved)
             responses["/api/me/saved/00000000-0000-4000-8000-000000000004"] = try body("save")
             responses["/api/me/notifications"] = try body("notifications_default")
+            responses["/api/me/events"] = try body("my_events")
+            responses["/api/me/suggestions"] = try body("my_suggestions")
+            responses["/api/events/series"] = try body("event_series")
+            responses["/api/author-applications"] = try body("application")
+            for id in 6...7 {
+                for review in ["approve", "reject"] {
+                    responses["/api/suggestions/00000000-0000-4000-8000-00000000000\(id)/\(review)"] = "{}"
+                }
+            }
             app.launchEnvironment["STUB_USER"] = "user_contract"
         }
         app.launchEnvironment["STUB_API"] = String(decoding: try JSONEncoder().encode(responses), as: UTF8.self)
@@ -184,6 +193,95 @@ final class SmokeTests: XCTestCase {
         XCTAssertTrue(suggest.waitForExistence(timeout: 10))
     }
 
+    private func fillIn(_ app: XCUIApplication, _ placeholder: String, _ text: String) {
+        let field = app.descendants(matching: .any).matching(
+            NSPredicate(format: "placeholderValue == %@", placeholder)).firstMatch
+        XCTAssertTrue(field.waitForExistence(timeout: 10), placeholder)
+        field.tap()
+        field.typeText(text)
+    }
+
+    func testApplyToPostEvents() throws {
+        let app = try launch(signedInAs: "me_updated")
+        app.tabBars.buttons["Profile"].tap()
+        let apply = app.buttons["Apply to post events"]
+        XCTAssertTrue(apply.waitForExistence(timeout: 10))
+        apply.tap()
+        let send = app.navigationBars.buttons["Send"]
+        XCTAssertTrue(send.waitForExistence(timeout: 10))
+        // The account's address is already filled in.
+        XCTAssertFalse(send.isEnabled)
+        fillIn(app, "Full name", "Pat Lee")
+        fillIn(app, "Your experience with local events", "I book shows")
+        keepScreenshot(of: app, "Apply to post events")
+        XCTAssertTrue(send.isEnabled)
+        send.tap()
+        XCTAssertTrue(app.staticTexts["We're reviewing your application"].waitForExistence(timeout: 10))
+    }
+
+    func testPostAnEvent() throws {
+        let app = try launch(signedInAs: "me_author")
+        let post = app.navigationBars.buttons["Post an event"]
+        XCTAssertTrue(post.waitForExistence(timeout: 15))
+        post.tap()
+        fillIn(app, "Name of the event", "New Show")
+        XCTAssertTrue(app.buttons["Choose a photo"].exists)
+        app.buttons["Find the place"].firstMatch.tap()
+        let search = app.searchFields.firstMatch
+        XCTAssertTrue(search.waitForExistence(timeout: 10))
+        search.tap()
+        search.typeText("contract")
+        let hall = app.buttons.matching(NSPredicate(format: "label CONTAINS 'Contract Hall'")).firstMatch
+        XCTAssertTrue(hall.waitForExistence(timeout: 10))
+        hall.tap()
+        let send = app.navigationBars.buttons["Post"]
+        XCTAssertTrue(send.waitForExistence(timeout: 10))
+        let anotherDate = app.buttons["Add another date"]
+        if !anotherDate.exists { app.swipeUp(velocity: .slow) }
+        anotherDate.tap()
+        XCTAssertTrue(app.staticTexts["Swipe left on a date to remove it."].waitForExistence(timeout: 10))
+        keepScreenshot(of: app, "Post an event")
+        XCTAssertTrue(send.isEnabled)
+        send.tap()
+        XCTAssertTrue(app.staticTexts["Your event is posted"].waitForExistence(timeout: 10))
+    }
+
+    func testMyEvents() throws {
+        let app = try launch(signedInAs: "me_author")
+        app.tabBars.buttons["Profile"].tap()
+        let mine = app.buttons["My events"]
+        XCTAssertTrue(mine.waitForExistence(timeout: 10))
+        mine.tap()
+        XCTAssertTrue(app.staticTexts["Suggested changes"].waitForExistence(timeout: 10))
+        keepScreenshot(of: app, "My events")
+        app.buttons["Approve"].firstMatch.tap()
+        XCTAssertFalse(app.alerts.firstMatch.waitForExistence(timeout: 2))
+
+        app.open(URL(string: "https://919events.com/events/00000000-0000-4000-8000-000000000004")!)
+        let manage = app.buttons["Manage event"]
+        XCTAssertTrue(manage.waitForExistence(timeout: 15))
+        XCTAssertFalse(app.buttons["Suggest a change"].exists)
+        keepScreenshot(of: app, "My event")
+        manage.tap()
+        app.buttons["Delete"].tap()
+        XCTAssertTrue(app.buttons["Delete event"].waitForExistence(timeout: 10))
+        keepScreenshot(of: app, "Delete an event")
+        app.buttons["Cancel"].firstMatch.exists
+            ? app.buttons["Cancel"].firstMatch.tap()
+            : app.coordinate(withNormalizedOffset: CGVector(dx: 0.5, dy: 0.1)).tap()
+
+        XCTAssertTrue(manage.waitForExistence(timeout: 10))
+        manage.tap()
+        app.buttons["Edit"].tap()
+        XCTAssertTrue(app.navigationBars["Edit event"].waitForExistence(timeout: 10))
+        XCTAssertTrue(app.switches["Change every date"].exists)
+        XCTAssertFalse(app.navigationBars["Edit event"].buttons["Save"].isEnabled)
+        fillIn(app, "Name of the event", " Two")
+        keepScreenshot(of: app, "Edit an event")
+        app.navigationBars["Edit event"].buttons["Save"].tap()
+        XCTAssertTrue(app.navigationBars["Edit event"].waitForNonExistence(timeout: 10))
+    }
+
     func testMap() throws {
         let app = try launch()
         app.tabBars.buttons["Map"].tap()
@@ -208,7 +306,7 @@ final class SmokeTests: XCTestCase {
 
         // Pins aren't elements, so this is where the first event's is drawn.
         screen.coordinate(withNormalizedOffset: CGVector(dx: 0.5, dy: 0.5))
-            .withOffset(CGVector(dx: -21, dy: -61)).tap()
+            .withOffset(CGVector(dx: -20, dy: -57)).tap()
         XCTAssertTrue(app.buttons["Add to calendar"].waitForExistence(timeout: 10))
         XCTAssertTrue(app.staticTexts["Full Event"].firstMatch.exists)
         keepScreenshot(of: app, "Tapped pin")

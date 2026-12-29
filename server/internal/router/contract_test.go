@@ -27,6 +27,7 @@ import (
 	"github.com/coltonsweeney/localevents/server/internal/config"
 	"github.com/coltonsweeney/localevents/server/internal/notifier"
 	"github.com/coltonsweeney/localevents/server/internal/router"
+	"github.com/coltonsweeney/localevents/server/internal/storage"
 	"github.com/coltonsweeney/localevents/server/internal/store"
 	"github.com/coltonsweeney/localevents/server/internal/testutil"
 )
@@ -76,6 +77,34 @@ func signIn(t *testing.T, role *string) string {
 		t.Fatal(err)
 	}
 	return signed + "." + b64(sig)
+}
+
+// checkContract compares a response with its file, or rewrites the file.
+func checkContract(t *testing.T, name string, body any) {
+	t.Helper()
+	var got bytes.Buffer
+	enc := json.NewEncoder(&got)
+	enc.SetEscapeHTML(false)
+	enc.SetIndent("", "  ")
+	if err := enc.Encode(body); err != nil {
+		t.Fatal(err)
+	}
+	file := filepath.Join(contractDir, name+".json")
+	if *update {
+		if err := os.WriteFile(file, got.Bytes(), 0o644); err != nil {
+			t.Fatal(err)
+		}
+		return
+	}
+	want, err := os.ReadFile(file)
+	if err != nil {
+		t.Fatal(err)
+	}
+	if !bytes.Equal(got.Bytes(), want) {
+		t.Errorf("response no longer matches contracts/api/%s.json.\n"+
+			"Installed iOS apps depend on this. Adding a field is fine: rerun with -update and commit.\n"+
+			"Removing, renaming, retyping or newly nulling one breaks them.\ngot:\n%swant:\n%s", name, got.String(), want)
+	}
 }
 
 var uuidRegex = regexp.MustCompile(`^[0-9a-f]{8}(-[0-9a-f]{4}){3}-[0-9a-f]{12}$`)
@@ -300,24 +329,47 @@ func TestAPIContract(t *testing.T) {
 			if err := dec.Decode(&body); err != nil {
 				t.Fatalf("response is not JSON: %v", err)
 			}
-			var got bytes.Buffer
-			enc := json.NewEncoder(&got)
-			enc.SetEscapeHTML(false)
-			enc.SetIndent("", "  ")
-			must(enc.Encode(normalize(body, ids)))
-
-			file := filepath.Join(contractDir, c.name+".json")
-			if *update {
-				must(os.WriteFile(file, got.Bytes(), 0o644))
-				return
-			}
-			want, err := os.ReadFile(file)
-			must(err)
-			if !bytes.Equal(got.Bytes(), want) {
-				t.Errorf("response no longer matches contracts/api/%s.json.\n"+
-					"Installed iOS apps depend on this. Adding a field is fine: rerun with -update and commit.\n"+
-					"Removing, renaming, retyping or newly nulling one breaks them.\ngot:\n%swant:\n%s", c.name, got.String(), want)
-			}
+			checkContract(t, c.name, normalize(body, ids))
 		})
+	}
+}
+
+// Uploading a photo. Kept apart because the other requests must run without
+// storage, or they would try to copy their images into it.
+func TestImageContract(t *testing.T) {
+	_, q := testutil.NewTx(t)
+	role := "author"
+	token := signIn(t, &role)
+	testutil.CreateUser(t, q, contractClerkID)
+	r2 := storage.NewR2Client("account", "key", "secret", "https://img.test", "bucket")
+	api := router.New(q, nil, &config.Config{}, &notifier.Runner{}, r2, nil, nil, nil, nil)
+
+	for _, c := range []struct{ name, path, body string }{
+		{"image_presign", "/api/images/presign", `{"filename":"photo.jpg","content_type":"image/jpeg"}`},
+		{"image_confirm", "/api/images/confirm",
+			`{"key":"users/user_contract/photo.jpg","filename":"photo.jpg","content_type":"image/jpeg","size_bytes":3}`},
+	} {
+		req := httptest.NewRequest("POST", c.path, strings.NewReader(c.body))
+		req.Header.Set("Authorization", "Bearer "+token)
+		rr := httptest.NewRecorder()
+		api.ServeHTTP(rr, req)
+		if rr.Code/100 != 2 {
+			t.Fatalf("%s: got %d: %s", c.path, rr.Code, rr.Body.String())
+		}
+		var body map[string]any
+		if err := json.Unmarshal(rr.Body.Bytes(), &body); err != nil {
+			t.Fatal(err)
+		}
+		if c.name == "image_presign" {
+			if !strings.Contains(body["upload_url"].(string), "X-Amz-Signature") {
+				t.Errorf("the upload address isn't signed: %v", body["upload_url"])
+			}
+			// These are different every time.
+			body = map[string]any{
+				"upload_url": "https://storage.test/users/user_contract/photo.jpg?signed", "key": "users/user_contract/photo.jpg",
+				"public_url": "https://img.test/users/user_contract/photo.jpg",
+			}
+		}
+		checkContract(t, c.name, normalize(body, nil))
 	}
 }

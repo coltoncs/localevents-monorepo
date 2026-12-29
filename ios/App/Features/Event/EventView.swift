@@ -3,14 +3,24 @@ import SwiftUI
 
 struct EventView: View {
     @Environment(AppModel.self) private var app
+    @Environment(\.dismiss) private var dismiss
     @State private var event: Event
     @State private var otherDates: [Event] = []
     @State private var isGone = false
     @State private var isAddingToCalendar = false
-    @State private var isSuggesting = false
+    @State private var form: OpenForm?
+    @State private var isConfirmingDeletion = false
+    @State private var isDeleting = false
+    @State private var deletionProblem: String?
     @State private var saveCount = 0
 
     private let api: APIClient
+
+    private struct OpenForm: Identifiable {
+        let id = UUID()
+        let draft: EventDraft
+        let postsDirectly: Bool
+    }
 
     /// Shows what the list already loaded, then refreshes it.
     init(event: Event, api: APIClient) {
@@ -41,8 +51,20 @@ struct EventView: View {
         }
         .sheet(isPresented: $isAddingToCalendar) { CalendarEditor(event: event).ignoresSafeArea() }
         .closesForLinks($isAddingToCalendar)
-        .sheet(isPresented: $isSuggesting) { SuggestEventView(editing: event, api: api) }
-        .closesForLinks($isSuggesting)
+        .sheet(item: $form) { form in
+            EventForm(form.draft, postsDirectly: form.postsDirectly, api: api) { await load() }
+        }
+        .closesForLinks($form)
+        .confirmationDialog("Delete this event?", isPresented: $isConfirmingDeletion, titleVisibility: .visible) {
+            Button("Delete event", role: .destructive) { Task { await delete() } }
+        } message: {
+            Text(otherDates.isEmpty
+                ? "It will be removed from 919events for everyone."
+                : "This date will be removed from 919events for everyone. The other dates stay.")
+        }
+        .alert("Couldn't delete the event", isPresented: .constant(deletionProblem != nil)) {
+            Button("OK") { deletionProblem = nil }
+        } message: { Text(deletionProblem ?? "") }
         .task { await load() }
     }
 
@@ -69,6 +91,7 @@ struct EventView: View {
                         .foregroundStyle(Theme.inkSoft)
                 }
             }
+            if canEdit { manage }
             facts
             if let url = event.ticketURL.flatMap(URL.init(string:)) {
                 Link(destination: url) { Text("Get tickets").frame(maxWidth: .infinity) }
@@ -85,8 +108,8 @@ struct EventView: View {
             }
             LocationMap(coordinate: event.coordinate)
             VStack(alignment: .leading, spacing: 0) {
-                if !event.isPast() {
-                    Button { isSuggesting = true } label: {
+                if !event.isPast(), !canEdit {
+                    Button { form = .init(draft: .init(editing: event), postsDirectly: false) } label: {
                         Label("Suggest a change", systemImage: "pencil").frame(minHeight: 44)
                     }
                 }
@@ -99,6 +122,46 @@ struct EventView: View {
         }
         .frame(maxWidth: .infinity, alignment: .leading)
         .padding()
+    }
+
+    private var canEdit: Bool { app.user?.canEdit(event) == true }
+
+    /// For whoever posted it, and admins.
+    private var manage: some View {
+        Menu {
+            Button("Edit", systemImage: "pencil") {
+                form = .init(draft: .init(editing: event), postsDirectly: true)
+            }
+            Button("Post a copy", systemImage: "plus.square.on.square") {
+                form = .init(draft: .init(copying: event), postsDirectly: true)
+            }
+            Button("Delete", systemImage: "trash", role: .destructive) { isConfirmingDeletion = true }
+        } label: {
+            Label("Manage event", systemImage: "slider.horizontal.3")
+                .font(.brand(.subheadline, .bold))
+                .foregroundStyle(Theme.link)
+                .padding(.horizontal, 16)
+                .frame(minHeight: 44)
+                .background(Theme.surface, in: .capsule)
+                .overlay { Capsule().strokeBorder(Theme.line) }
+        }
+        .disabled(isDeleting)
+    }
+
+    private func delete() async {
+        isDeleting = true
+        defer { isDeleting = false }
+        do {
+            try await api.deleteEvent(event.id)
+        } catch APIError.status(404, _) {
+            // Already gone.
+        } catch {
+            deletionProblem = error.userMessage
+            return
+        }
+        isGone = true
+        dismiss()
+        await app.saved.refresh()
     }
 
     private var facts: some View {

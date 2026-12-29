@@ -139,6 +139,81 @@ public struct APIClient: Sendable {
         _ = try await send("POST", "me/event-views/\(eventID)")
     }
 
+    // MARK: Posting events
+
+    /// Nil if they haven't applied.
+    public func authorApplication() async throws -> AuthorApplication? {
+        do { return try await get("me/application") } catch APIError.status(404, _) { return nil }
+    }
+
+    public func apply(_ form: ApplicationForm) async throws -> AuthorApplication {
+        try await decode(send("POST", "author-applications", body: form))
+    }
+
+    /// Soonest first, including past ones that haven't been cleaned up yet.
+    public func myEvents() async throws -> [Event] {
+        try await get("me/events")
+    }
+
+    /// Posts one event for each date.
+    public func post(_ draft: EventDraft) async throws {
+        if draft.moreStarts.isEmpty {
+            _ = try await send("POST", "events", body: draft.fields)
+        } else {
+            _ = try await send("POST", "events/series", body: EventSeries(base: draft.fields, instances: draft.dates))
+        }
+    }
+
+    /// Replaces the event. With `wholeSeries`, all of its dates get the same
+    /// changes but keep their own times.
+    public func saveChanges(_ draft: EventDraft, wholeSeries: Bool = false) async throws {
+        guard let event = draft.original else { return }
+        if wholeSeries, let series = event.seriesID {
+            _ = try await send("PUT", "events/series/\(series)", body: draft.fields)
+        } else {
+            _ = try await send("PUT", "events/\(event.id)", body: draft.fields)
+        }
+    }
+
+    public func deleteEvent(_ id: String) async throws {
+        _ = try await send("DELETE", "events/\(id)")
+    }
+
+    /// Only admins.
+    public func saveChanges(_ draft: VenueDraft) async throws {
+        _ = try await send("PUT", "venues/\(draft.original.id)", body: draft.fields)
+    }
+
+    /// Corrections to this person's events that other people have suggested.
+    public func suggestionsToReview() async throws -> [PendingSuggestion] {
+        try await get("me/suggestions")
+    }
+
+    public func approveSuggestion(_ id: String) async throws {
+        _ = try await send("POST", "suggestions/\(id)/approve", body: [String: String]())
+    }
+
+    public func rejectSuggestion(_ id: String) async throws {
+        _ = try await send("POST", "suggestions/\(id)/reject", body: [String: String]())
+    }
+
+    /// Stores a photo and returns its address.
+    public func upload(jpeg: Data) async throws -> String {
+        let name = "photo.jpg", type = "image/jpeg"
+        let slot: UploadSlot = try await decode(
+            send("POST", "images/presign", body: ["filename": name, "content_type": type]))
+        // Goes straight to storage, whose address already carries permission.
+        var request = URLRequest(url: slot.url)
+        request.httpMethod = "PUT"
+        request.httpBody = jpeg
+        request.setValue(type, forHTTPHeaderField: "Content-Type")
+        _ = try await data(for: request)
+        let image: UploadedImage = try await decode(send(
+            "POST", "images/confirm",
+            body: UploadReceipt(key: slot.key, filename: name, contentType: type, sizeBytes: jpeg.count)))
+        return image.url
+    }
+
     private struct VenueList: Decodable {
         let venues: [Venue]
     }
@@ -174,12 +249,17 @@ public struct APIClient: Sendable {
             request.httpBody = try JSON.encoder.encode(body)
             request.setValue("application/json", forHTTPHeaderField: "Content-Type")
         }
-        if path == "me" || path.hasPrefix("me/"), let token = try await token() {
+        // Suggesting works without an account.
+        let needsAccount = path == "me" || path.hasPrefix("me/") || method != "GET" && path != "suggestions"
+        if needsAccount, let token = try await token() {
             request.setValue("Bearer \(token)", forHTTPHeaderField: "Authorization")
         } else if path == "suggestions", let token = try? await token() {
             request.setValue("Bearer \(token)", forHTTPHeaderField: "Authorization")
         }
+        return try await data(for: request)
+    }
 
+    private func data(for request: URLRequest) async throws -> Data {
         let (data, response) = try await transport(request)
         guard let http = response as? HTTPURLResponse else { throw APIError.notHTTP }
         guard (200..<300).contains(http.statusCode) else {

@@ -1,21 +1,26 @@
 import EventsCore
 import SwiftUI
 
-struct SuggestVenueView: View {
+/// Suggests changes to a venue or, for admins, makes them.
+struct VenueForm: View {
     let api: APIClient
     @State private var draft: VenueDraft
     private let blank: VenueDraft
+    private let savesDirectly: Bool
+    private let onSaved: () async -> Void
 
-    init(editing venue: Venue, api: APIClient) {
+    init(editing venue: Venue, savesDirectly: Bool, api: APIClient, onSaved: @escaping () async -> Void) {
         self.api = api
+        self.savesDirectly = savesDirectly
+        self.onSaved = onSaved
         blank = VenueDraft(editing: venue)
         _draft = State(initialValue: blank)
     }
 
     var body: some View {
-        SuggestionSheet(
-            title: "Suggest a change", canSend: draft.canSend, hasChanges: draft != blank,
-            send: { try await api.send(draft.suggestion) }
+        DraftSheet(
+            title: savesDirectly ? "Edit venue" : "Suggest a change", purpose: savesDirectly ? .save : .suggest,
+            canSend: draft.canSend, hasChanges: draft != blank, send: send
         ) {
             Section("Name") { TextField("Name", text: $draft.name) }
             Section("Address") {
@@ -34,5 +39,11 @@ struct SuggestVenueView: View {
                 }
             }
         }
+    }
+
+    private func send() async throws {
+        guard savesDirectly else { return try await api.send(draft.suggestion) }
+        try await api.saveChanges(draft)
+        await onSaved()
     }
 }

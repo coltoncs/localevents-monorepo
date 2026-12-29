@@ -47,7 +47,7 @@ struct DiscoverView: View {
         }
         .sheet(isPresented: $isFiltering) { FilterView(query: $query) }
         .closesForLinks($isFiltering)
-        .sheet(isPresented: $isSuggesting) { SuggestEventView(api: api) }
+        .sheet(isPresented: $isSuggesting) { EventForm(postsDirectly: canPost, api: api) { await feed.reload() } }
         .closesForLinks($isSuggesting)
         .onChange(of: app.showsWeek, initial: true) { showWeek() }
         .onChange(of: homeArea, initial: true) { old, _ in followHomeArea(from: old) }
@@ -72,7 +72,7 @@ struct DiscoverView: View {
                 .accessibilityLabel("919events")
         }
         ToolbarItem(placement: .topBarLeading) {
-            Button("Suggest an event", systemImage: "plus") { isSuggesting = true }
+            Button(canPost ? "Post an event" : "Suggest an event", systemImage: "plus") { isSuggesting = true }
         }
         ToolbarItem(placement: .topBarTrailing) {
             Button { isFiltering = true } label: {
@@ -83,6 +83,8 @@ struct DiscoverView: View {
             .accessibilityValue(query.filterCount == 0 ? "None" : "\(query.filterCount) on")
         }
     }
+
+    private var canPost: Bool { app.user?.canPostEvents == true }
 
     private var homeArea: SearchArea? { app.user?.homeArea }
 
@@ -150,7 +152,7 @@ struct DiscoverView: View {
                         query = EventQuery(area: query.area)
                     }
                 }
-                Button("Suggest an event") { isSuggesting = true }
+                Button(canPost ? "Post an event" : "Suggest an event") { isSuggesting = true }
             }
         case .loaded:
             SectionTitle(resultsTitle)
