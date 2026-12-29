@@ -67,7 +67,7 @@ final class PinMap {
         map.mapStyle = Self.style(isDark: isDark)
     }
 
-    /// Raises Mapbox's logo and button above controls at the bottom of the map.
+    /// Raises Mapbox's logo and button from the bottom of the map.
     func setAttributionInset(_ inset: CGFloat) {
         view.ornaments.options.logo.margins = CGPoint(x: 8, y: inset + 8)
         view.ornaments.options.attributionButton.margins = CGPoint(x: 96, y: inset + 4)

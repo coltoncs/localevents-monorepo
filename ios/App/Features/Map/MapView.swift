@@ -2,6 +2,7 @@ import EventsCore
 import SwiftUI
 
 struct MapView: View {
+    @Environment(\.dynamicTypeSize) private var textSize
     @Environment(\.scenePhase) private var scenePhase
     @Environment(\.openURL) private var openURL
     @State private var query: EventQuery
@@ -30,7 +31,7 @@ struct MapView: View {
     var body: some View {
         EventMap(
             events: feed.events, searched: query.area, target: target, showsUserLocation: showsUserLocation,
-            bottomInset: 80,
+            attributionInset: isTextHuge ? 80 : 20,
             onMove: { viewport = $0 },
             onSelect: { selection = Selection(events: $0) }
         )
@@ -111,13 +112,17 @@ struct MapView: View {
         !query.categories.isEmpty || !DateFilter.presets.contains(query.dates)
     }
 
+    /// Too large for the summary to fit beside Mapbox's logo.
+    private var isTextHuge: Bool { textSize.isAccessibilitySize }
+
     private var bottomControls: some View {
-        HStack(alignment: .bottom) {
-            // Balances the location button, so the summary is centered.
-            Color.clear.frame(width: 48, height: 48)
-            Spacer()
+        HStack(alignment: .bottom, spacing: 0) {
+            // Leaves room for Mapbox's logo and button, or, when those are
+            // higher up, balances the location button.
+            Color.clear.frame(width: isTextHuge ? 48 : 114, height: 48)
+            Spacer(minLength: 8)
             summary
-            Spacer()
+            Spacer(minLength: 8)
             VStack(spacing: 8) {
                 RoundButton(label: "Recenter map", icon: "scope") { show(Triangle.everywhere) }
                 RoundButton(label: "Show my location", icon: "location", isBusy: isLocating) {

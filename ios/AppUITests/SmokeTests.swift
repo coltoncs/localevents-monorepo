@@ -297,7 +297,10 @@ final class SmokeTests: XCTestCase {
         let about = app.buttons["About this map"]
         XCTAssertTrue(about.isHittable)
         XCTAssertFalse(about.frame.intersects(list.frame))
-        XCTAssertFalse(about.frame.intersects(app.buttons["Show my location"].frame))
+        let location = app.buttons["Show my location"]
+        XCTAssertFalse(about.frame.intersects(location.frame))
+        // In line with the other controls.
+        XCTAssertEqual(about.frame.midY, location.frame.midY, accuracy: 6)
 
         let screen = app.windows.firstMatch
         screen.swipeLeft()

@@ -15,8 +15,8 @@ struct EventMap: UIViewRepresentable {
     let searched: SearchArea
     let target: Target
     let showsUserLocation: Bool
-    /// Height of the controls over the bottom of the map.
-    let bottomInset: CGFloat
+    /// How far to raise Mapbox's logo and button from the bottom.
+    let attributionInset: CGFloat
     let onMove: (MapViewport) -> Void
     let onSelect: ([Event]) -> Void
 
@@ -24,6 +24,7 @@ struct EventMap: UIViewRepresentable {
     final class Coordinator {
         var map: PinMap?
         var target: Target?
+        var attributionInset: CGFloat = 0
         var showsUserLocation = false
         var events: [Event] = []
         var places: [[Event]] = []
@@ -34,7 +35,6 @@ struct EventMap: UIViewRepresentable {
     func makeUIView(context: Context) -> UIView {
         let map = PinMap(
             center: target.area.center, zoom: target.area.mapZoom, isDark: context.environment.colorScheme == .dark)
-        map.setAttributionInset(bottomInset)
         context.coordinator.map = map
         context.coordinator.target = target
         // Pins can't be reached with VoiceOver, but the list has the same events.
@@ -60,6 +60,10 @@ struct EventMap: UIViewRepresentable {
             coordinator.places.map { .init(coordinate: $0[0].coordinate, count: $0.count) },
             isDark: context.environment.colorScheme == .dark)
         map.show(searched)
+        if coordinator.attributionInset != attributionInset {
+            coordinator.attributionInset = attributionInset
+            map.setAttributionInset(attributionInset)
+        }
         if coordinator.showsUserLocation != showsUserLocation {
             coordinator.showsUserLocation = showsUserLocation
             map.showsUserLocation = showsUserLocation
