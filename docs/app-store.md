@@ -60,9 +60,20 @@ user ID. People can turn this off with the ⓘ button on the map.
 
 ## Age rating
 
-No user-to-user contact, gambling or purchases. Listings include bars and
-breweries, so answer yes to infrequent alcohol references. Listings link out to
-ticket sites.
+Expected result: 13+, because of the alcohol references. Answer no or none to
+everything not listed here.
+
+- User-generated content: yes. Approved authors post events and photos.
+- Advertising: yes. Website subscribers can feature events, and the app shows
+  them as Featured.
+- Alcohol, tobacco or drug references: infrequent. Bars and breweries host
+  events (about 5% of listings in December 2026).
+- Profanity or crude humor: infrequent. Some comedy and band listings.
+- Mature or suggestive themes: infrequent. Occasional burlesque shows.
+- Guns or other weapons: infrequent. The odd gun and knife show.
+
+Unrestricted web access is no: links open in Safari, not in the app. Gambling
+and contests are none: bingo and trivia nights are listed, not played in the app.
 
 ## Notes for App Review
 
