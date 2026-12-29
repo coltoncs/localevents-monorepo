@@ -153,6 +153,19 @@ final class SmokeTests: XCTestCase {
         keepScreenshot(of: app, "Venue")
     }
 
+    func testShareAnEvent() throws {
+        let app = try launch()
+        let card = app.buttons.matching(NSPredicate(format: "label CONTAINS 'Full Event'")).firstMatch
+        XCTAssertTrue(card.waitForExistence(timeout: 15))
+        card.tap()
+        app.navigationBars.buttons.matching(NSPredicate(format: "label BEGINSWITH 'Share'")).firstMatch.tap()
+        let title = app.descendants(matching: .any).matching(
+            NSPredicate(format: "label CONTAINS 'Full Event'")).firstMatch
+        XCTAssertTrue(app.otherElements["ActivityListView"].waitForExistence(timeout: 15))
+        XCTAssertTrue(title.exists)
+        keepScreenshot(of: app, "Share")
+    }
+
     func testLinks() throws {
         let app = try launch()
         XCTAssertTrue(app.tabBars.buttons["Map"].waitForExistence(timeout: 15))
@@ -318,6 +331,7 @@ final class SmokeTests: XCTestCase {
         XCTAssertFalse(about.frame.intersects(list.frame))
         let location = app.buttons["Show my location"]
         XCTAssertFalse(about.frame.intersects(location.frame))
+        XCTAssertEqual(list.frame.midX, app.windows.firstMatch.frame.midX, accuracy: 1)
         // In line with the other controls.
         XCTAssertEqual(about.frame.midY, location.frame.midY, accuracy: 6)
 

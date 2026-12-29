@@ -45,7 +45,9 @@ struct EventView: View {
                     Button("Add to calendar", systemImage: "calendar.badge.plus") { isAddingToCalendar = true }
                         .disabled(event.isPast())
                     SaveButton(event: event)
-                    ShareLink(item: event.webURL, subject: Text(event.title))
+                    ShareLink(
+                        item: event.webURL, subject: Text(event.title),
+                        preview: SharePreview(event.title, image: Image("ShareIcon")))
                 }
             }
         }

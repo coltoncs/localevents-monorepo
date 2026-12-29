@@ -2,7 +2,6 @@ import EventsCore
 import SwiftUI
 
 struct MapView: View {
-    @Environment(\.dynamicTypeSize) private var textSize
     @Environment(\.scenePhase) private var scenePhase
     @Environment(\.openURL) private var openURL
     @State private var query: EventQuery
@@ -112,16 +111,12 @@ struct MapView: View {
         !query.categories.isEmpty || !DateFilter.presets.contains(query.dates)
     }
 
-    /// Too large for the summary to fit beside Mapbox's logo.
-    private var isTextHuge: Bool { textSize.isAccessibilitySize }
-
     private var bottomControls: some View {
         HStack(alignment: .bottom, spacing: 0) {
-            // Leaves room for Mapbox's logo and button. Huge text goes above
-            // them instead, and this balances the location button.
-            Color.clear.frame(width: isTextHuge ? 48 : 114, height: 48)
+            // Balances the buttons, to center the summary.
+            Color.clear.frame(width: 48, height: 48)
             Spacer(minLength: 8)
-            summary.padding(.bottom, isTextHuge ? 56 : 0)
+            summary.padding(.bottom, 56)  // Above Mapbox's logo and button.
             Spacer(minLength: 8)
             VStack(spacing: 8) {
                 RoundButton(label: "Recenter map", icon: "scope") { show(Triangle.everywhere) }
