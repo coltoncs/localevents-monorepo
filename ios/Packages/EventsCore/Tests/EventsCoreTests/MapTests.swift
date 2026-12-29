@@ -14,9 +14,23 @@ struct MapViewportTests {
     }
 
     @Test func zoomFitsTheArea() {
-        #expect(abs(Triangle.everywhere.mapZoom - 7.91) < 0.01)
+        #expect(abs(Triangle.everywhere.mapZoom(width: 402, height: 874) - 7.91) < 0.01)
         let half = SearchArea(name: "", center: Triangle.everywhere.center, radiusMiles: 15)
-        #expect(abs(half.mapZoom - Triangle.everywhere.mapZoom - 1) < 0.001)
+        #expect(abs(half.mapZoom(width: 402, height: 874)
+            - Triangle.everywhere.mapZoom(width: 402, height: 874) - 1) < 0.001)
+    }
+
+    /// The smallest and largest iPhones, then iPhone Duo closed, open and turned.
+    @Test(arguments: [(375.0, 667.0), (402, 874), (440, 956), (466, 678), (951, 669), (669, 951)])
+    func fittedAreaNeedsNoSearch(width: Double, height: Double) {
+        let area = Triangle.everywhere
+        let zoom = area.mapZoom(width: width, height: height)
+        let milesPerPoint = 40_075_017 * cos(area.center.latitude * .pi / 180) / 512 / exp2(zoom) / 1609.34
+        #expect(area.radiusMiles * 2 / milesPerPoint < min(width, height))
+        let shown = MapViewport(
+            center: area.center, latitudeDelta: height * milesPerPoint / 69.09,
+            longitudeDelta: width * milesPerPoint / 69.09 / cos(area.center.latitude * .pi / 180))
+        #expect(!shown.needsSearch(after: area, isCapped: false))
     }
 
     @Test func outlineIsARingAtTheRadius() {

@@ -53,18 +53,39 @@ final class SmokeTests: XCTestCase {
         add(screenshot)
     }
 
+    /// iPhone Duo puts the tabs and the buttons in bars at the side, where they
+    /// aren't part of a tab bar or navigation bar.
+    private var hasBarsAtTheSide: Bool {
+        #if compiler(>=6.4)  // Older versions of Xcode can't fold a device.
+        return XCUIDevice.shared.hinge != nil
+        #else
+        return false
+        #endif
+    }
+
+    private func tab(_ app: XCUIApplication, _ name: String) -> XCUIElement {
+        guard hasBarsAtTheSide else { return app.tabBars.buttons[name] }
+        let icons = ["Discover": "sparkles", "Map": "map", "Saved": "bookmark", "Profile": "person.crop.circle"]
+        return app.buttons.matching(
+            NSPredicate(format: "label == %@ AND identifier BEGINSWITH %@", name, icons[name]!)).firstMatch
+    }
+
+    private func barButton(_ app: XCUIApplication, _ name: String) -> XCUIElement {
+        hasBarsAtTheSide ? app.buttons[name].firstMatch : app.navigationBars.buttons[name]
+    }
+
     /// Apple's own checks: labels, contrast, tap sizes and text that's cut off.
     func testAccessibility() throws {
         let app = try launch(signedInAs: "me_updated", saved: "saved")
         continueAfterFailure = true
         for name in ["Discover", "Saved", "Profile"] {
-            let tab = app.tabBars.buttons[name]
+            let tab = self.tab(app, name)
             XCTAssertTrue(tab.waitForExistence(timeout: 15), name)
             tab.tap()
             XCTAssertTrue(app.navigationBars.firstMatch.waitForExistence(timeout: 10))
             try audit(app, name)
         }
-        app.tabBars.buttons["Discover"].tap()
+        tab(app, "Discover").tap()
         let card = app.buttons.matching(NSPredicate(format: "label CONTAINS 'Full Event'")).firstMatch
         XCTAssertTrue(card.waitForExistence(timeout: 10))
         card.tap()
@@ -107,14 +128,14 @@ final class SmokeTests: XCTestCase {
         // 36 points tall at the usual size.
         XCTAssertGreaterThan(app.staticTexts["Full Event"].firstMatch.frame.height, 50)
         keepScreenshot(of: app, "Largest text: Event")
-        app.tabBars.buttons["Map"].tap()
+        tab(app, "Map").tap()
         XCTAssertTrue(app.buttons["List 2 events"].waitForExistence(timeout: 15))
         keepScreenshot(of: app, "Largest text: Map")
         XCTAssertFalse(app.buttons["About this map"].frame.intersects(app.buttons["List 2 events"].frame))
 
         // The rows need an account.
         let signedIn = try launch(signedInAs: "me_updated", textSize: largest)
-        signedIn.tabBars.buttons["Profile"].tap()
+        tab(signedIn, "Profile").tap()
         XCTAssertTrue(signedIn.staticTexts["Username"].waitForExistence(timeout: 10))
         // 22 points tall at the usual size.
         XCTAssertGreaterThan(signedIn.staticTexts["Username"].frame.height, 40)
@@ -126,7 +147,7 @@ final class SmokeTests: XCTestCase {
     func testTabsOpen() throws {
         let app = try launch()
         for name in ["Map", "Saved", "Profile", "Discover"] {
-            let tab = app.tabBars.buttons[name]
+            let tab = self.tab(app, name)
             XCTAssertTrue(tab.waitForExistence(timeout: 15), name)
             tab.tap()
             XCTAssertTrue(tab.isSelected, name)
@@ -135,7 +156,6 @@ final class SmokeTests: XCTestCase {
     }
 
     #if compiler(>=6.4)  // Older versions of Xcode can't fold a device.
-    /// iPhone Duo puts the tabs at the side, so they aren't in a tab bar.
     func testFolding() throws {
         guard let hinge = XCUIDevice.shared.hinge else { throw XCTSkip("Not a folding iPhone") }
         defer { hinge.angle = 0 }
@@ -147,11 +167,12 @@ final class SmokeTests: XCTestCase {
             XCTAssertTrue(card.waitForExistence(timeout: 15))
             keepScreenshot(of: app, "\(name) Discover")
             for tab in ["Map", "Saved", "Profile"] {
-                app.buttons[tab].firstMatch.tap()
+                self.tab(app, tab).tap()
                 if tab == "Map" { XCTAssertTrue(app.buttons["List 2 events"].waitForExistence(timeout: 15)) }
                 sleep(1)
                 keepScreenshot(of: app, "\(name) \(tab)")
                 if tab == "Map" {
+                    XCTAssertFalse(app.buttons["Search this area"].exists, name)
                     app.buttons["List 2 events"].tap()
                     sleep(1)
                     keepScreenshot(of: app, "\(name) Map list")
@@ -162,7 +183,7 @@ final class SmokeTests: XCTestCase {
                     app.buttons["Cancel"].firstMatch.tap()
                 }
             }
-            app.buttons["Discover"].firstMatch.tap()
+            tab(app, "Discover").tap()
             card.tap()
             XCTAssertTrue(app.buttons["Add to calendar"].waitForExistence(timeout: 10))
             keepScreenshot(of: app, "\(name) Event")
@@ -199,7 +220,7 @@ final class SmokeTests: XCTestCase {
         let card = app.buttons.matching(NSPredicate(format: "label CONTAINS 'Full Event'")).firstMatch
         XCTAssertTrue(card.waitForExistence(timeout: 15))
         card.tap()
-        app.navigationBars.buttons.matching(NSPredicate(format: "label BEGINSWITH 'Share'")).firstMatch.tap()
+        app.buttons.matching(NSPredicate(format: "label BEGINSWITH 'Share'")).firstMatch.tap()
         let title = app.descendants(matching: .any).matching(
             NSPredicate(format: "label CONTAINS 'Full Event'")).firstMatch
         XCTAssertTrue(app.otherElements["ActivityListView"].waitForExistence(timeout: 15))
@@ -209,13 +230,13 @@ final class SmokeTests: XCTestCase {
 
     func testLinks() throws {
         let app = try launch()
-        XCTAssertTrue(app.tabBars.buttons["Map"].waitForExistence(timeout: 15))
-        app.tabBars.buttons["Map"].tap()
+        XCTAssertTrue(tab(app, "Map").waitForExistence(timeout: 15))
+        tab(app, "Map").tap()
         app.buttons["List 2 events"].tap()
         // Opens over the sheet that's showing.
         app.open(URL(string: "https://919events.com/events/00000000-0000-4000-8000-000000000004")!)
         XCTAssertTrue(app.buttons["Add to calendar"].waitForExistence(timeout: 15))
-        XCTAssertTrue(app.tabBars.buttons["Discover"].isSelected)
+        XCTAssertTrue(tab(app, "Discover").isSelected)
         keepScreenshot(of: app, "Event from a link")
 
         app.open(URL(string: "https://919events.com/venues/00000000-0000-4000-8000-000000000002")!)
@@ -225,10 +246,10 @@ final class SmokeTests: XCTestCase {
 
     func testSuggestAnEvent() throws {
         let app = try launch()
-        let suggest = app.navigationBars.buttons["Suggest an event"]
+        let suggest = barButton(app, "Suggest an event")
         XCTAssertTrue(suggest.waitForExistence(timeout: 15))
         suggest.tap()
-        let send = app.navigationBars.buttons["Send"]
+        let send = barButton(app, "Send")
         XCTAssertTrue(send.waitForExistence(timeout: 10))
         XCTAssertFalse(send.isEnabled)
         let title = app.descendants(matching: .any).matching(
@@ -263,11 +284,11 @@ final class SmokeTests: XCTestCase {
 
     func testApplyToPostEvents() throws {
         let app = try launch(signedInAs: "me_updated")
-        app.tabBars.buttons["Profile"].tap()
+        tab(app, "Profile").tap()
         let apply = app.buttons["Apply to post events"]
         XCTAssertTrue(apply.waitForExistence(timeout: 10))
         apply.tap()
-        let send = app.navigationBars.buttons["Send"]
+        let send = barButton(app, "Send")
         XCTAssertTrue(send.waitForExistence(timeout: 10))
         // The account's address is already filled in.
         XCTAssertFalse(send.isEnabled)
@@ -281,7 +302,7 @@ final class SmokeTests: XCTestCase {
 
     func testPostAnEvent() throws {
         let app = try launch(signedInAs: "me_author")
-        let post = app.navigationBars.buttons["Post an event"]
+        let post = barButton(app, "Post an event")
         XCTAssertTrue(post.waitForExistence(timeout: 15))
         post.tap()
         fillIn(app, "Name of the event", "New Show")
@@ -294,7 +315,7 @@ final class SmokeTests: XCTestCase {
         let hall = app.buttons.matching(NSPredicate(format: "label CONTAINS 'Contract Hall'")).firstMatch
         XCTAssertTrue(hall.waitForExistence(timeout: 10))
         hall.tap()
-        let send = app.navigationBars.buttons["Post"]
+        let send = barButton(app, "Post")
         XCTAssertTrue(send.waitForExistence(timeout: 10))
         // The place picker is still sliding away until then.
         XCTAssertTrue(app.searchFields["Name or address"].waitForNonExistence(timeout: 10))
@@ -321,7 +342,7 @@ final class SmokeTests: XCTestCase {
 
     func testMyEvents() throws {
         let app = try launch(signedInAs: "me_author")
-        app.tabBars.buttons["Profile"].tap()
+        tab(app, "Profile").tap()
         let mine = app.buttons["My events"]
         XCTAssertTrue(mine.waitForExistence(timeout: 10))
         mine.tap()
@@ -348,18 +369,18 @@ final class SmokeTests: XCTestCase {
         app.buttons["Edit"].tap()
         XCTAssertTrue(app.navigationBars["Edit event"].waitForExistence(timeout: 10))
         XCTAssertTrue(app.switches["Change every date"].exists)
-        XCTAssertFalse(app.navigationBars["Edit event"].buttons["Save"].isEnabled)
+        XCTAssertFalse(barButton(app, "Save").isEnabled)
         let title = app.descendants(matching: .any).matching(NSPredicate(format: "value == 'Full Event'")).firstMatch
         title.tap()
         title.typeText(" Two")
         keepScreenshot(of: app, "Edit an event")
-        app.navigationBars["Edit event"].buttons["Save"].tap()
+        barButton(app, "Save").tap()
         XCTAssertTrue(app.navigationBars["Edit event"].waitForNonExistence(timeout: 10))
     }
 
     func testMap() throws {
         let app = try launch()
-        app.tabBars.buttons["Map"].tap()
+        tab(app, "Map").tap()
         let list = app.buttons["List 2 events"]
         XCTAssertTrue(list.waitForExistence(timeout: 15))
         XCTAssertTrue(app.buttons["Today"].isSelected)
@@ -372,7 +393,7 @@ final class SmokeTests: XCTestCase {
         XCTAssertFalse(about.frame.intersects(list.frame))
         let location = app.buttons["Show my location"]
         XCTAssertFalse(about.frame.intersects(location.frame))
-        XCTAssertEqual(list.frame.midX, app.windows.firstMatch.frame.midX, accuracy: 1)
+        if !hasBarsAtTheSide { XCTAssertEqual(list.frame.midX, app.windows.firstMatch.frame.midX, accuracy: 1) }
         // In line with the other controls.
         XCTAssertEqual(about.frame.midY, location.frame.midY, accuracy: 6)
 
@@ -420,7 +441,7 @@ final class SmokeTests: XCTestCase {
 
     func testEmptyMapSearches() throws {
         let app = try launch(map: "events_empty")
-        app.tabBars.buttons["Map"].tap()
+        tab(app, "Map").tap()
         let empty = app.staticTexts["No events here"]
         let search = app.buttons["Search this area"]
         let raleigh = app.buttons["Go to Raleigh"]
@@ -457,15 +478,15 @@ final class SmokeTests: XCTestCase {
         let card = app.buttons.matching(NSPredicate(format: "label CONTAINS 'Full Event'")).firstMatch
         XCTAssertTrue(card.waitForExistence(timeout: 15))
         card.tap()
-        let save = app.navigationBars.buttons["Save"]
+        let save = barButton(app, "Save")
         XCTAssertTrue(save.waitForExistence(timeout: 10))
         save.tap()
-        XCTAssertTrue(app.navigationBars.buttons["Saved"].waitForExistence(timeout: 10))
+        XCTAssertTrue(barButton(app, "Saved").waitForExistence(timeout: 10))
     }
 
     func testSavedEvents() throws {
         let app = try launch(signedInAs: "me_updated", saved: "saved")
-        app.tabBars.buttons["Saved"].tap()
+        tab(app, "Saved").tap()
         let card = app.buttons.matching(NSPredicate(format: "label CONTAINS 'Full Event'")).firstMatch
         XCTAssertTrue(card.waitForExistence(timeout: 15))
         XCTAssertTrue(app.buttons["Saved"].firstMatch.exists)
@@ -477,7 +498,7 @@ final class SmokeTests: XCTestCase {
         let choose = app.buttons["Choose area"]
         XCTAssertTrue(choose.waitForExistence(timeout: 15))
         choose.tap()
-        let save = app.navigationBars.buttons["Save"]
+        let save = barButton(app, "Save")
         XCTAssertTrue(save.waitForExistence(timeout: 10))
         XCTAssertFalse(save.isEnabled)
         app.buttons["Durham"].firstMatch.tap()
@@ -486,8 +507,8 @@ final class SmokeTests: XCTestCase {
         XCTAssertTrue(app.navigationBars["Weekly digest"].waitForExistence(timeout: 10))
         keepScreenshot(of: app, "Weekly digest")
         app.buttons["Skip"].tap()
-        XCTAssertTrue(app.tabBars.buttons["Profile"].waitForExistence(timeout: 10))
-        app.tabBars.buttons["Profile"].tap()
+        XCTAssertTrue(tab(app, "Profile").waitForExistence(timeout: 10))
+        tab(app, "Profile").tap()
         let reminders = app.descendants(matching: .any).matching(
             NSPredicate(format: "label BEGINSWITH 'Remind me'")).firstMatch
         XCTAssertTrue(reminders.waitForExistence(timeout: 10))

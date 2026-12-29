@@ -29,11 +29,11 @@ struct SavedView: View {
                             .padding(.horizontal)
                     }
                     let upcoming = saved.events.filter { !$0.isPast() }
-                    ForEach(upcoming) { EventLink(event: $0).padding(.horizontal) }
+                    EventCards(events: upcoming).padding(.horizontal)
                     let past = saved.events.filter { $0.isPast() }
                     if !past.isEmpty {
                         SectionTitle("Past events")
-                        ForEach(past.reversed()) { EventLink(event: $0).padding(.horizontal) }
+                        EventCards(events: past.reversed()).padding(.horizontal)
                     }
                 } else {
                     switch saved.phase {

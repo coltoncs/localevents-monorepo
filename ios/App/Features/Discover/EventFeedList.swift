@@ -7,9 +7,7 @@ struct EventFeedList: View {
     let feed: EventFeed
 
     var body: some View {
-        ForEach(feed.events) { event in
-            EventLink(event: event)
-        }
+        EventCards(events: feed.events)
         if let error = feed.nextPageError {
             VStack(spacing: 10) {
                 Text(error)

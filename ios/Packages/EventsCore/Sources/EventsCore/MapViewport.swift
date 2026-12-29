@@ -1,12 +1,16 @@
 import Foundation
 
 extension SearchArea {
-    /// The Mapbox zoom that fits the area's circle across an iPhone, about 390
-    /// points wide, with a little space on each side.
-    public var mapZoom: Double {
+    /// The Mapbox zoom that fits the area's circle on a map of this size, with
+    /// a little space around it.
+    public func mapZoom(width: Double, height: Double) -> Double {
+        // Wider screens leave more space, for the controls around the map. Any
+        // more than this and `needsSearch` would offer to search the rest.
+        let side = min(width, height)
+        let diameter = max(min(side - 24, max(366, side * 0.82)), 100)
         // At zoom 0 the world is 512 points wide.
         let metersPerPoint = 40_075_017 * cos(center.latitude * .pi / 180) / 512
-        return log2(metersPerPoint * 366 / (radiusMiles * 2 * 1609.34))
+        return log2(metersPerPoint * diameter / (radiusMiles * 2 * 1609.34))
     }
 
     /// The edge of the area, as a closed ring of points.

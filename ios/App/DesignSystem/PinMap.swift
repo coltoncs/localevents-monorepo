@@ -21,6 +21,9 @@ final class PinMap {
 
     private var pins: [Pin] = []
     private var area: SearchArea?
+    /// What the map was last moved to, and its size then.
+    private var fitted: SearchArea?
+    private var size = CGSize.zero
     private var isDark: Bool
     private var settling: Task<Void, Never>?
     private var subscriptions = Set<AnyCancelable>()
@@ -118,13 +121,40 @@ final class PinMap {
         }
     }
 
-    /// Also levels the map and turns north up.
-    func move(to center: EventsCore.Coordinate, zoom: Double) {
-        let camera = CameraOptions(center: CLLocationCoordinate2D(center), zoom: zoom, bearing: 0, pitch: 0)
-        view.camera.fly(to: camera, duration: 1)
+    /// Moves to show the area. Also levels the map and turns north up.
+    func fit(_ area: SearchArea, animated: Bool) {
+        fitted = area
+        // Otherwise it's done when the map gets its size.
+        guard size != .zero else { return }
+        let camera = CameraOptions(
+            center: CLLocationCoordinate2D(area.center), zoom: zoom(for: area), bearing: 0, pitch: 0)
+        if animated {
+            view.camera.fly(to: camera, duration: 1)
+        } else {
+            view.mapboxMap.setCamera(to: camera)
+        }
+    }
+
+    /// Fits the area again, unless the map has been moved since.
+    func resize(to newSize: CGSize) {
+        let isUnmoved = size == .zero || fitted.map(isShowing) == true
+        size = newSize
+        if isUnmoved, let fitted { fit(fitted, animated: false) }
+        // More or less of the map is showing, even if it hasn't moved.
+        settle()
     }
 
     // MARK: Private
+
+    private func zoom(for area: SearchArea) -> Double {
+        area.mapZoom(width: size.width, height: size.height)
+    }
+
+    private func isShowing(_ area: SearchArea) -> Bool {
+        let camera = view.mapboxMap.cameraState
+        let center = EventsCore.Coordinate(latitude: camera.center.latitude, longitude: camera.center.longitude)
+        return abs(camera.zoom - zoom(for: area)) < 0.01 && center.miles(to: area.center) < 0.1
+    }
 
     private static func style(isDark: Bool) -> MapStyle {
         // UI tests don't use the network, so they get a plain background.

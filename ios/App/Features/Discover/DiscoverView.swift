@@ -123,6 +123,7 @@ struct DiscoverView: View {
             }
             .padding(.horizontal)
         }
+        .clippedAtSides()
     }
 
     @ViewBuilder private var highlights: some View {
@@ -207,6 +208,7 @@ struct EventRow: View {
             }
             .padding(.horizontal)
         }
+        .clippedAtSides()
     }
 }
 

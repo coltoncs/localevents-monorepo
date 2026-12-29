@@ -32,14 +32,15 @@ struct EventMap: UIViewRepresentable {
     func makeCoordinator() -> Coordinator { Coordinator() }
 
     func makeUIView(context: Context) -> UIView {
-        let map = PinMap(
-            center: target.area.center, zoom: target.area.mapZoom, isDark: context.environment.colorScheme == .dark)
+        // Zoomed to fit once its size is known.
+        let map = PinMap(center: target.area.center, zoom: 8, isDark: context.environment.colorScheme == .dark)
+        map.fit(target.area, animated: false)
         map.setAttributionInset(attributionInset)
         context.coordinator.map = map
         context.coordinator.target = target
         // Pins can't be reached with VoiceOver, but the list has the same events.
         map.view.accessibilityLabel = "Map of events"
-        return map.view
+        return ResizingView(map.view) { [weak map] in map?.resize(to: $0) }
     }
 
     func updateUIView(_ view: UIView, context: Context) {
@@ -66,7 +67,31 @@ struct EventMap: UIViewRepresentable {
         }
         if coordinator.target != target {
             coordinator.target = target
-            map.move(to: target.area.center, zoom: target.area.mapZoom)
+            map.fit(target.area, animated: true)
         }
+    }
+}
+
+/// Reports its size, which changes when a folding iPhone opens or closes.
+private final class ResizingView: UIView {
+    private let onResize: (CGSize) -> Void
+    private var size = CGSize.zero
+
+    init(_ content: UIView, onResize: @escaping (CGSize) -> Void) {
+        self.onResize = onResize
+        super.init(frame: .zero)
+        content.frame = bounds
+        content.autoresizingMask = [.flexibleWidth, .flexibleHeight]
+        addSubview(content)
+    }
+
+    @available(*, unavailable)
+    required init?(coder: NSCoder) { fatalError("Not used in a storyboard") }
+
+    override func layoutSubviews() {
+        super.layoutSubviews()
+        guard bounds.size != size, !bounds.isEmpty else { return }
+        size = bounds.size
+        onResize(size)
     }
 }
