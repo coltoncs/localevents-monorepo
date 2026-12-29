@@ -80,6 +80,17 @@ function PrivacyPage() {
           </div>
 
           <div>
+            <h2 className="mb-2 text-lg font-semibold text-(--sea-ink)">Photos You Submit</h2>
+            <p>
+              We may use any image you submit to 919Events to market and advertise 919Events,
+              without paying you or asking again. This includes our listings and screenshots on
+              the Apple App Store and Google Play, our website, social media, emails and paid ads.
+              We may crop, resize or otherwise edit images for these uses. Please only submit
+              images you have the right to share in this way.
+            </p>
+          </div>
+
+          <div>
             <h2 className="mb-2 text-lg font-semibold text-(--sea-ink)">Opting Out</h2>
             <p>
               You can disable email or SMS notifications at any time from your{' '}
@@ -93,8 +104,9 @@ function PrivacyPage() {
           <div>
             <h2 className="mb-2 text-lg font-semibold text-(--sea-ink)">Data Sharing</h2>
             <p>
-              We do not sell, rent, or share your personal data with third parties. We use the
-              following services to operate the platform:
+              Other than using submitted photos in our marketing, as described above, we do not
+              sell, rent, or share your personal data with third parties. We use the following
+              services to operate the platform:
             </p>
             <ul className="mt-2 list-disc space-y-1 pl-6">
               <li><strong>Clerk</strong> for authentication and account management</li>
@@ -117,7 +129,8 @@ function PrivacyPage() {
             <p>
               Your data is retained as long as you have an active account. If you delete your
               account through Clerk, all associated data (preferences, notification logs, saved
-              events) is permanently removed.
+              events, uploaded photos) is permanently removed from 919Events. Marketing materials
+              we made with your photos before then may stay in use.
             </p>
           </div>
 
