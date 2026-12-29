@@ -88,10 +88,10 @@ final class SmokeTests: XCTestCase {
         return bar.map { app.navigationBars[$0].buttons[name] } ?? app.navigationBars.buttons[name]
     }
 
-    private func findThePlace(_ app: XCUIApplication) {
-        // On iPad the form moves up when the keyboard appears, which can take seconds.
+    /// On iPad a form moves up when the keyboard appears, which can take
+    /// seconds, and a tap meanwhile would miss.
+    private func waitForKeyboard(_ app: XCUIApplication) {
         if isPad, app.keyboards.firstMatch.waitForExistence(timeout: 5) { sleep(2) }
-        app.buttons["Find the place"].firstMatch.tap()
     }
 
     /// The one for places. Discover's own can stay on screen behind the form.
@@ -328,11 +328,13 @@ final class SmokeTests: XCTestCase {
             NSPredicate(format: "placeholderValue == 'Name of the event'")).firstMatch
         title.tap()
         title.typeText("New Show")
-        findThePlace(app)
+        waitForKeyboard(app)
+        app.buttons["Find the place"].firstMatch.tap()
         let search = placeSearch(app)
         XCTAssertTrue(search.waitForExistence(timeout: 10))
         search.tap()
         search.typeText("contract")
+        waitForKeyboard(app)
         let hall = app.buttons.matching(NSPredicate(format: "label CONTAINS 'Contract Hall'")).firstMatch
         XCTAssertTrue(hall.waitForExistence(timeout: 10))
         keepScreenshot(of: app, "Find the place")
@@ -379,11 +381,13 @@ final class SmokeTests: XCTestCase {
         post.tap()
         fillIn(app, "Name of the event", "New Show")
         XCTAssertTrue(app.buttons["Choose a photo"].exists)
-        findThePlace(app)
+        waitForKeyboard(app)
+        app.buttons["Find the place"].firstMatch.tap()
         let search = placeSearch(app)
         XCTAssertTrue(search.waitForExistence(timeout: 10))
         search.tap()
         search.typeText("contract")
+        waitForKeyboard(app)
         let hall = app.buttons.matching(NSPredicate(format: "label CONTAINS 'Contract Hall'")).firstMatch
         XCTAssertTrue(hall.waitForExistence(timeout: 10))
         hall.tap()
@@ -394,7 +398,7 @@ final class SmokeTests: XCTestCase {
         // Mid-screen, clear of the title bar and the keyboard, which only
         // some versions of iOS bring back here.
         let anotherDate = app.buttons["Add another date"]
-        let middle = app.windows.firstMatch.coordinate(withNormalizedOffset: CGVector(dx: 0.1, dy: 0.5))
+        let middle = app.windows.firstMatch.coordinate(withNormalizedOffset: CGVector(dx: isPad ? 0.25 : 0.1, dy: 0.5))
         for _ in 0..<4 {
             let y = anotherDate.exists ? anotherDate.frame.midY : 600
             if (180...480).contains(y) { break }
