@@ -12,7 +12,7 @@ is the specification. Where this document is silent, do what the iPhone app does
 | Area | Choice | Why |
 | --- | --- | --- |
 | Language and UI | Kotlin, Jetpack Compose, Material 3, coroutines | The native equivalent of the SwiftUI app |
-| Sharing code with iOS | None. Port `EventsCore` to Kotlin | It is about 1,700 lines. Kotlin Multiplatform would mean replacing tested Swift just before the iOS launch |
+| Sharing code with iOS | None. Port `EventsCore` to Kotlin | It is about 2,000 lines. Kotlin Multiplatform would mean replacing tested Swift just before the iOS launch |
 | Minimum OS | Android 10 (API 29) | Modern storage, dark theme and date APIs with no workarounds. Clerk's SDK needs 24 |
 | Target | API 36 | Google Play has required it for new apps since August 31, 2026 |
 | Devices | Phones first, but every screen must survive resizing | At target 36, Android ignores a portrait lock on tablets and open foldables |
