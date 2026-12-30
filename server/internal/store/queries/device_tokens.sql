@@ -1,9 +1,10 @@
 -- name: SaveDeviceToken :exec
-INSERT INTO device_tokens (token, user_id, sandbox)
-VALUES ($1, $2, $3)
+INSERT INTO device_tokens (token, user_id, sandbox, platform)
+VALUES ($1, $2, $3, $4)
 ON CONFLICT (token) DO UPDATE SET
     user_id = EXCLUDED.user_id,
     sandbox = EXCLUDED.sandbox,
+    platform = EXCLUDED.platform,
     updated_at = NOW();
 
 -- name: DeleteUserDeviceToken :exec

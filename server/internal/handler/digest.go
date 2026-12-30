@@ -31,9 +31,9 @@ func (h *DigestHandler) Trigger(w http.ResponseWriter, r *http.Request) {
 	json.NewEncoder(w).Encode(map[string]string{"status": "digest triggered"})
 }
 
-// TestPush sends a notification to the signed-in admin's own iPhones.
+// TestPush sends a notification to the signed-in admin's own phones.
 func (h *DigestHandler) TestPush(w http.ResponseWriter, r *http.Request) {
-	if h.runner == nil || h.runner.Push == nil {
+	if h.runner == nil || len(h.runner.Push) == 0 {
 		http.Error(w, `{"error":"push is not configured"}`, http.StatusServiceUnavailable)
 		return
 	}

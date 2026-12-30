@@ -1,6 +1,6 @@
 # 919events for Android: native Kotlin plan
 
-Status: **Proposed, awaiting approval** · 2026-12-30
+Status: **In progress** · 2026-12-30
 
 A second native app with the same features as the iPhone app as built (see
 `docs/ios-app-plan.md`), which has grown past its own v1 plan: suggestions,
@@ -54,7 +54,7 @@ Everything not listed is a direct translation.
 | --- | --- | --- |
 | Navigation | Tab bar, swipe back | Bottom bar, system back gesture, content drawn behind the system bars |
 | Reminders | System holds up to 64 | `AlarmManager`, inexact, so they may arrive some minutes late. Exact alarms need a permission that Android 14 denies by default. Alarms are lost on restart, so reschedule at boot |
-| Notification permission | Always asked | Asked on Android 13 and later only. Needs channels: "Weekly digest" and "Reminders" |
+| Notification permission | Always asked | Asked on Android 13 and later only. Needs channels: "Weekly digest", whose ID must be `weekly_digest` to match the server, and "Reminders" |
 | Add to calendar | System editor | Insert intent. No permission needed |
 | Photo picker | PhotosPicker | System photo picker. Same shrinking, JPEG conversion and location removal |
 | Place search | Apple Maps | Mapbox (see §8) |
@@ -65,7 +65,8 @@ Everything not listed is a direct translation.
 
 ## 4. Server and web work
 
-All additive, so the iPhone app is unaffected.
+All additive, so the iPhone app is unaffected. Items 1 to 3 are done; the text
+below says why they were needed.
 
 1. **Device tokens.** `POST /api/me/devices` rejects Android today: it accepts
    only Apple's hex tokens. It also lowercases them, on both register and
@@ -93,7 +94,7 @@ Each step is its own PR.
 
 | # | Step | Done when |
 | --- | --- | --- |
-| 1 | **Server prep:** §4 items 1 to 3 | Go tests pass, and existing contract files only gain fields |
+| 1 | **Server prep:** §4 items 1 to 3. Done; not yet tried with a real Firebase project | Go tests pass, and existing contract files only gain fields |
 | 2 | **Core:** port `EventsCore` and its tests | Kotlin tests pass on the same contract files as Swift |
 | 3 | **Foundation:** app, theme, tabs, CI, **and a real Clerk sign-in reaching `GET /api/me`** | CI builds an APK, and sign-in works on a phone |
 | 4 | **Browse:** Discover, filters, event, venue, share, calendar | A signed-out user can find an event and open its tickets |

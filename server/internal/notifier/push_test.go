@@ -25,7 +25,7 @@ import (
 
 // fakeAPNs answers like Apple and records which tokens it was sent. Tokens
 // starting with "dead" are unregistered, and with "busy" are refused.
-func fakeAPNs(t *testing.T) (*PushSender, *[]string, *[]map[string]any) {
+func fakeAPNs(t *testing.T) (*APNsSender, *[]string, *[]map[string]any) {
 	t.Helper()
 	key, err := ecdsa.GenerateKey(elliptic.P256(), rand.Reader)
 	if err != nil {
@@ -70,7 +70,7 @@ func fakeAPNs(t *testing.T) (*PushSender, *[]string, *[]map[string]any) {
 	srv.StartTLS()
 	t.Cleanup(srv.Close)
 
-	sender, err := NewPushSender(p8, "KEY1", "TEAM1", "com.919events.app")
+	sender, err := NewAPNsSender(p8, "KEY1", "TEAM1", "com.919events.app")
 	if err != nil {
 		t.Fatal(err)
 	}
@@ -104,9 +104,9 @@ func TestPushKeyFormats(t *testing.T) {
 	}
 }
 
-func TestNewPushSenderRejectsBadKeys(t *testing.T) {
+func TestNewAPNsSenderRejectsBadKeys(t *testing.T) {
 	for _, key := range []string{"", "nonsense", "-----BEGIN PRIVATE KEY-----\nAAAA\n-----END PRIVATE KEY-----"} {
-		if _, err := NewPushSender(key, "KEY1", "TEAM1", "topic"); err == nil {
+		if _, err := NewAPNsSender(key, "KEY1", "TEAM1", "topic"); err == nil {
 			t.Errorf("accepted %q", key)
 		}
 	}
@@ -148,7 +148,7 @@ func TestPushDigest(t *testing.T) {
 		})
 		must(err)
 		for _, token := range devices {
-			must(q.SaveDeviceToken(ctx, store.SaveDeviceTokenParams{Token: token, UserID: user.ID}))
+			must(q.SaveDeviceToken(ctx, store.SaveDeviceTokenParams{Token: token, UserID: user.ID, Platform: PlatformIOS}))
 		}
 		return user
 	}
@@ -166,7 +166,7 @@ func TestPushDigest(t *testing.T) {
 		must(err)
 	}
 
-	r := &Runner{Queries: q, Push: sender}
+	r := &Runner{Queries: q, Push: map[string]PushSender{PlatformIOS: sender}}
 	r.sendPushDigests(ctx, start, start.AddDate(0, 0, 7))
 
 	if len(*tokens) != 3 || strings.Contains(strings.Join(*tokens, " "), "off1") {
@@ -190,7 +190,7 @@ func TestPushDigest(t *testing.T) {
 	}
 
 	// Signing in as someone else on a phone moves its token.
-	must(q.SaveDeviceToken(ctx, store.SaveDeviceTokenParams{Token: "good1", UserID: bob.ID}))
+	must(q.SaveDeviceToken(ctx, store.SaveDeviceTokenParams{Token: "good1", UserID: bob.ID, Platform: PlatformIOS}))
 	devices, err = q.ListDeviceTokens(ctx, ann.ID)
 	must(err)
 	if len(devices) != 0 {
@@ -203,12 +203,12 @@ func TestSendTestPush(t *testing.T) {
 	sender, tokens, payloads := fakeAPNs(t)
 	me, other := testutil.CreateUser(t, q, "push_me"), testutil.CreateUser(t, q, "push_other")
 	for token, user := range map[string]store.User{"good1": me, "busy1": me, "good2": other} {
-		if err := q.SaveDeviceToken(ctx, store.SaveDeviceTokenParams{Token: token, UserID: user.ID}); err != nil {
+		if err := q.SaveDeviceToken(ctx, store.SaveDeviceTokenParams{Token: token, UserID: user.ID, Platform: PlatformIOS}); err != nil {
 			t.Fatal(err)
 		}
 	}
 
-	r := &Runner{Queries: q, Push: sender}
+	r := &Runner{Queries: q, Push: map[string]PushSender{PlatformIOS: sender}}
 	got, err := r.SendTestPush(ctx, me.ID)
 	if err != nil || got.Devices != 2 || got.Sent != 1 || len(got.Errors) != 1 || !strings.Contains(got.Errors[0], "TooManyRequests") {
 		t.Errorf("result: %+v, %v", got, err)
