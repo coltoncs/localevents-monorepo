@@ -43,12 +43,13 @@ Health check.
 
 ### `GET /api/app-config`
 
-Oldest iOS app version that still works with this API (`IOS_MIN_VERSION`).
+Oldest app versions that still work with this API (`IOS_MIN_VERSION` and
+`ANDROID_MIN_VERSION`).
 Older installs should ask the user to update.
 
 **Response** `200`
 ```json
-{ "ios": { "min_version": "1.0.0" } }
+{ "ios": { "min_version": "1.0.0" }, "android": { "min_version": "1.0.0" } }
 ```
 
 ---
@@ -386,6 +387,30 @@ Update notification preferences.
 - Maximum 3 preferred categories
 
 **Response** `200` — Updated preferences (same shape as GET)
+
+---
+
+### `POST /api/me/devices`
+
+Links a phone to the signed-in user for push notifications. Apps call it on every launch.
+
+**Request body**
+```json
+{ "token": "...", "platform": "android", "sandbox": false }
+```
+
+- `platform` is `ios` (the default) or `android`
+- `sandbox` is for development builds of the iOS app, and ignored for Android
+
+**Response** `204`
+
+---
+
+### `DELETE /api/me/devices/{token}`
+
+Unlinks a phone, on signing out.
+
+**Response** `204`
 
 ---
 

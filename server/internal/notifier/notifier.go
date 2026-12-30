@@ -29,10 +29,11 @@ func digestLimit(emailStyle string) int32 {
 }
 
 type Runner struct {
-	Queries     *store.Queries
-	Email       *EmailSender
-	SMS         *SMSSender
-	Push        *PushSender
+	Queries *store.Queries
+	Email   *EmailSender
+	SMS     *SMSSender
+	// Push has a sender for each platform that is set up.
+	Push        map[string]PushSender
 	FrontendURL string
 	// APIURL is this server's public base URL — unsubscribe links hit a
 	// backend route, which FrontendURL does not serve in production.
@@ -55,7 +56,7 @@ func (r *Runner) Run(ctx context.Context) {
 	if r.SMS != nil {
 		r.sendSMSDigests(ctx, startDate, endDate)
 	}
-	if r.Push != nil {
+	if len(r.Push) > 0 {
 		r.sendPushDigests(ctx, startDate, endDate)
 	}
 

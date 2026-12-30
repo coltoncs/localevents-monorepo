@@ -43,6 +43,7 @@ type DeviceToken struct {
 	Sandbox   bool
 	CreatedAt pgtype.Timestamptz
 	UpdatedAt pgtype.Timestamptz
+	Platform  string
 }
 
 type EditSuggestion struct {

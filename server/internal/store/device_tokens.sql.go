@@ -35,7 +35,7 @@ func (q *Queries) DeleteUserDeviceToken(ctx context.Context, arg DeleteUserDevic
 }
 
 const listDeviceTokens = `-- name: ListDeviceTokens :many
-SELECT token, user_id, sandbox, created_at, updated_at FROM device_tokens WHERE user_id = $1
+SELECT token, user_id, sandbox, created_at, updated_at, platform FROM device_tokens WHERE user_id = $1
 `
 
 func (q *Queries) ListDeviceTokens(ctx context.Context, userID pgtype.UUID) ([]DeviceToken, error) {
@@ -53,6 +53,7 @@ func (q *Queries) ListDeviceTokens(ctx context.Context, userID pgtype.UUID) ([]D
 			&i.Sandbox,
 			&i.CreatedAt,
 			&i.UpdatedAt,
+			&i.Platform,
 		); err != nil {
 			return nil, err
 		}
@@ -109,21 +110,28 @@ func (q *Queries) ListPushSubscribers(ctx context.Context) ([]ListPushSubscriber
 }
 
 const saveDeviceToken = `-- name: SaveDeviceToken :exec
-INSERT INTO device_tokens (token, user_id, sandbox)
-VALUES ($1, $2, $3)
+INSERT INTO device_tokens (token, user_id, sandbox, platform)
+VALUES ($1, $2, $3, $4)
 ON CONFLICT (token) DO UPDATE SET
     user_id = EXCLUDED.user_id,
     sandbox = EXCLUDED.sandbox,
+    platform = EXCLUDED.platform,
     updated_at = NOW()
 `
 
 type SaveDeviceTokenParams struct {
-	Token   string
-	UserID  pgtype.UUID
-	Sandbox bool
+	Token    string
+	UserID   pgtype.UUID
+	Sandbox  bool
+	Platform string
 }
 
 func (q *Queries) SaveDeviceToken(ctx context.Context, arg SaveDeviceTokenParams) error {
-	_, err := q.db.Exec(ctx, saveDeviceToken, arg.Token, arg.UserID, arg.Sandbox)
+	_, err := q.db.Exec(ctx, saveDeviceToken,
+		arg.Token,
+		arg.UserID,
+		arg.Sandbox,
+		arg.Platform,
+	)
 	return err
 }

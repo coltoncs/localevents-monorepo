@@ -216,6 +216,7 @@ func main() {
 
 	// Set up digest runner (always created so admin trigger works)
 	digestRunner := &notifier.Runner{
+		Push:           map[string]notifier.PushSender{},
 		Queries:        queries,
 		FrontendURL:    cfg.FrontendURL,
 		APIURL:         cfg.APIURL,
@@ -232,15 +233,25 @@ func main() {
 		log.Println("Twilio credentials not fully set, SMS digest disabled")
 	}
 	if cfg.APNSKey != "" {
-		push, err := notifier.NewPushSender(cfg.APNSKey, cfg.APNSKeyID, cfg.APNSTeamID, cfg.APNSTopic)
+		push, err := notifier.NewAPNsSender(cfg.APNSKey, cfg.APNSKeyID, cfg.APNSTeamID, cfg.APNSTopic)
 		if err != nil {
 			// A bad key shouldn't take the whole site down.
-			log.Printf("Push digest disabled: %v", err)
+			log.Printf("iPhone push digest disabled: %v", err)
 		} else {
-			digestRunner.Push = push
+			digestRunner.Push[notifier.PlatformIOS] = push
 		}
 	} else {
-		log.Println("APNS_KEY not set, push digest disabled")
+		log.Println("APNS_KEY not set, iPhone push digest disabled")
+	}
+	if cfg.FCMServiceAccount != "" {
+		push, err := notifier.NewFCMSender(cfg.FCMServiceAccount)
+		if err != nil {
+			log.Printf("Android push digest disabled: %v", err)
+		} else {
+			digestRunner.Push[notifier.PlatformAndroid] = push
+		}
+	} else {
+		log.Println("FCM_SERVICE_ACCOUNT not set, Android push digest disabled")
 	}
 
 	// Admin alerts for user-initiated actions that need review. Nil (no-op) when

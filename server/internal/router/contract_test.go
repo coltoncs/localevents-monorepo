@@ -32,9 +32,9 @@ import (
 	"github.com/coltonsweeney/localevents/server/internal/testutil"
 )
 
-// The files in contracts/api are the JSON the iOS app decodes, and its tests
-// read the same files. Installed apps can't be updated in step with the
-// server, so once the app has shipped a field may be added but never removed,
+// The files in contracts/api are the JSON the mobile apps decode, and their
+// tests read the same files. Installed apps can't be updated in step with the
+// server, so once an app has shipped a field may be added but never removed,
 // renamed, retyped or newly null.
 const contractDir = "../../../contracts/api"
 
@@ -102,7 +102,7 @@ func checkContract(t *testing.T, name string, body any) {
 	}
 	if !bytes.Equal(got.Bytes(), want) {
 		t.Errorf("response no longer matches contracts/api/%s.json.\n"+
-			"Installed iOS apps depend on this. Adding a field is fine: rerun with -update and commit.\n"+
+			"Installed apps depend on this. Adding a field is fine: rerun with -update and commit.\n"+
 			"Removing, renaming, retyping or newly nulling one breaks them.\ngot:\n%swant:\n%s", name, got.String(), want)
 	}
 }
@@ -211,11 +211,12 @@ func TestAPIContract(t *testing.T) {
 		str(mistake.ID):    "00000000-0000-4000-8000-000000000007",
 	}
 
-	api := router.New(q, nil, &config.Config{IOSMinVersion: "1.0.0"}, &notifier.Runner{}, nil, nil, nil, nil, nil)
+	api := router.New(q, nil, &config.Config{IOSMinVersion: "1.0.0", AndroidMinVersion: "1.0.0"}, &notifier.Runner{}, nil, nil, nil, nil, nil)
 
 	const near = "lat=35.9&lng=-78.8&radius=25"
 	const day = "&date=2099-06-12"
 	deviceToken := strings.Repeat("ab", 32)
+	androidToken := "fGh1_Jk:APA91b" + strings.Repeat("Xy-9", 32)
 	newEvent := `{"title":"New Show","venue_name":"Contract Hall","venue_id":"` + str(venue.ID) + `",
 		"address":"1 Main St","city":"Durham","state":"NC","zip":"27701","latitude":35.994,"longitude":-78.8986,
 		"start_time":"2099-06-12T23:30:00Z","end_time":"2099-06-13T02:30:00Z","categories":["Music"],"genre":["Rock"],
@@ -260,6 +261,8 @@ func TestAPIContract(t *testing.T) {
 		{name: "", method: "POST", path: "/api/me/devices", body: `{"token":"` + deviceToken + `","sandbox":true}`, status: 204},
 		{name: "", method: "POST", path: "/api/me/devices", body: `{"token":"not hex","sandbox":true}`, status: 400},
 		{name: "", method: "DELETE", path: "/api/me/devices/" + deviceToken, status: 204},
+		{name: "", method: "POST", path: "/api/me/devices", body: `{"token":"` + androidToken + `","platform":"android"}`, status: 204},
+		{name: "", method: "DELETE", path: "/api/me/devices/" + androidToken, status: 204},
 		// Left in place, to be deleted along with the account.
 		{name: "", method: "POST", path: "/api/me/devices", body: `{"token":"` + deviceToken + `","sandbox":false}`, status: 204},
 		{name: "saved_empty", path: "/api/me/saved"},

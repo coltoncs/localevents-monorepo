@@ -58,7 +58,7 @@ Full-stack application for discovering and managing local events. Monorepo with 
 - `internal/middleware/` — Auth (Clerk JWT), RBAC roles, CORS.
 - `internal/store/` — SQLC-generated query code + models.
 - `internal/scraper/` — Cron-based event scrapers (Ticketmaster, SeatGeek, Bandsintown, City of Raleigh, Discover Durham, Visit Richmond, The Pinhook, Motorco).
-- `internal/notifier/` — Email (Resend), SMS (Twilio) and iPhone push (APNs) weekly digests.
+- `internal/notifier/` — Email (Resend), SMS (Twilio) and push (APNs for iPhone, FCM for Android) weekly digests.
 - `internal/storage/r2.go` — Cloudflare R2 image storage (presigned uploads, mirroring).
 - `internal/account/` — Account deletion (shared by `DELETE /me` and the Clerk `user.deleted` webhook) and webhook verification.
 - `internal/billing/clerk.go` — Clerk subscription/billing checks.
@@ -115,4 +115,4 @@ Both frontend and server read from `.env` files. See `.env.example` for required
 - `VITE_MAPBOX_TOKEN` — Mapbox GL token
 - Various API keys for scrapers (Ticketmaster, SeatGeek, Bandsintown)
 - `R2_*` — Cloudflare R2 credentials
-- `RESEND_API_KEY`, `TWILIO_*`, `APNS_*` — Notification service keys
+- `RESEND_API_KEY`, `TWILIO_*`, `APNS_*`, `FCM_SERVICE_ACCOUNT` — Notification service keys

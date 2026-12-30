@@ -31,8 +31,20 @@ const (
 // never valid. It should be deleted.
 var ErrDeadToken = errors.New("device token is no longer valid")
 
-// PushSender sends notifications to iPhones through Apple's push service.
-type PushSender struct {
+// The values of device_tokens.platform.
+const (
+	PlatformIOS     = "ios"
+	PlatformAndroid = "android"
+)
+
+// PushSender delivers to one platform's phones. Send returns ErrDeadToken for
+// a token that should be deleted.
+type PushSender interface {
+	Send(ctx context.Context, device store.DeviceToken, msg PushMessage) error
+}
+
+// APNsSender sends notifications to iPhones through Apple's push service.
+type APNsSender struct {
 	key                       *ecdsa.PrivateKey
 	keyID, teamID, topic      string
 	productionURL, sandboxURL string
@@ -68,7 +80,7 @@ func parseP8(text string) (*ecdsa.PrivateKey, error) {
 	return key, nil
 }
 
-func NewPushSender(key, keyID, teamID, topic string) (*PushSender, error) {
+func NewAPNsSender(key, keyID, teamID, topic string) (*APNsSender, error) {
 	if keyID == "" || teamID == "" {
 		return nil, errors.New("APNS_KEY_ID and APNS_TEAM_ID are required")
 	}
@@ -76,7 +88,7 @@ func NewPushSender(key, keyID, teamID, topic string) (*PushSender, error) {
 	if err != nil {
 		return nil, err
 	}
-	return &PushSender{
+	return &APNsSender{
 		key: ecKey, keyID: keyID, teamID: teamID, topic: topic,
 		productionURL: apnsProduction, sandboxURL: apnsSandbox,
 		// Go's client uses HTTP/2, which Apple requires, over TLS by default.
@@ -90,7 +102,7 @@ type PushMessage struct {
 	Title, Body, Open string
 }
 
-func (s *PushSender) Send(ctx context.Context, device store.DeviceToken, msg PushMessage) error {
+func (s *APNsSender) Send(ctx context.Context, device store.DeviceToken, msg PushMessage) error {
 	jwt, err := s.authToken(time.Now())
 	if err != nil {
 		return err
@@ -139,7 +151,7 @@ func (s *PushSender) Send(ctx context.Context, device store.DeviceToken, msg Pus
 
 // authToken returns a signed token, reused for 40 minutes: Apple rejects ones
 // older than an hour, and also new ones more often than every 20 minutes.
-func (s *PushSender) authToken(now time.Time) (string, error) {
+func (s *APNsSender) authToken(now time.Time) (string, error) {
 	s.mu.Lock()
 	defer s.mu.Unlock()
 	if s.jwt != "" && now.Sub(s.jwtIssued) < 40*time.Minute {
@@ -206,7 +218,11 @@ func (r *Runner) sendPushDigests(ctx context.Context, startDate, endDate time.Ti
 		sent := 0
 		var lastErr error
 		for _, device := range devices {
-			err := r.Push.Send(ctx, device, digestPush(events))
+			sender, ok := r.Push[device.Platform]
+			if !ok {
+				continue // Its push service isn't set up.
+			}
+			err := sender.Send(ctx, device, digestPush(events))
 			switch {
 			case err == nil:
 				sent++
@@ -220,7 +236,7 @@ func (r *Runner) sendPushDigests(ctx context.Context, startDate, endDate time.Ti
 			}
 		}
 		if sent == 0 && lastErr == nil {
-			continue // Every token was dead.
+			continue // No phone could be tried, or every token was dead.
 		}
 
 		entry := store.CreateNotificationLogParams{
@@ -236,14 +252,14 @@ func (r *Runner) sendPushDigests(ctx context.Context, startDate, endDate time.Ti
 	}
 }
 
-// PushTestResult counts what happened on each of the person's iPhones.
+// PushTestResult counts what happened on each of the person's phones.
 type PushTestResult struct {
 	Devices int      `json:"devices"`
 	Sent    int      `json:"sent"`
 	Errors  []string `json:"errors"`
 }
 
-// SendTestPush sends a notification to one person's iPhones only. It isn't
+// SendTestPush sends a notification to one person's phones only. It isn't
 // logged, so they still get their weekly one.
 func (r *Runner) SendTestPush(ctx context.Context, userID pgtype.UUID) (PushTestResult, error) {
 	result := PushTestResult{Errors: []string{}}
@@ -254,7 +270,12 @@ func (r *Runner) SendTestPush(ctx context.Context, userID pgtype.UUID) (PushTest
 	result.Devices = len(devices)
 	msg := PushMessage{Title: "Test from 919events", Body: "Tap to see this week's events near you.", Open: "week"}
 	for _, device := range devices {
-		if err := r.Push.Send(ctx, device, msg); err != nil {
+		sender, ok := r.Push[device.Platform]
+		if !ok {
+			result.Errors = append(result.Errors, device.Platform+" push is not configured")
+			continue
+		}
+		if err := sender.Send(ctx, device, msg); err != nil {
 			result.Errors = append(result.Errors, err.Error())
 		} else {
 			result.Sent++

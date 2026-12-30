@@ -48,6 +48,8 @@ type Config struct {
 	APNSKeyID           string
 	APNSTeamID          string
 	APNSTopic           string
+	AndroidMinVersion   string
+	FCMServiceAccount   string
 }
 
 func Load() *Config {
@@ -61,10 +63,13 @@ func Load() *Config {
 		ClerkWebhookSecret: getEnv("CLERK_WEBHOOK_SECRET", ""),
 		IOSMinVersion:      getEnv("IOS_MIN_VERSION", "0.0.0"),
 		// The contents of Apple's .p8 push key, not a path to it.
-		APNSKey:             getEnv("APNS_KEY", ""),
-		APNSKeyID:           getEnv("APNS_KEY_ID", ""),
-		APNSTeamID:          getEnv("APNS_TEAM_ID", ""),
-		APNSTopic:           getEnv("APNS_TOPIC", "com.919events.app"),
+		APNSKey:           getEnv("APNS_KEY", ""),
+		APNSKeyID:         getEnv("APNS_KEY_ID", ""),
+		APNSTeamID:        getEnv("APNS_TEAM_ID", ""),
+		APNSTopic:         getEnv("APNS_TOPIC", "com.919events.app"),
+		AndroidMinVersion: getEnv("ANDROID_MIN_VERSION", "0.0.0"),
+		// The contents of the service account's JSON key, not a path to it.
+		FCMServiceAccount:   getEnv("FCM_SERVICE_ACCOUNT", ""),
 		Port:                getEnv("PORT", "8080"),
 		CORSOrigins:         getEnv("CORS_ORIGINS", "http://localhost:3000"),
 		TicketmasterAPIKey:  getEnv("TICKETMASTER_API_KEY", ""),
