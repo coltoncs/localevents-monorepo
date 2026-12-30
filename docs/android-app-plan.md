@@ -14,7 +14,7 @@ is the specification. Where this document is silent, do what the iPhone app does
 | Language and UI | Kotlin, Jetpack Compose, Material 3, coroutines | The native equivalent of the SwiftUI app |
 | Sharing code with iOS | None. Port `EventsCore` to Kotlin | It is about 2,000 lines. Kotlin Multiplatform would mean replacing tested Swift just before the iOS launch |
 | Minimum OS | Android 10 (API 29) | Modern storage, dark theme and date APIs with no workarounds. Clerk's SDK needs 24 |
-| Target | API 36 | Google Play has required it for new apps since August 31, 2026 |
+| Target | API 36, compiled against 37.2 | Google Play has required it for new apps since August 31, 2026 |
 | Devices | Phones first, but every screen must survive resizing | At target 36, Android ignores a portrait lock on tablets and open foldables |
 | Application ID | `com.events919.app` | **Can't match iOS.** Android rejects `com.919events.app` because no part may start with a digit |
 | Map | Mapbox, with its Compose extension | Same styles and pins as web and iOS |
@@ -154,5 +154,11 @@ Google and email codes; `assetlinks.json` returns 404; Google's
 and [testing](https://support.google.com/googleplay/android-developer/answer/14151465)
 rules; Android's [alarm limits](https://developer.android.com/about/versions/14/changes/schedule-exact-alarms).
 
-Not checked: that these libraries build together, Clerk's exact Android setup,
+A throwaway app using every main library compiled into an APK with these versions:
+Gradle 9.9.4, Android Gradle plugin 9.5.3, Kotlin 2.5.0, Compose BOM 2026.12.00,
+Clerk 1.5.3, Mapbox 11.29.0, Coil 3.7.0, OkHttp 5.5.1, Firebase Messaging 26.0.3.
+It needs `compileSdk` 37.1 or later (37.2 was used), separate from the target of 36.
+It was built, not run.
+
+Not checked: anything on a device, Clerk's exact Android setup,
 Google Play's deletion page rule, and Mapbox search pricing.
