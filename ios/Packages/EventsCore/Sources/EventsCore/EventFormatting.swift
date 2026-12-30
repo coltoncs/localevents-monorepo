@@ -38,8 +38,23 @@ extension Event {
         let eastern = Date.FormatStyle(
             locale: locale, calendar: .eastern, timeZone: Calendar.eastern.timeZone)
         let day = startTime.formatted(eastern.weekday(.abbreviated).month(.abbreviated).day())
-        let time = isAllDay ? "All Day" : startTime.formatted(eastern.hour().minute())
-        return "\(day) · \(time)"
+        return "\(day) · \(startText(locale: locale))"
+    }
+
+    /// "7:30 PM" or "All Day".
+    public func startText(locale: Locale = .current) -> String {
+        if isAllDay { return "All Day" }
+        let eastern = Date.FormatStyle(
+            locale: locale, calendar: .eastern, timeZone: Calendar.eastern.timeZone)
+        return startTime.formatted(eastern.hour().minute())
+    }
+
+    /// The least that says when: "7:30 PM" on the day itself, "Jun 12" before.
+    public func briefDate(now: Date = .now, locale: Locale = .current) -> String {
+        if Calendar.eastern.isDate(startTime, inSameDayAs: now) { return startText(locale: locale) }
+        let eastern = Date.FormatStyle(
+            locale: locale, calendar: .eastern, timeZone: Calendar.eastern.timeZone)
+        return startTime.formatted(eastern.month(.abbreviated).day())
     }
 
     /// For the event page: "Friday, June 12, 2099 · 7:30 PM – 10:30 PM". An

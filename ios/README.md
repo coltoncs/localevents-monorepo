@@ -1,10 +1,11 @@
 # 919events for iOS
 
-SwiftUI app for iOS 18 and later. The plan is in [docs/ios-app-plan.md](../docs/ios-app-plan.md).
+SwiftUI app for iOS 26 and later, with a companion app for watchOS 26. The plan is in [docs/ios-app-plan.md](../docs/ios-app-plan.md).
 
 ## Setup
 
-Needs Xcode 26 or later and XcodeGen (`brew install xcodegen`).
+Needs Xcode 26 or later with its watchOS platform (Xcode > Settings >
+Components), and XcodeGen (`brew install xcodegen`).
 
 1. Copy `Config/Local.example.xcconfig` to `Config/Local.xcconfig` and set the
    Clerk publishable key and Mapbox token. Without them the app runs, but
@@ -23,10 +24,14 @@ an iOS app added with bundle ID `com.919events.app`.
   so an incompatible API change fails them.
 - `App`: the SwiftUI app.
 - `AppTests`, `AppUITests`: run in the simulator.
+- `Watch/App`: the Apple Watch app, installed with the iPhone app and signed in
+  by it. `Watch/Face` is its watch face widget. They share saved events through
+  the `group.com.919events.app` app group.
 
 ## Tests
 
 - `swift test --package-path Packages/EventsCore`
-- For the app, press Command-U in Xcode.
+- For the app, press Command-U in Xcode. The watch app has its own scheme,
+  `Events919Watch`.
 
 GitHub Actions runs both on changes to `ios/` or `contracts/`.

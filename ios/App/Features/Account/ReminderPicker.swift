@@ -16,7 +16,7 @@ struct ReminderPicker: View {
         } header: {
             Text("Saved events")
         } footer: {
-            Text("Events saved on the web get a reminder the next time you open the app.")
+            Text("Events saved on the web or Apple Watch get a reminder the next time you open the app.")
         }
     }
 

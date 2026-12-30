@@ -23,7 +23,7 @@ and push design do not.
 | Area | Choice | Why |
 | --- | --- | --- |
 | Language and UI | Swift 6, SwiftUI, Observation, async/await | Fully native, with UIKit only where SwiftUI falls short |
-| Minimum OS | iOS 18, iPhone. iPad from 1.1 | Modern SwiftUI APIs without cutting off older phones |
+| Minimum OS | iOS 18 for 1.0, iOS 26 from 1.1 | The versions the app is tested on. Older phones can keep 1.0 |
 | Map | Mapbox | Matches the web map. Place search for suggestions and directions still use Apple Maps |
 | Auth | Clerk's iOS SDK | Same accounts as web, and the API already accepts Clerk bearer tokens |
 | Push | Go server talks directly to APNs | Removes Expo's relay from the design |
@@ -192,7 +192,7 @@ Author tools and applying to be an author moved into v1.
 
 ## 11. Version 1.1: iPad and Apple Watch
 
-Status: **iPad built, watch proposed** · 2026-12-29
+Status: **both built, watch not yet tried on a real one** · 2026-12-29
 
 ### iPad
 
@@ -208,7 +208,7 @@ quick looks at what you've already chosen, not for browsing.
 | Part | What it does |
 | --- | --- |
 | Saved | Your saved events, soonest first, kept on the watch for when it's offline |
-| Tonight | Today's events in your area |
+| Today | Today's events in your area |
 | Event | Date, place, price and description. Save or remove it, get directions |
 | Watch face | The next saved event and its time |
 
@@ -225,5 +225,5 @@ Left out: the map, search, posting, suggesting, and account settings.
   app through an app group.
 - **Server:** no changes.
 
-Order: the watch app with Saved and Event, then Tonight, then the watch face.
+Order: the watch app with Saved and Event, then Today, then the watch face.
 Sign-in sync and the watch face need checking on a real iPhone and watch.

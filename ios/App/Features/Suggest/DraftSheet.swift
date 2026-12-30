@@ -46,6 +46,7 @@ struct DraftSheet<Fields: View>: View {
         .scrollDismissesKeyboard(.interactively)
         .navigationTitle(title)
         .navigationBarTitleDisplayMode(.inline)
+        .keepsBarWhileScrolling()
         .toolbar {
             ToolbarItem(placement: .cancellationAction) {
                 Button("Cancel") {
@@ -133,5 +134,17 @@ enum DraftPurpose {
         case .post: "It appears on 919events right away."
         case .save: nil
         }
+    }
+}
+
+extension View {
+    /// A folded iPhone Duo hides the bar while scrolling down, and the button
+    /// that sends the form with it.
+    @ViewBuilder fileprivate func keepsBarWhileScrolling() -> some View {
+        #if compiler(>=6.4)  // Missing from older versions of Xcode.
+        if #available(iOS 27, *) { toolbarMinimizationBehavior(.never, for: .navigationBar) } else { self }
+        #else
+        self
+        #endif
     }
 }

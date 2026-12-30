@@ -7,7 +7,10 @@ import SwiftUI
 struct EventsApp: App {
     @Environment(\.scenePhase) private var scenePhase
     @UIApplicationDelegateAdaptor private var delegate: AppDelegate
-    private let clerk = AppEnvironment.clerkPublishableKey.map { Clerk.configure(publishableKey: $0) }
+    private let clerk = AppEnvironment.clerkPublishableKey.map {
+        // Signs the watch app in and out along with this one.
+        Clerk.configure(publishableKey: $0, options: .init(watchConnectivityEnabled: true))
+    }
 
     private var app: AppModel { delegate.app }
     private var userID: String? { clerk?.user?.id ?? AppEnvironment.stubUserID }

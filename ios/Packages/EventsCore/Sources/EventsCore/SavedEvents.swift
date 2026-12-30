@@ -46,10 +46,16 @@ public final class SavedEvents {
         close()
         self.owner = owner
         phase = .loading
-        if let file, let data = try? Data(contentsOf: file),
-           let copy = try? JSON.decoder.decode(Copy.self, from: data), copy.owner == owner {
-            events = copy.events
-        }
+        if let copy = file.flatMap(Self.copy), copy.owner == owner { events = copy.events }
+    }
+
+    /// Whatever is in the copy, for the watch face, which can't sign in.
+    public nonisolated static func events(in file: URL) -> [Event] {
+        copy(in: file)?.events ?? []
+    }
+
+    private nonisolated static func copy(in file: URL) -> Copy? {
+        (try? Data(contentsOf: file)).flatMap { try? JSON.decoder.decode(Copy.self, from: $0) }
     }
 
     /// Leaves the copy on the phone, since an account can look signed out for

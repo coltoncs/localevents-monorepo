@@ -2,7 +2,8 @@ name: Events919
 options:
   bundleIdPrefix: com.919events
   deploymentTarget:
-    iOS: "18.0"
+    iOS: "26.0"
+    watchOS: "26.0"
   createIntermediateGroups: true
 
 packages:
@@ -25,8 +26,8 @@ configFiles:
 settings:
   base:
     SWIFT_VERSION: "6.0"
-    MARKETING_VERSION: "1.0.0"
-    CURRENT_PROJECT_VERSION: "5"
+    MARKETING_VERSION: "1.1.0"
+    CURRENT_PROJECT_VERSION: "6"
 
 targets:
   Events919:
@@ -42,6 +43,7 @@ targets:
       - package: Nuke
         product: NukeUI
       - package: MapboxMaps
+      - target: Events919Watch
     settings:
       base:
         PRODUCT_BUNDLE_IDENTIFIER: com.919events.app
@@ -85,6 +87,76 @@ targets:
         # Xcode changes this to production in App Store and TestFlight builds.
         aps-environment: development
 
+  # Comes with the iPhone app, which also signs it in.
+  Events919Watch:
+    type: application
+    platform: watchOS
+    sources:
+      - Watch/App
+      - Watch/Shared
+      - App/Services/AppEnvironment.swift
+      - App/Resources/PrivacyInfo.xcprivacy
+    dependencies:
+      - package: EventsCore
+      - package: Clerk
+        product: ClerkKit
+      - target: Events919Face
+    settings:
+      base:
+        PRODUCT_BUNDLE_IDENTIFIER: com.919events.app.watchkitapp
+        ASSETCATALOG_COMPILER_APPICON_NAME: AppIcon
+        ASSETCATALOG_COMPILER_GLOBAL_ACCENT_COLOR_NAME: ""
+    info:
+      path: Generated/Watch-Info.plist
+      properties:
+        CFBundleDisplayName: 919events
+        CFBundleShortVersionString: $(MARKETING_VERSION)
+        CFBundleVersion: $(CURRENT_PROJECT_VERSION)
+        WKApplication: true
+        WKCompanionAppBundleIdentifier: com.919events.app
+        ITSAppUsesNonExemptEncryption: false
+        APIBaseURL: $(API_BASE_URL)
+        ClerkPublishableKey: $(CLERK_PUBLISHABLE_KEY)
+    entitlements:
+      path: Generated/Watch.entitlements
+      properties:
+        # Shares saved events with the watch face.
+        com.apple.security.application-groups: [group.com.919events.app]
+
+  # The next saved event, on the watch face.
+  Events919Face:
+    type: app-extension
+    platform: watchOS
+    sources: [Watch/Face, Watch/Shared]
+    dependencies:
+      - package: EventsCore
+    settings:
+      base:
+        PRODUCT_BUNDLE_IDENTIFIER: com.919events.app.watchkitapp.face
+    info:
+      path: Generated/Face-Info.plist
+      properties:
+        CFBundleDisplayName: 919events
+        CFBundleShortVersionString: $(MARKETING_VERSION)
+        CFBundleVersion: $(CURRENT_PROJECT_VERSION)
+        NSExtension:
+          NSExtensionPointIdentifier: com.apple.widgetkit-extension
+    entitlements:
+      path: Generated/Face.entitlements
+      properties:
+        com.apple.security.application-groups: [group.com.919events.app]
+
+  WatchUITests:
+    type: bundle.ui-testing
+    platform: watchOS
+    sources: [Watch/UITests]
+    dependencies:
+      - target: Events919Watch
+    settings:
+      base:
+        PRODUCT_BUNDLE_IDENTIFIER: com.919events.app.watchkitapp.uitests
+        GENERATE_INFOPLIST_FILE: YES
+
   AppTests:
     type: bundle.unit-test
     platform: iOS
@@ -114,3 +186,9 @@ schemes:
         Events919: all
     test:
       targets: [AppTests, AppUITests]
+  Events919Watch:
+    build:
+      targets:
+        Events919Watch: all
+    test:
+      targets: [WatchUITests]

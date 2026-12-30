@@ -20,6 +20,7 @@ struct SavedEventsTests {
         #expect(first.phase == .loaded)
         let saved = first.events
         #expect(!saved.isEmpty)
+        #expect(SavedEvents.events(in: file) == saved)
 
         let later = SavedEvents(api: offline.client(), file: file)
         later.open(for: "ann")
@@ -41,6 +42,7 @@ struct SavedEventsTests {
         #expect(!store.events.isEmpty)
 
         store.erase()
+        #expect(SavedEvents.events(in: file).isEmpty)
         #expect(store.phase == .signedOut && !FileManager.default.fileExists(atPath: file.path()))
         store.open(for: "ann")
         #expect(store.events.isEmpty)
