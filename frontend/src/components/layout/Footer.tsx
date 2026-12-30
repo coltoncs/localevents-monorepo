@@ -1,4 +1,5 @@
 import { Link } from '@tanstack/react-router'
+import { IosAppLink } from '#/components/IosAppPromo'
 
 export default function Footer() {
   const year = new Date().getFullYear()
@@ -9,7 +10,13 @@ export default function Footer() {
         <p className="m-0 text-sm">
           &copy; {year} 919Events. Find what&apos;s happening near you.
         </p>
-        <nav className="flex gap-4">
+        <nav className="flex flex-wrap justify-center gap-4">
+          <IosAppLink
+            placement="footer"
+            className="text-sm text-[var(--lagoon-deep)] hover:text-[var(--lagoon)]"
+          >
+            iPhone app
+          </IosAppLink>
           <Link
             to="/donate"
             className="text-sm text-[var(--lagoon-deep)] hover:text-[var(--lagoon)]"
