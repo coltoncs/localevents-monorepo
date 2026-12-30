@@ -1,4 +1,6 @@
 import { createFileRoute, Link } from "@tanstack/react-router";
+import { IosAppLink } from "#/components/IosAppPromo";
+import { IOS_APP_ID } from "#/lib/ios-app";
 
 export const Route = createFileRoute("/support")({
 	head: () => ({
@@ -35,6 +37,18 @@ function SupportPage() {
 							.
 						</p>
 					</div>
+					{IOS_APP_ID && (
+						<div>
+							<h2 className={headingClass}>Get the iPhone app</h2>
+							<p>
+								919events is free on the{" "}
+								<IosAppLink placement="support" className={linkClass}>
+									App Store
+								</IosAppLink>
+								, for iPhones with iOS 18 or later.
+							</p>
+						</div>
+					)}
 					<div>
 						<h2 className={headingClass}>Something wrong with an event?</h2>
 						<p>

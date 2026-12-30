@@ -7,6 +7,7 @@ import { AddToCalendarButton } from "#/components/AddToCalendarButton";
 import { FeaturedBadge } from "#/components/events/FeaturedBadge";
 import { pillBadge } from "#/components/events/pill-styles";
 import { SuggestEventEditModal } from "#/components/events/SuggestEventEditModal";
+import { IosAppEventLine } from "#/components/IosAppPromo";
 import { EventMap } from "#/components/maps/EventMap";
 import { SaveButton } from "#/components/SaveButton";
 import { ShareButton } from "#/components/ShareButton";
@@ -508,6 +509,8 @@ function EventDetailPage() {
               </a>
             )}
           </div>
+
+          {!isPastEvent(event) && <IosAppEventLine />}
 
           <EventMap
             events={[event]}

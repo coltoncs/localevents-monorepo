@@ -7,6 +7,7 @@ import { useGSAP } from '@gsap/react'
 import { LocationSearch } from '#/components/maps/LocationSearch'
 import { EventCarousel } from '#/components/events/EventCarousel'
 import { RecommendedEventsSection } from '#/components/events/RecommendedEventsSection'
+import { IosAppCard } from '#/components/IosAppPromo'
 import { useSavedEvents } from '#/lib/hooks/useSavedEvents'
 import { useFeaturedEvents } from '#/lib/hooks/useFeaturedEvents'
 import { useUser } from '#/lib/hooks/useUser'
@@ -179,6 +180,7 @@ function HomePage() {
         <LocationSearch navigateTo="/events" />
       </div>
       <FeaturedEventsSection />
+      <IosAppCard />
       {isSignedIn && (
         <div className="mt-6 flex gap-4">
           <Link

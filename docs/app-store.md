@@ -149,7 +149,13 @@ missing Mapbox dSYMs, which is harmless.
 
 - [ ] Press Release This Version
 - [ ] Install it from the App Store and sign in
-- [ ] Add the App Store link to the website
+- [ ] Show the app on the website: in Cloudflare (Workers > localevents >
+      Settings > Build), set `VITE_IOS_APP_ID` to the Apple ID from App Store
+      Connect > App Information, then redeploy. To see installs by placement,
+      also set `VITE_IOS_PROVIDER_TOKEN` to the `pt` value of a campaign link
+      made in App Store Connect
+- [ ] On an iPhone, check that Safari shows the app banner, and that its Open
+      button on an event page opens that event
 - [ ] Watch crashes, reviews and support@919events.com for the first week
 
 Crashes show up in Xcode's Organizer for people who share data with developers,

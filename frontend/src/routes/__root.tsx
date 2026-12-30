@@ -19,6 +19,7 @@ import ClerkProvider from "../integrations/clerk/provider";
 import TanStackQueryDevtools from "../integrations/tanstack-query/devtools";
 import TanStackQueryProvider from "../integrations/tanstack-query/root-provider";
 import { pageView, track } from "../lib/analytics";
+import { IOS_APP_ID, smartBannerContent } from "../lib/ios-app";
 import { storageAvailable } from "../lib/storage";
 import appCss from "../styles.css?url";
 
@@ -72,7 +73,7 @@ const ANALYTICS_SCRIPTS: Array<
 ];
 
 export const Route = createRootRouteWithContext<MyRouterContext>()({
-	head: () => ({
+	head: ({ matches }) => ({
 		meta: [
 			{ charSet: "utf-8" },
 			{ name: "viewport", content: "width=device-width, initial-scale=1" },
@@ -85,6 +86,18 @@ export const Route = createRootRouteWithContext<MyRouterContext>()({
 			{ property: "og:site_name", content: "919Events" },
 			{ property: "og:type", content: "website" },
 			{ name: "twitter:card", content: "summary" },
+			// Set here rather than on the event route, which isn't server rendered.
+			...(IOS_APP_ID
+				? [
+						{
+							name: "apple-itunes-app",
+							content: smartBannerContent(
+								IOS_APP_ID,
+								matches[matches.length - 1]?.pathname ?? "/",
+							),
+						},
+					]
+				: []),
 		],
 		links: [
 			{ rel: "stylesheet", href: appCss },

@@ -88,6 +88,8 @@ export const EVENTS = {
 	chatSetLocation: "chat_set_location",
 	chatEventLinkClick: "chat_event_link_click",
 	chatLinkClick: "chat_link_click",
+	// iOS app promos; `placement` says which one (see ios-app.ts)
+	iosAppClick: "ios_app_click",
 	// auth
 	signIn: "sign_in",
 	signUp: "sign_up",
