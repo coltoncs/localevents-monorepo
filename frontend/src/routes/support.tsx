@@ -1,4 +1,5 @@
 import { createFileRoute, Link } from "@tanstack/react-router";
+import { APP_STORE_URL } from "#/lib/app-store";
 
 export const Route = createFileRoute("/support")({
 	head: () => ({
@@ -28,7 +29,11 @@ function SupportPage() {
 					<div>
 						<h2 className={headingClass}>Contact us</h2>
 						<p>
-							For help with the website or the iPhone app, email{" "}
+							For help with the website or the{" "}
+							<a href={APP_STORE_URL} className={linkClass}>
+								iPhone app
+							</a>
+							, email{" "}
 							<a href="mailto:support@919events.com" className={linkClass}>
 								support@919events.com
 							</a>

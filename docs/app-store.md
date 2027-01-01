@@ -167,7 +167,7 @@ missing Mapbox dSYMs, which is harmless.
 
 - [ ] Press Release This Version
 - [ ] Install it from the App Store and sign in
-- [ ] Add the App Store link to the website
+- [x] Add the App Store link to the website
 - [ ] Watch crashes, reviews and support@919events.com for the first week
 
 Crashes show up in Xcode's Organizer for people who share data with developers,
