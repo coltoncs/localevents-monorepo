@@ -19,6 +19,7 @@ import ClerkProvider from "../integrations/clerk/provider";
 import TanStackQueryDevtools from "../integrations/tanstack-query/devtools";
 import TanStackQueryProvider from "../integrations/tanstack-query/root-provider";
 import { pageView, track } from "../lib/analytics";
+import { APP_STORE_ID } from "../lib/app-store";
 import { storageAvailable } from "../lib/storage";
 import appCss from "../styles.css?url";
 
@@ -85,6 +86,8 @@ export const Route = createRootRouteWithContext<MyRouterContext>()({
 			{ property: "og:site_name", content: "919Events" },
 			{ property: "og:type", content: "website" },
 			{ name: "twitter:card", content: "summary" },
+			// Safari on iPhone shows a banner linking to the app.
+			{ name: "apple-itunes-app", content: `app-id=${APP_STORE_ID}` },
 		],
 		links: [
 			{ rel: "stylesheet", href: appCss },
