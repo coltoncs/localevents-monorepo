@@ -203,6 +203,9 @@ be taken away once it's out.
 - [x] iPad screenshots: 13-inch, 2064 × 2752 or 2752 × 2064
 - [x] Apple Watch screenshots, all from one size, such as 422 × 514 (Ultra 3)
       or 416 × 496 (Series 11)
+- [x] iPhone Duo screenshots: inner 2007 × 2853, outer 1398 × 2034, or either
+      sideways. Optional until April 2027, but they add a badge to the App Store
+      page
 - [x] Write the description and What's New (above)
 - [ ] Create version 1.1.0 in App Store Connect, add the text and screenshots,
       then archive, upload and submit
