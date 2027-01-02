@@ -33,5 +33,11 @@ an iOS app added with bundle ID `com.919events.app`.
 - `swift test --package-path Packages/EventsCore`
 - For the app, press Command-U in Xcode. The watch app has its own scheme,
   `Events919Watch`.
+- On a real watch, run `Events919Watch` once before anything else. That makes
+  Developer Mode appear on the watch (Settings > Privacy & Security), and lets
+  Xcode register the watch. Without both, installing from the iPhone's Watch
+  app fails with "could not be installed" or "integrity could not be verified".
+- Paired simulators may not pass the sign-in from iPhone to watch. Test that on
+  real devices.
 
 GitHub Actions runs both on changes to `ios/` or `contracts/`.

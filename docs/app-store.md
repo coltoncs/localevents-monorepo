@@ -179,12 +179,13 @@ Don't archive this until 1.0 is approved. It needs iOS 26, iPadOS 26 or
 watchOS 26, and people on older versions keep 1.0. iPad support can't easily
 be taken away once it's out.
 
-- [ ] In Xcode, install watchOS under Settings > Components
-- [ ] The first build on a real device lets Xcode register the watch app, its
+- [x] In Xcode, install watchOS under Settings > Components
+- [x] The first build on a real device lets Xcode register the watch app, its
       watch face and the `group.com.919events.app` app group with Apple
-- [ ] Try it on a real iPhone and watch: sign in and out on the iPhone and see
-      the watch follow, save an event on each, open directions, add the watch
-      face widget, and open a reminder from the watch
+- [x] Try it on a real iPhone and watch: sign in and out on the iPhone and see
+      the watch follow, save an event on each, open directions, and add the
+      watch face widget
+- [ ] Open a reminder from the watch
 - [ ] iPad screenshots: 13-inch, 2064 × 2752 or 2752 × 2064
 - [ ] Apple Watch screenshots, all from one size, such as 422 × 514 (Ultra 3)
       or 416 × 496 (Series 11)
