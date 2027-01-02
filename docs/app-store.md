@@ -26,6 +26,8 @@ concerts and festivals to markets and family days.
 > • Browse by date, category and city
 > • See what's on near you on the map
 > • Save events and see them even when you're offline
+> • Keep your next saved events on your Home Screen or Lock Screen with widgets
+> • Check saved events and what's on today from your Apple Watch
 > • Get a reminder before something you saved
 > • Add events to your calendar and share them with friends
 > • Get a weekly round-up of what's coming up
@@ -33,6 +35,16 @@ concerts and festivals to markets and family days.
 > • Run events? Apply to post your own
 >
 > No account is needed to browse. Sign in to save events and get reminders.
+
+**What's New in 1.1:**
+
+> 919events now works on iPad and Apple Watch.
+>
+> • iPad: layouts made for the bigger screen
+> • Apple Watch: see your saved events and what's on today, save events, and get
+> directions
+> • Widgets: your next saved events on your Home Screen, Lock Screen or watch face
+> • A tinted app icon
 
 **Screenshots:** portrait, 1206 × 2622 or 1179 × 2556 (the 6.3-inch iPhone size
 Apple requires), 1 to 10 of them, PNG or JPEG with no transparency: Discover,
@@ -188,7 +200,9 @@ be taken away once it's out.
 - [ ] Open a reminder from the watch
 - [ ] On a real iPhone: add a Home Screen and a Lock Screen widget, then save and
       remove an event and see them follow. Sign out and see them empty
-- [ ] iPad screenshots: 13-inch, 2064 × 2752 or 2752 × 2064
-- [ ] Apple Watch screenshots, all from one size, such as 422 × 514 (Ultra 3)
+- [x] iPad screenshots: 13-inch, 2064 × 2752 or 2752 × 2064
+- [x] Apple Watch screenshots, all from one size, such as 422 × 514 (Ultra 3)
       or 416 × 496 (Series 11)
-- [ ] Mention iPad and Apple Watch in the description and What's New
+- [x] Write the description and What's New (above)
+- [ ] Create version 1.1.0 in App Store Connect, add the text and screenshots,
+      then archive, upload and submit
