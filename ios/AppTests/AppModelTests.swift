@@ -69,7 +69,10 @@ struct AppModelTests {
     @Test func asksForARatingOncePerVersion() async throws {
         let defaults = try #require(UserDefaults(suiteName: UUID().uuidString))
         func app(saved count: Int) async -> AppModel {
-            let events = (0..<count).map { #"{"ID": "e\#($0)", "Title": "Show", "StartTime": "2099-06-12T23:30:00Z"}"# }
+            let events = (0..<count).map {
+                #"{"ID": "e\#($0)", "Title": "Show", "StartTime": "2099-06-12T23:30:00Z", "#
+                    + #""Latitude": 35.8, "Longitude": -78.6, "IsFree": true, "IsFeatured": false}"#
+            }
             let app = AppModel(api: APIClient(baseURL: URL(string: "https://api.test")!, transport: { request in
                 let response = HTTPURLResponse(url: request.url!, statusCode: 200, httpVersion: nil, headerFields: nil)!
                 let body = request.url!.path() == "/api/me" ? #"{"ID": "u1"}"# : "[\(events.joined(separator: ","))]"
