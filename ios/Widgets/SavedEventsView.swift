@@ -46,13 +46,14 @@ struct SavedEventsView: View {
     }
 
     private func list(_ events: ArraySlice<Event>) -> some View {
-        VStack(alignment: .leading, spacing: 8) {
+        VStack(alignment: .leading, spacing: family == .systemMedium ? 8 : 14) {
             ForEach(events) { event in
                 Link(destination: event.webURL) {
                     VStack(alignment: .leading, spacing: 1) {
                         date(event)
                         Text(event.title)
-                            .font(.brand(.subheadline, .bold)).foregroundStyle(Theme.ink).lineLimit(1)
+                            .font(.brand(.subheadline, .bold)).foregroundStyle(Theme.ink)
+                            .lineLimit(family == .systemMedium ? 1 : 2)
                         if family != .systemMedium, let venue = event.venueName {
                             Text(venue).font(.brand(.caption1)).foregroundStyle(Theme.inkSoft).lineLimit(1)
                         }
