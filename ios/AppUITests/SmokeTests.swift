@@ -542,6 +542,7 @@ final class SmokeTests: XCTestCase {
 
         // Far away, it happens by itself.
         for _ in 0..<4 { screen.swipeLeft(velocity: .fast) }
+        sleep(3)  // The map glides on, and a search now would be too close.
         XCTAssertTrue(search.waitForExistence(timeout: 10))
         search.tap()
         XCTAssertTrue(app.staticTexts["No events there. Showing Raleigh instead."].waitForExistence(timeout: 10))
@@ -602,6 +603,9 @@ final class SmokeTests: XCTestCase {
         if hasBarsAtTheSide, tab(app, "Discover").exists, !field.exists {
             app.swipeDown()  // Hidden at first on its short outer screen.
         }
+        // A button at first on an upright iPad mini.
+        let button = app.buttons["Search"].firstMatch
+        if !field.waitForExistence(timeout: 5), button.exists { button.tap() }
         XCTAssertTrue(field.waitForExistence(timeout: 15))
         field.tap()
         field.typeText("full")
