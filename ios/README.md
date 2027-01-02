@@ -25,8 +25,9 @@ an iOS app added with bundle ID `com.919events.app`.
 - `App`: the SwiftUI app.
 - `AppTests`, `AppUITests`: run in the simulator.
 - `Watch/App`: the Apple Watch app, installed with the iPhone app and signed in
-  by it. `Watch/Face` is its watch face widget. They share saved events through
-  the `group.com.919events.app` app group.
+  by it.
+- `Widgets`: saved events on the Home Screen, Lock Screen and watch face. The
+  apps share them through `Shared` and the `group.com.919events.app` app group.
 
 ## Tests
 

@@ -66,6 +66,26 @@ struct AppModelTests {
         #expect(await PhotoField.prepare(Data("text".utf8)) == nil)
     }
 
+    @Test func asksForARatingOncePerVersion() async throws {
+        let defaults = try #require(UserDefaults(suiteName: UUID().uuidString))
+        func app(saved count: Int) async -> AppModel {
+            let events = (0..<count).map { #"{"ID": "e\#($0)", "Title": "Show", "StartTime": "2099-06-12T23:30:00Z"}"# }
+            let app = AppModel(api: APIClient(baseURL: URL(string: "https://api.test")!, transport: { request in
+                let response = HTTPURLResponse(url: request.url!, statusCode: 200, httpVersion: nil, headerFields: nil)!
+                let body = request.url!.path() == "/api/me" ? #"{"ID": "u1"}"# : "[\(events.joined(separator: ","))]"
+                return (Data(body.utf8), response)
+            }), defaults: defaults)
+            await app.syncAccount(userID: "clerk1")
+            #expect(app.saved.events.count == count)
+            return app
+        }
+        #expect(await app(saved: 2).shouldAskForRating(version: "1") == false)
+        let keen = await app(saved: 3)
+        #expect(keen.shouldAskForRating(version: "1"))
+        #expect(!keen.shouldAskForRating(version: "1"))
+        #expect(keen.shouldAskForRating(version: "2"))
+    }
+
     @Test func rejectedSession() async {
         let app = AppModel(api: api(status: 401, #"{"error": "unauthorized"}"#))
         await app.syncAccount(userID: "clerk1")

@@ -49,7 +49,7 @@ public final class SavedEvents {
         if let copy = file.flatMap(Self.copy), copy.owner == owner { events = copy.events }
     }
 
-    /// Whatever is in the copy, for the watch face, which can't sign in.
+    /// Whatever is in the copy, for the widgets, which can't sign in.
     public nonisolated static func events(in file: URL) -> [Event] {
         copy(in: file)?.events ?? []
     }

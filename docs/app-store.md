@@ -186,6 +186,8 @@ be taken away once it's out.
       the watch follow, save an event on each, open directions, and add the
       watch face widget
 - [ ] Open a reminder from the watch
+- [ ] On a real iPhone: add a Home Screen and a Lock Screen widget, then save and
+      remove an event and see them follow. Sign out and see them empty
 - [ ] iPad screenshots: 13-inch, 2064 × 2752 or 2752 × 2064
 - [ ] Apple Watch screenshots, all from one size, such as 422 × 514 (Ultra 3)
       or 416 × 496 (Series 11)

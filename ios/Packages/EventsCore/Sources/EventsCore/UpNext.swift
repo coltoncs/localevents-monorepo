@@ -1,15 +1,15 @@
 import Foundation
 
-/// The next saved event, for the watch face.
+/// The next saved events, for the widgets.
 public enum UpNext {
     public struct Entry: Equatable, Sendable {
         /// When to start showing this.
         public let date: Date
-        /// Nil when nothing is coming up.
-        public let event: Event?
+        /// Soonest first, and only as many as a widget has room for.
+        public let events: [Event]
     }
 
-    /// What to show from now on. Watch faces are drawn ahead of time, so this
+    /// What to show from now on. Widgets are drawn ahead of time, so this
     /// covers the changes to come: the next event, and midnight, when an
     /// event's date becomes a time.
     public static func entries(for events: [Event], now: Date = .now) -> [Entry] {
@@ -17,7 +17,7 @@ public enum UpNext {
         let changes = events.flatMap { [Calendar.eastern.startOfDay(for: $0.startTime), lastShown($0)] }
         let dates = [now] + Set(changes).filter { $0 > now }.sorted().prefix(30)
         return dates.map { date in
-            Entry(date: date, event: events.first { lastShown($0) > date })
+            Entry(date: date, events: Array(events.filter { lastShown($0) > date }.prefix(6)))
         }
     }
 

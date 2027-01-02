@@ -11,7 +11,7 @@ final class WatchDelegate: NSObject, WKApplicationDelegate, UNUserNotificationCe
     private let clerk = AppEnvironment.clerkPublishableKey.map {
         Clerk.configure(publishableKey: $0, options: .init(watchConnectivityEnabled: true))
     }
-    let model = WatchModel(api: AppEnvironment.apiClient, savedFile: AppEnvironment.isStubbed ? nil : SavedFile.url)
+    let model = WatchModel(api: AppEnvironment.apiClient, savedFile: AppEnvironment.savedFile)
 
     var userID: String? { clerk?.user?.id ?? AppEnvironment.stubUserID }
 

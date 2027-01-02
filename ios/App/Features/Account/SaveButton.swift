@@ -1,6 +1,7 @@
 import ClerkKit
 import ClerkKitUI
 import EventsCore
+import StoreKit
 import SwiftUI
 
 /// Saves or unsaves an event. Signed out, it asks to sign in first and then
@@ -9,6 +10,7 @@ struct SaveButton: View {
     let event: Event
     @Environment(AppModel.self) private var app
     @Environment(Clerk.self) private var clerk: Clerk?
+    @Environment(\.requestReview) private var requestReview
     @State private var isSigningIn = false
     @State private var problem: String?
 
@@ -17,7 +19,10 @@ struct SaveButton: View {
         Button(isSaved ? "Saved" : "Save", systemImage: isSaved ? "bookmark.fill" : "bookmark") {
             if app.isSignedIn {
                 Task {
-                    do { try await app.saved.toggle(event) } catch { problem = message(for: error) }
+                    do {
+                        try await app.saved.toggle(event)
+                        await askForRating()
+                    } catch { problem = message(for: error) }
                 }
             } else if clerk != nil {
                 app.eventToSave = event
@@ -40,6 +45,13 @@ struct SaveButton: View {
         .alert("Couldn't change your saved events", isPresented: .constant(problem != nil)) {
             Button("OK") { problem = nil }
         } message: { Text(problem ?? "") }
+    }
+
+    private func askForRating() async {
+        guard app.saved.contains(event.id), !AppEnvironment.isStubbed, app.shouldAskForRating() else { return }
+        // Lets them see that the save worked first.
+        try? await Task.sleep(for: .seconds(2))
+        requestReview()
     }
 
     private func message(for error: any Error) -> String {

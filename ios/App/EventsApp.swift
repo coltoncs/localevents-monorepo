@@ -2,6 +2,7 @@ import ClerkKit
 import ClerkKitUI
 import EventsCore
 import SwiftUI
+import WidgetKit
 
 @main
 struct EventsApp: App {
@@ -28,7 +29,10 @@ struct EventsApp: App {
                     if scenePhase == .active { Task { await app.retryAccount() } }
                 }
                 // Also covers event times that changed on the server.
-                .onChange(of: app.saved.events) { app.updateReminders() }
+                .onChange(of: app.saved.events) {
+                    app.updateReminders()
+                    WidgetCenter.shared.reloadAllTimelines()
+                }
                 .task { await app.checkVersion() }
                 .onOpenURL { url in
                     if let link = DeepLink(url: url) {

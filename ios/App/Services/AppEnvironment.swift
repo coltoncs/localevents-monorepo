@@ -25,10 +25,17 @@ enum AppEnvironment {
         #endif
     }
 
-    /// Where saved events are kept for reading offline.
-    static var savedFile: URL? {
-        isStubbed ? nil : .applicationSupportDirectory.appending(path: "saved.json")
-    }
+    /// Where saved events are kept for reading offline. Unsigned builds can't
+    /// share it with the widgets, so there it's the app's own folder.
+    static let savedFile: URL? = {
+        if isStubbed { return nil }
+        let own = URL.applicationSupportDirectory.appending(path: "saved.json")
+        guard let shared = SavedFile.url else { return own }
+        // Version 1.0 kept it in the app's own folder.
+        try? FileManager.default.moveItem(at: own, to: shared)
+        try? FileManager.default.removeItem(at: own)
+        return shared
+    }()
 
     static var apiClient: APIClient {
         #if DEBUG

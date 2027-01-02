@@ -33,7 +33,7 @@ targets:
   Events919:
     type: application
     platform: iOS
-    sources: [App]
+    sources: [App, Shared]
     dependencies:
       - package: EventsCore
       - package: Clerk
@@ -44,6 +44,7 @@ targets:
         product: NukeUI
       - package: MapboxMaps
       - target: Events919Watch
+      - target: Events919Widgets
     settings:
       base:
         PRODUCT_BUNDLE_IDENTIFIER: com.919events.app
@@ -86,6 +87,40 @@ targets:
           - applinks:919events.com
         # Xcode changes this to production in App Store and TestFlight builds.
         aps-environment: development
+        # Shares saved events with the widgets.
+        com.apple.security.application-groups: [group.com.919events.app]
+
+  # Saved events on the Home Screen and Lock Screen.
+  Events919Widgets:
+    type: app-extension
+    platform: iOS
+    sources:
+      - Widgets
+      - Shared
+      - App/DesignSystem/Theme.swift
+      - App/Resources/Fonts
+    dependencies:
+      - package: EventsCore
+    settings:
+      base:
+        PRODUCT_BUNDLE_IDENTIFIER: com.919events.app.widgets
+        TARGETED_DEVICE_FAMILY: "1,2"
+    info:
+      path: Generated/Widgets-Info.plist
+      properties:
+        CFBundleDisplayName: 919events
+        CFBundleShortVersionString: $(MARKETING_VERSION)
+        CFBundleVersion: $(CURRENT_PROJECT_VERSION)
+        UIAppFonts:
+          - SpaceGrotesk-Regular.ttf
+          - SpaceGrotesk-Medium.ttf
+          - SpaceGrotesk-Bold.ttf
+        NSExtension:
+          NSExtensionPointIdentifier: com.apple.widgetkit-extension
+    entitlements:
+      path: Generated/Widgets.entitlements
+      properties:
+        com.apple.security.application-groups: [group.com.919events.app]
 
   # Comes with the iPhone app, which also signs it in.
   Events919Watch:
@@ -93,7 +128,7 @@ targets:
     platform: watchOS
     sources:
       - Watch/App
-      - Watch/Shared
+      - Shared
       - App/Services/AppEnvironment.swift
       - App/Resources/PrivacyInfo.xcprivacy
     dependencies:
@@ -127,7 +162,7 @@ targets:
   Events919Face:
     type: app-extension
     platform: watchOS
-    sources: [Watch/Face, Watch/Shared]
+    sources: [Widgets/NextEventWidget.swift, Shared]
     dependencies:
       - package: EventsCore
     settings:

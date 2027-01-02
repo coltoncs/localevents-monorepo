@@ -11,7 +11,8 @@ struct UpNextTests {
         let show = try event(["ID": "show", "StartTime": "2099-06-12T23:30:00Z", "EndTime": "2099-06-13T02:30:00Z"])
         let last = try event(["ID": "last", "StartTime": "2099-06-13T23:30:00Z", "EndTime": "2099-06-14T00:00:00Z"])
         let entries = UpNext.entries(for: [last, show, fair], now: at("2099-06-11T12:00:00Z"))
-        #expect(entries.map(\.event?.id) == ["fair", "fair", "show", "last", "last", nil])
+        #expect(entries.map(\.events.first?.id) == ["fair", "fair", "show", "last", "last", nil])
+        #expect(entries[0].events.map(\.id) == ["fair", "show", "last"])
         #expect(entries.map(\.date) == [
             at("2099-06-11T12:00:00Z"), at("2099-06-12T04:00:00Z"), at("2099-06-12T16:00:00Z"),
             // An hour in, and midnight. The last is over sooner than that.
@@ -23,9 +24,9 @@ struct UpNextTests {
         let exhibit = try event(["ID": "exhibit", "StartTime": "2099-06-01T14:00:00Z", "EndTime": "2099-08-01T14:00:00Z"])
         let show = try event(["ID": "show", "StartTime": "2099-06-20T23:30:00Z", "EndTime": nil])
         let now = at("2099-06-12T12:00:00Z")
-        #expect(UpNext.entries(for: [exhibit, show], now: now).first?.event?.id == "show")
-        #expect(UpNext.entries(for: [exhibit], now: now) == [.init(date: now, event: nil)])
-        #expect(UpNext.entries(for: [], now: now) == [.init(date: now, event: nil)])
+        #expect(UpNext.entries(for: [exhibit, show], now: now).first?.events.first?.id == "show")
+        #expect(UpNext.entries(for: [exhibit], now: now) == [.init(date: now, events: [])])
+        #expect(UpNext.entries(for: [], now: now) == [.init(date: now, events: [])])
     }
 
     @Test func briefDates() throws {

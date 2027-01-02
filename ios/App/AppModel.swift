@@ -183,6 +183,16 @@ final class AppModel {
         }
     }
 
+    // MARK: Ratings
+
+    /// True once per version, after a save by someone who has kept a few
+    /// events. Apple decides whether the question really appears.
+    func shouldAskForRating(version: String = AppEnvironment.version) -> Bool {
+        guard saved.events.count >= 3, defaults.string(forKey: "ratingAskedVersion") != version else { return false }
+        defaults.set(version, forKey: "ratingAskedVersion")
+        return true
+    }
+
     // MARK: Version
 
     /// If the check fails, the app carries on as normal.

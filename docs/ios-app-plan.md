@@ -184,7 +184,7 @@ tests the app on every push.
 
 ## 10. After v1
 
-Widgets and Live Activities, AI chat, photos on suggestions, reusing
+Live Activities, AI chat, photos on suggestions, reusing
 earlier uploads in the photo picker, searching for a
 city, paid featuring, then Android. iPad and Apple Watch are in section 11.
 
@@ -192,7 +192,7 @@ Author tools and applying to be an author moved into v1.
 
 ## 11. Version 1.1: iPad and Apple Watch
 
-Status: **both built, watch not yet tried on a real one** · 2026-12-29
+Status: **built, and the watch tried on a real one** · 2027-01-02
 
 ### iPad
 
@@ -226,4 +226,11 @@ Left out: the map, search, posting, suggesting, and account settings.
 - **Server:** no changes.
 
 Order: the watch app with Saved and Event, then Today, then the watch face.
-Sign-in sync and the watch face need checking on a real iPhone and watch.
+Sign-in sync and the watch face were checked on a real iPhone and watch.
+
+### Also in 1.1
+
+- **Widgets:** saved events on the iPhone and iPad Home Screen and Lock Screen.
+- **Ratings:** Apple's prompt, once per version, after a save by someone with at
+  least three saved events.
+- **Icon:** a tinted version, next to the light and dark ones.

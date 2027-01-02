@@ -1,6 +1,6 @@
 import Foundation
 
-/// Where saved events are kept, for reading offline and for the watch face.
+/// Where saved events are kept, for reading offline and for the widgets.
 enum SavedFile {
     static let url = FileManager.default
         .containerURL(forSecurityApplicationGroupIdentifier: "group.com.919events.app")?
